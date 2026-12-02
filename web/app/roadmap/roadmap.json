@@ -1,0 +1,202 @@
+{
+  "milestones": [
+    {
+      "week": 1,
+      "title": "Arranque y primera ficha",
+      "tasks": [
+        {
+          "id": "T01",
+          "title": "Preparar el entorno local",
+          "status": "completed",
+          "completedOn": "2026-12-02"
+        },
+        {
+          "id": "T01A",
+          "title": "Mostrar el roadmap de la beta",
+          "status": "completed",
+          "completedOn": "2026-12-02"
+        },
+        {
+          "id": "T02",
+          "title": "Crear la base de datos inicial",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T03",
+          "title": "Mostrar una ficha con su fuente",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "title": "Directorio, historial y búsqueda",
+      "tasks": [
+        {
+          "id": "T04",
+          "title": "Registrar el historial de cargos y grupos",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T05",
+          "title": "Crear el directorio de partidos y políticos",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T06",
+          "title": "Añadir la búsqueda y los filtros",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "title": "Panel y flujo editorial",
+      "tasks": [
+        {
+          "id": "T07",
+          "title": "Proteger el panel de edición",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T08",
+          "title": "Añadir partidos y personas",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T09",
+          "title": "Revisar y publicar declaraciones",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "title": "Datos del Congreso",
+      "tasks": [
+        {
+          "id": "T10",
+          "title": "Importar el listado de diputados",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T11",
+          "title": "Revisar cambios y duplicados",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T12",
+          "title": "Verificar las primeras citas parlamentarias",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "title": "Votos y posiciones por tema",
+      "tasks": [
+        {
+          "id": "T13",
+          "title": "Mostrar votos y sus actas",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T14",
+          "title": "Documentar posiciones por tema",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T15",
+          "title": "Comparar posiciones de partidos",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "title": "Retribuciones y dietas",
+      "tasks": [
+        {
+          "id": "T16",
+          "title": "Registrar conceptos e importes",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T17",
+          "title": "Mostrar importes con periodo y fuente",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T18",
+          "title": "Verificar dietas e indemnizaciones",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 7,
+      "title": "Bienes declarados y correcciones",
+      "tasks": [
+        {
+          "id": "T19",
+          "title": "Registrar declaraciones de bienes",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T20",
+          "title": "Revisar los primeros documentos oficiales",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T21",
+          "title": "Habilitar solicitudes de rectificación",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "title": "Pruebas y preparación de la beta",
+      "tasks": [
+        {
+          "id": "T22",
+          "title": "Probar los recorridos principales",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T23",
+          "title": "Preparar el despliegue y probar la restauración",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "T24",
+          "title": "Publicar la metodología y preparar la beta",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,9 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `web/` | La web, con Next.js 16 (App Router) y TypeScript |
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
+| `scripts/roadmap.mjs` | Actualiza el estado de las tareas que muestra `/roadmap` (consulta [Roadmap](#roadmap)) |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
+| `CLAUDE.md` | Las reglas de trabajo para Claude Code |
 
 > El calendario se escribió pensando en PostgreSQL. Este proyecto usa MySQL: donde el calendario diga PostgreSQL, se aplica a MySQL.
 
@@ -67,6 +69,19 @@ La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en ca
 | `API_URL` | `web/.env.local` | Indica dónde busca la web la API. Por defecto es `http://localhost:5080`. |
 
 Las variables de entorno que ya estén definidas tienen prioridad sobre el `.env`. Ni el `.env` ni el `web/.env.local` se suben a Git.
+
+## Roadmap
+
+`http://localhost:3000/roadmap` muestra el avance de la beta: el porcentaje global, el de cada semana y el estado de cada tarea. Cada tarea terminada suma 4 puntos. El estado vive en `web/app/roadmap/roadmap.json` y se cambia desde la raíz con:
+
+```bash
+node scripts/roadmap.mjs start T02      # en curso
+node scripts/roadmap.mjs complete T02   # terminada, con la fecha de hoy
+node scripts/roadmap.mjs reopen T02     # de nuevo pendiente
+node scripts/roadmap.mjs check          # valida el JSON
+```
+
+En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuando se despliega el commit con el JSON.
 
 ## Con Docker
 
