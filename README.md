@@ -1,0 +1,87 @@
+# Archivo Munin
+
+Web de transparencia política: declaraciones, votos, retribuciones y bienes declarados de cargos públicos, cada dato enlazado a su fuente oficial. El plan de trabajo de la beta está en [Calendario_Claude_Code_Transparencia.md](Calendario_Claude_Code_Transparencia.md).
+
+| Carpeta | Qué contiene |
+| --- | --- |
+| `web/` | La web, con Next.js 16 (App Router) y TypeScript |
+| `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
+| `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
+| `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
+
+> El calendario se escribió pensando en PostgreSQL. Este proyecto usa MySQL: donde el calendario diga PostgreSQL, se aplica a MySQL.
+
+## Requisitos
+
+- Node.js 20.9 o posterior (probado con 24).
+- SDK de .NET 10.
+- MySQL 8 instalado en el equipo, con MySQL Workbench, o Docker Desktop (consulta [Con Docker](#con-docker)).
+
+## Arranque en local
+
+Ejecuta los comandos desde la raíz del repositorio y cada servicio en su propia terminal.
+
+1. Crea tu configuración local y escribe en `MYSQL_PASSWORD` una clave nueva, solo para este proyecto:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Crea la base y el usuario. Abre [scripts/crear-base-local.sql](scripts/crear-base-local.sql) en MySQL Workbench conectado como `root`. Pon en las dos líneas de la clave la misma que escribiste en `MYSQL_PASSWORD` y ejecuta el script entero (con el rayo). Puedes repetirlo: no borra nada.
+
+3. Arranca la API en `http://localhost:5080`. Lee el `.env` de la raíz:
+
+   ```bash
+   dotnet run --project api/ArchivoMunin.Api
+   ```
+
+4. Arranca la web en `http://localhost:3000`:
+
+   ```bash
+   cd web
+   npm install
+   npm run dev
+   ```
+
+## Comprobar que funciona
+
+```bash
+curl http://localhost:5080/health
+```
+
+En Windows PowerShell 5.1, escribe `curl.exe` en lugar de `curl`.
+
+| Respuesta | Significado |
+| --- | --- |
+| `200 {"status":"ok","database":"ok"}` | La API responde y se conecta a MySQL. |
+| `503 {"status":"degraded","database":"unreachable"}` | La API responde, pero no llega a la base de datos. Revisa que MySQL esté en marcha, que hayas ejecutado el script del paso 2 y que la clave coincida con la del `.env`. |
+
+La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en cada visita y muestra el estado de la API y de MySQL.
+
+## Configuración
+
+| Variable | Dónde | Para qué |
+| --- | --- | --- |
+| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | `.env` de la raíz | La API los usa para conectarse. Con Docker, Compose crea la base y el usuario con estos mismos valores. |
+| `ConnectionStrings__Default` | `.env` de la raíz | Es opcional. Si la defines, la API usa esta cadena completa en lugar de las variables `MYSQL_*`. |
+| `API_URL` | `web/.env.local` | Indica dónde busca la web la API. Por defecto es `http://localhost:5080`. |
+
+Las variables de entorno que ya estén definidas tienen prioridad sobre el `.env`. Ni el `.env` ni el `web/.env.local` se suben a Git.
+
+## Con Docker
+
+Si no tienes MySQL instalado, Docker Compose levanta un MySQL 8.4 que crea la base y el usuario con los valores del `.env`. Sustituye el paso 2 del arranque por:
+
+```bash
+docker compose up -d db
+docker compose ps        # espera a que el estado sea healthy
+```
+
+Si ya tienes un MySQL local en el 3306, pon otro puerto en `MYSQL_PORT`, por ejemplo el 3310.
+
+Para pararlo:
+
+```bash
+docker compose down      # para MySQL y conserva los datos
+docker compose down -v   # para MySQL y borra los datos
+```

@@ -1,0 +1,19 @@
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+
+# Node / Next.js (web/ tiene además su propio .gitignore)
+node_modules/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

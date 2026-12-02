@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light dark;
+  --muted: light-dark(#555, #aaa);
+  --border: light-dark(#d8d8d8, #3a3a3a);
+  --ok: light-dark(#1f7a3a, #6fd08c);
+  --error: light-dark(#b42318, #ff8a80);
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: Canvas;
+  color: CanvasText;
+}
+
+code {
+  font-size: 0.95em;
+}

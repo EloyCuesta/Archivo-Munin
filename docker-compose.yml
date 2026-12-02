@@ -1,0 +1,30 @@
+name: archivo-munin
+
+# MySQL para desarrollo, para quien no tenga MySQL instalado en el equipo.
+# Lee la configuración de .env (copia .env.example) y se publica solo en 127.0.0.1.
+# Si ya tienes un MySQL local en el 3306, pon otro MYSQL_PORT (por ejemplo 3310).
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-munin}
+      MYSQL_USER: ${MYSQL_USER:-munin}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env}
+      # El root del contenedor recibe una clave aleatoria: la app usa MYSQL_USER.
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$${MYSQL_USER}\" -p\"$${MYSQL_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
