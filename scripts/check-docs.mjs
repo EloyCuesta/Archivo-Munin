@@ -5,14 +5,12 @@
 //
 // Uso, desde la raíz: node scripts/check-docs.mjs
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-// Carpetas que no se recorren: dependencias, compilados y copias de otras sesiones.
-const SKIPPED_DIRS = new Set([".git", "node_modules", ".next", "bin", "obj", "worktrees"]);
 
 // Documentos externos que se conservan tal cual (el calendario cita rutas previstas).
 const EXTERNAL_DOCS = new Set(["Calendario_Claude_Code_Transparencia.md"]);
@@ -23,37 +21,36 @@ const LOCAL_ONLY = new Set(["web/.env.local"]);
 const PATH_LIKE = /^[A-Za-z0-9_.][A-Za-z0-9_.\-/[\]]*$/;
 const CSS_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 
-function toPosix(path) {
-  return path.split(sep).join("/");
+// Solo cuenta lo que Git sigue o seguiría (sin lo ignorado: dependencias, compilados,
+// .env, copias de otras sesiones). Así el resultado es el mismo en local y en GitHub,
+// y las mayúsculas se comparan como en Linux.
+const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+  encoding: "utf8",
+})
+  .split("\n")
+  .filter(Boolean);
+const known = new Set(files);
+for (const file of files) {
+  for (let dir = posix.dirname(file); dir !== "."; dir = posix.dirname(dir)) known.add(dir);
 }
 
-function walk(dir, files = []) {
-  for (const name of readdirSync(dir)) {
-    if (SKIPPED_DIRS.has(name)) continue;
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path, files);
-    else files.push(path);
-  }
-  return files;
-}
-
-const files = walk(root);
 const errors = [];
 let checkedReferences = 0;
 
 function exists(fromFile, target) {
   const clean = decodeURIComponent(target.split(/[?#]/)[0]).replace(/\/$/, "");
   if (!clean) return true;
-  return existsSync(join(root, clean)) || existsSync(join(dirname(fromFile), clean));
+  return known.has(posix.normalize(clean)) || known.has(posix.normalize(posix.join(posix.dirname(fromFile), clean)));
 }
 
 // 1. Rutas y enlaces en Markdown.
 for (const file of files.filter((f) => f.endsWith(".md"))) {
-  const rel = toPosix(relative(root, file));
+  const rel = file;
   if (EXTERNAL_DOCS.has(rel)) continue;
 
   let inFence = false;
-  readFileSync(file, "utf8").split(/\r?\n/).forEach((line, index) => {
+  readFileSync(join(root, file), "utf8").split(/\r?\n/).forEach((line, index) => {
     if (/^\s*```/.test(line)) {
       inFence = !inFence;
       return;
@@ -78,18 +75,17 @@ for (const file of files.filter((f) => f.endsWith(".md"))) {
 }
 
 // 2. Cada AGENTS.md con su CLAUDE.md.
-for (const file of files.filter((f) => f.endsWith(`${sep}AGENTS.md`) || toPosix(relative(root, f)) === "AGENTS.md")) {
-  const claude = join(dirname(file), "CLAUDE.md");
-  const rel = toPosix(relative(root, claude));
-  if (!existsSync(claude)) errors.push(`${rel}: falta (debe contener solo @AGENTS.md)`);
-  else if (readFileSync(claude, "utf8").trim() !== "@AGENTS.md") errors.push(`${rel}: debe contener solo @AGENTS.md`);
+for (const file of files.filter((f) => f === "AGENTS.md" || f.endsWith("/AGENTS.md"))) {
+  const claude = posix.join(posix.dirname(file), "CLAUDE.md");
+  if (!known.has(claude)) errors.push(`${claude}: falta (debe contener solo @AGENTS.md)`);
+  else if (readFileSync(join(root, claude), "utf8").trim() !== "@AGENTS.md") errors.push(`${claude}: debe contener solo @AGENTS.md`);
 }
 
 // 3. Colores solo en los tokens.
 for (const file of files.filter((f) => f.endsWith(".css"))) {
-  const rel = toPosix(relative(root, file));
+  const rel = file;
   if (!rel.startsWith("web/") || rel === "web/app/tokens.css") continue;
-  readFileSync(file, "utf8").split(/\r?\n/).forEach((line, index) => {
+  readFileSync(join(root, file), "utf8").split(/\r?\n/).forEach((line, index) => {
     if (CSS_COLOR.test(line)) errors.push(`${rel}:${index + 1}: color escrito a mano; usa un token de web/app/tokens.css`);
   });
 }
