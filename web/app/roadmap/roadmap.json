@@ -25,8 +25,8 @@
         {
           "id": "T03",
           "title": "Mostrar una ficha con su fuente",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-02"
         }
       ]
     },

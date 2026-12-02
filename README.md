@@ -66,6 +66,8 @@ En Windows PowerShell 5.1, escribe `curl.exe` en lugar de `curl`.
 
 La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en cada visita y muestra el estado de la API y de MySQL.
 
+Con la demo cargada (`cargar-demo`), la ficha de ejemplo está en `http://localhost:3000/politicos/persona-demo`: muestra la cita publicada con su fecha, su fuente y su referencia, y no muestra el borrador. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. El contrato de la API está en [docs/api.md](docs/api.md).
+
 ## Configuración
 
 | Variable | Dónde | Para qué |

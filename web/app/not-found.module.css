@@ -1,0 +1,19 @@
+.page {
+  max-width: var(--width-text);
+  margin: 0 auto;
+  padding: var(--space-7) var(--gutter);
+}
+
+.code {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.page h1 {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-strong);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}

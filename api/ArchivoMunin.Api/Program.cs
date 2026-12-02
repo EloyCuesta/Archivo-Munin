@@ -1,4 +1,5 @@
 using ArchivoMunin.Api;
+using ArchivoMunin.Api.Public;
 using Microsoft.EntityFrameworkCore;
 
 // En desarrollo, la configuración llega del .env de la raíz del repositorio.
@@ -74,6 +75,8 @@ app.MapGet("/health", async (MuninDbContext db, ILoggerFactory loggerFactory, Ca
         ? Results.Ok(body)
         : Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable);
 });
+
+app.MapPublicPeople();
 
 app.Run();
 

@@ -105,7 +105,7 @@ Si falta alguna comprobación, la tarea se queda en curso y se dice qué falta. 
 
 | Si cambias… | Actualiza |
 | --- | --- |
-| una ruta de la API, un cuerpo o un error | `api/AGENTS.md` (y la futura docs/api.md, que llega con T03) |
+| una ruta de la API, un cuerpo o un error | `docs/api.md`, la tabla «Rutas» de `api/AGENTS.md` y el cliente en `web/lib/` |
 | una tabla, una columna o una migración | `docs/modelo-de-datos.md` |
 | qué se publica o cómo se cita | `docs/fuentes-y-evidencias.md` |
 | un término | `docs/glosario.md` |

@@ -13,6 +13,7 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `ArchivoMunin.Api/Model/Entities.cs` | Las entidades: `Party`, `Person`, `Source`, `Statement` |
 | `ArchivoMunin.Api/Migrations/` | El esquema, generado por `dotnet ef` |
 | `ArchivoMunin.Api/DemoData.cs` | Los datos ficticios de `cargar-demo` y el recuento de filas |
+| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas (`PeopleEndpoints.cs`: `GET /people/{slug}`) |
 
 ## Configuración
 - Variables: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` (plantilla en `.env.example`). `ConnectionStrings__Default`, si existe, tiene prioridad.
@@ -23,8 +24,11 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | Método y ruta | Respuesta |
 | --- | --- |
 | `GET /health` | `200 {"status":"ok","database":"ok"}` si llega a MySQL; `503 {"status":"degraded","database":"unreachable"}` si no. El motivo del fallo va al registro, no a la respuesta |
+| `GET /people/{slug}` | `200` con la ficha y solo sus declaraciones publicadas, cada una con su fuente; `404` (Problem Details) si no existe o el slug no es válido |
 
-Las rutas públicas de datos llegan con T03. Cuando existan, su contrato (rutas, cuerpos, errores y códigos) se documentará en docs/api.md.
+El contrato completo (cuerpos, campos, errores y códigos) está en `docs/api.md`.
+- Las rutas públicas viven en `ArchivoMunin.Api/Public/`, una clase estática por recurso con su `Map…` y sus `record` de respuesta. Las respuestas son proyecciones (`Select`) a esos `record`, nunca entidades: así no se escapan campos internos.
+- Los errores, con `Results.Problem` y el texto en español.
 
 ## Comandos
 ```bash
@@ -56,7 +60,7 @@ dotnet ef database update --project api/ArchivoMunin.Api
 Aún no hay tests automáticos: llegarán con la primera lógica que lo merezca. Mientras tanto, cada tarea comprueba su criterio de aceptación contra la base local y lo deja escrito en el commit. Cuando exista, docs/pruebas.md explicará qué base usan las pruebas y cómo se preparan.
 
 ## Si cambias esta zona
-- Una ruta: la tabla «Rutas» de este archivo (y docs/api.md cuando exista) y el cliente en `web/lib/`.
+- Una ruta: `docs/api.md`, la tabla «Rutas» de este archivo y el cliente en `web/lib/`.
 - El modelo: la skill `nueva-migracion` y `docs/modelo-de-datos.md`.
 - La configuración: `.env.example`, `README.md` y la sección «Configuración» de aquí.
 - Una dependencia: pregunta antes y anótala en `docs/decisiones.md`.

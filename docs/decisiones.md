@@ -68,7 +68,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 *2 dic 2026*
 - **Contexto.** Se quiere que el trabajo con IA sea consistente y de calidad, no improvisado en cada sesión.
 - **Decisión.** Un AGENTS.md por zona (con su CLAUDE.md que lo importa), documentos transversales en `docs/`, reglas por tipo de archivo en `.claude/rules/`, skills para los flujos repetidos, agentes revisores y `scripts/check-docs.mjs` en la integración continua.
-- **Consecuencias.** Cada cambio actualiza la documentación que le toca (tabla de `AGENTS.md`). Los documentos que aún no hacen falta (docs/api.md, docs/pruebas.md, docs/infraestructura.md) se escriben cuando llegue su tarea.
+- **Consecuencias.** Cada cambio actualiza la documentación que le toca (tabla de `AGENTS.md`). Los documentos que aún no hacen falta se escriben cuando llegue su tarea: `docs/api.md` llegó con T03; docs/pruebas.md y docs/infraestructura.md siguen pendientes.
 
 ## D-12 · Tokens de diseño en CSS, sin librerías
 *2 dic 2026*
@@ -81,6 +81,18 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Contexto.** Se quiere llevar la web al ámbito autonómico, de momento solo a Cantabria. El calendario propone el Parlamento de Cantabria como piloto autonómico y pide que las 25 tareas de la beta no cambien (D-10).
 - **Decisión.** Un plan aparte, `Calendario_Cantabria.md`, con 12 tareas CANXX que dependen de las de la beta y reutilizan lo que construyen. Su estado vive en `web/app/roadmap/cantabria/roadmap.json` y se ve en `/roadmap/cantabria`. Lo cambia el mismo `scripts/roadmap.mjs`, que elige el JSON por el prefijo del identificador. Las dos vistas comparten `web/app/roadmap/roadmap-view.tsx`.
 - **Consecuencias.** El porcentaje de la beta no cambia. `node scripts/roadmap.mjs check` valida los dos roadmaps. Otra comunidad sería otro plan, con su carpeta y su prefijo. El Gobierno de Cantabria queda fuera de este piloto.
+
+## D-14 · Fichas estáticas con caché para que un 404 sea un 404
+*2 dic 2026 · T03*
+- **Contexto.** T03 pide que un identificador inexistente devuelva 404. Con Cache Components, Next.js envía primero una estructura de la página y responde 200; un `notFound()` que llega después solo cambia lo que se ve. En producción, la primera visita a un identificador desconocido salía 200 y solo las siguientes 404.
+- **Decisión.** La ficha lee sus datos con `"use cache"` (perfil `minutes`, etiqueta `persona:{slug}`) y exporta `generateStaticParams` con un marcador que nunca es válido, `ensureStatic = "navigation"` e `instant = false`. La primera visita espera a la página completa, decide el 404 antes de responder y la guarda para las siguientes.
+- **Consecuencias.** Un cambio en los datos tarda unos minutos en verse, hasta que T09 invalide la etiqueta al publicar o retirar. La compilación no necesita la API. Navegar a una ficha espera a tenerla entera. Si la API falla, el error no se guarda en caché y la página muestra su pantalla de error con «Reintentar». El patrón está explicado en `web/AGENTS.md` para las siguientes páginas con 404.
+
+## D-15 · Errores de la API como Problem Details
+*2 dic 2026 · T03*
+- **Contexto.** La primera ruta pública necesita un formato de error que la web y cualquier otro cliente entiendan sin acuerdos propios.
+- **Decisión.** El estándar Problem Details (RFC 9457) con `application/problem+json`, generado por `Results.Problem` de ASP.NET Core, con `title` y `detail` en español.
+- **Consecuencias.** Sin sobre propio de respuesta: las respuestas correctas son el objeto directamente. El contrato está en `docs/api.md`.
 
 ## Pendiente
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
