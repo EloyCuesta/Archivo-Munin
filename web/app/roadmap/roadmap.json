@@ -19,8 +19,8 @@
         {
           "id": "T02",
           "title": "Crear la base de datos inicial",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-02"
         },
         {
           "id": "T03",

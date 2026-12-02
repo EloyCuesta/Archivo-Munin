@@ -32,6 +32,12 @@
   lista los nombres de las variables sin sus valores.
 - El repositorio es público: revisa que no haya claves ni datos personales antes de
   cada commit.
+- El esquema cambia solo con migraciones de EF Core (`api/ArchivoMunin.Api/Migrations/`).
+  Una migración que ya está en `main` no se edita: el cambio va en una nueva. Las
+  tablas van en minúsculas (`ToTable`). Las fechas `DateOnly` pasan por el conversor de
+  `MuninDbContext`, porque el proveedor de MySQL no sabe leerlas.
+- Los datos de demostración se cargan con `cargar-demo` (README, «Base de datos») y
+  llevan `IsDemo`.
 
 ## Roadmap
 

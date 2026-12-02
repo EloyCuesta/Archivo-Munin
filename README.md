@@ -31,13 +31,19 @@ Ejecuta los comandos desde la raíz del repositorio y cada servicio en su propia
 
 2. Crea la base y el usuario. Abre [scripts/crear-base-local.sql](scripts/crear-base-local.sql) en MySQL Workbench conectado como `root`. Pon en las dos líneas de la clave la misma que escribiste en `MYSQL_PASSWORD` y ejecuta el script entero (con el rayo). Puedes repetirlo: no borra nada.
 
-3. Arranca la API en `http://localhost:5080`. Lee el `.env` de la raíz:
+3. Crea las tablas y carga los datos de demostración (consulta [Base de datos](#base-de-datos)):
+
+   ```bash
+   dotnet run --project api/ArchivoMunin.Api -- cargar-demo
+   ```
+
+4. Arranca la API en `http://localhost:5080`. Lee el `.env` de la raíz:
 
    ```bash
    dotnet run --project api/ArchivoMunin.Api
    ```
 
-4. Arranca la web en `http://localhost:3000`:
+5. Arranca la web en `http://localhost:3000`:
 
    ```bash
    cd web
@@ -69,6 +75,26 @@ La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en ca
 | `API_URL` | `web/.env.local` | Indica dónde busca la web la API. Por defecto es `http://localhost:5080`. |
 
 Las variables de entorno que ya estén definidas tienen prioridad sobre el `.env`. Ni el `.env` ni el `web/.env.local` se suben a Git.
+
+## Base de datos
+
+Las tablas se crean con migraciones de Entity Framework Core (`api/ArchivoMunin.Api/Migrations/`). La herramienta `dotnet-ef` está fijada en `dotnet-tools.json`; instálala una vez con:
+
+```bash
+dotnet tool restore
+```
+
+| Para… | Ejecuta |
+| --- | --- |
+| Crear o poner al día las tablas | `dotnet ef database update --project api/ArchivoMunin.Api` |
+| Lo mismo y, además, cargar la demo | `dotnet run --project api/ArchivoMunin.Api -- cargar-demo` |
+| Ver qué migraciones están aplicadas | `dotnet ef migrations list --project api/ArchivoMunin.Api` |
+| Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
+| Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
+
+Hay cuatro tablas: `parties` (partidos), `people` (personas), `sources` (fuentes, con su URL y la fecha de consulta) y `statements` (declaraciones, con la fecha del hecho y la referencia a página, minuto o sección). Una declaración puede estar en borrador o publicada, y la base impide publicarla sin fuente.
+
+`cargar-demo` añade datos ficticios marcados con `IsDemo`: un partido, una persona, una fuente en `example.org` y dos declaraciones, una publicada y otra en borrador. Se puede repetir: actualiza esos registros en lugar de duplicarlos y al terminar muestra cuántas filas hay en cada tabla.
 
 ## Roadmap
 
