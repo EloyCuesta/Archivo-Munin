@@ -68,7 +68,7 @@ dotnet run --project api/ArchivoMunin.Api            # API en http://localhost:5
 dotnet run --project api/ArchivoMunin.Api -- cargar-demo   # migraciones + datos de demo (repetible)
 dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api   # ¿falta una migración?
 cd web && npm run dev                                # web en http://localhost:3000
-cd web && npm run lint && npx tsc --noEmit && npm run build
+cd web && npm run lint && npm run typecheck && npm run build
 node scripts/roadmap.mjs check                       # valida el roadmap
 node scripts/check-docs.mjs                          # valida la documentación para agentes
 ```
@@ -86,7 +86,7 @@ Si falta alguna comprobación, la tarea se queda en curso y se dice qué falta. 
 
 ## Terminado significa
 - El criterio de aceptación de la tarea se ha comprobado de verdad (navegador, API o base), no solo compilado.
-- Pasan `dotnet build`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, `node scripts/roadmap.mjs check` y `node scripts/check-docs.mjs`. Es lo mismo que comprueba la integración continua (`.github/workflows/ci.yml`).
+- Pasan `dotnet build`, `npm run lint`, `npm run typecheck`, `npm run build`, `node scripts/roadmap.mjs check` y `node scripts/check-docs.mjs`. Es lo mismo que comprueba la integración continua (`.github/workflows/ci.yml`).
 - `dotnet ef migrations has-pending-model-changes` no encuentra cambios sin migración.
 - La documentación afectada está al día (tabla de abajo).
 - Un resumen de lo que ha cambiado, lo comprobado, los fallos encontrados y lo que no se ha podido comprobar.

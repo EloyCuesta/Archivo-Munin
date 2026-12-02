@@ -35,7 +35,7 @@ Describe el cambio en tres pasos como máximo y qué vas a comprobar. Haz el cam
   ```bash
   dotnet build api/ArchivoMunin.slnx
   dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api
-  cd web && npm run lint && npx tsc --noEmit && npm run build && cd ..
+  cd web && npm run lint && npm run typecheck && npm run build && cd ..
   node scripts/roadmap.mjs check
   node scripts/check-docs.mjs
   ```

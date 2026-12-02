@@ -44,8 +44,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
-      - name: Tipos
-        run: npx tsc --noEmit
+      - name: Tipos (genera antes los tipos de las rutas de Next.js)
+        run: npm run typecheck
       - name: Compilar
         run: npm run build
 

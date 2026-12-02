@@ -44,12 +44,13 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 ## Pruebas
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck   # genera los tipos de las rutas (next typegen) y pasa tsc
 npm run build
 ```
 Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscuro, con la API encendida y apagada.
 
 ## Trampas
+- Tipos como `LayoutProps` o `PageProps` los genera Next.js en `.next/types`, que no está en Git. Por eso la comprobación de tipos es `npm run typecheck` y no `tsc` a secas: en un clon limpio, `tsc` solo falla.
 - `web/.gitignore` ignora `.env*`: la configuración local de la web va en `web/.env.local`, que no se sube.
 - `/roadmap` se genera al compilar: en producción muestra el JSON del commit desplegado.
 - Si `next dev` dice «Another next dev server is already running», hay otro servidor de esta carpeta en marcha (quizá de otra sesión): úsalo o páralo, pero no lances un segundo.
