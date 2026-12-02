@@ -2,6 +2,8 @@
 //   1. Las rutas citadas entre comillas invertidas y los enlaces relativos existen.
 //   2. Cada AGENTS.md tiene al lado un CLAUDE.md que solo contiene «@AGENTS.md».
 //   3. Los CSS de la web no escriben colores a mano: solo web/app/tokens.css los define.
+//   4. Cada skill está igual en .claude/skills/ (Claude Code) y .agents/skills/ (Codex)
+//      y enlaza su procedimiento común en docs/procedimientos/.
 //
 // Uso, desde la raíz: node scripts/check-docs.mjs
 
@@ -12,7 +14,8 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// Documentos externos que se conservan tal cual (el calendario cita rutas previstas).
+// Documentos cuyas rutas no se comprueban: el calendario de la beta conserva el texto
+// original de sus tareas, que cita rutas previstas.
 const EXTERNAL_DOCS = new Set(["Calendario_Claude_Code_Transparencia.md"]);
 
 // Archivos locales que no se suben a Git, pero que la documentación nombra a propósito.
@@ -90,10 +93,31 @@ for (const file of files.filter((f) => f.endsWith(".css"))) {
   });
 }
 
+// 4. Skills compartidas: un SKILL.md breve e igual para cada agente y un procedimiento común.
+const SKILL_FOLDERS = [".claude/skills", ".agents/skills"];
+const skills = new Set(
+  files.map((f) => f.match(/^\.(?:claude|agents)\/skills\/([^/]+)\/SKILL\.md$/)?.[1]).filter(Boolean),
+);
+for (const name of skills) {
+  const [claude, codex] = SKILL_FOLDERS.map((folder) => `${folder}/${name}/SKILL.md`);
+  const procedure = `docs/procedimientos/${name}.md`;
+  const missing = [claude, codex].filter((f) => !known.has(f));
+  for (const f of missing) errors.push(`${f}: falta (cada skill va en .claude/skills/ y en .agents/skills/, igual en las dos)`);
+  if (missing.length > 0) continue;
+
+  const text = readFileSync(join(root, claude), "utf8");
+  if (text !== readFileSync(join(root, codex), "utf8")) errors.push(`${codex}: debe ser igual que ${claude}`);
+  if (text.match(/^name:\s*(.+)$/m)?.[1].trim() !== name) errors.push(`${claude}: su name debe ser «${name}», como su carpeta`);
+  if (!known.has(procedure)) errors.push(`${procedure}: falta el procedimiento común de la skill ${name}`);
+  else if (!text.includes(procedure)) errors.push(`${claude}: debe enlazar su procedimiento, ${procedure}`);
+}
+
 if (errors.length > 0) {
   console.error(`La documentación tiene ${errors.length} problema(s):`);
   for (const error of errors) console.error(`  ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`Documentación correcta: ${checkedReferences} rutas y enlaces comprobados, AGENTS.md con su CLAUDE.md y colores solo en los tokens.`);
+  console.log(
+    `Documentación correcta: ${checkedReferences} rutas y enlaces comprobados, AGENTS.md con su CLAUDE.md, colores solo en los tokens y ${skills.size} skills iguales para Claude Code y Codex.`,
+  );
 }

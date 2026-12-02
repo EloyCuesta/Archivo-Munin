@@ -59,5 +59,7 @@ jobs:
           node-version: 24
       - name: Roadmap
         run: node scripts/roadmap.mjs check
+      - name: Pruebas del script del roadmap
+        run: node --test scripts/roadmap.test.mjs
       - name: Documentación y tokens de diseño
         run: node scripts/check-docs.mjs

@@ -8,7 +8,7 @@
 /.claude/settings.local.json
 
 # Bloqueo temporal de scripts/roadmap.mjs mientras escribe el JSON
-/web/app/roadmap/roadmap.json.lock
+/web/app/roadmap/**/roadmap.json.lock
 
 # Node / Next.js (web/ tiene además su propio .gitignore)
 node_modules/

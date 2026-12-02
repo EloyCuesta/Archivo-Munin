@@ -94,7 +94,29 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Decisión.** El estándar Problem Details (RFC 9457) con `application/problem+json`, generado por `Results.Problem` de ASP.NET Core, con `title` y `detail` en español.
 - **Consecuencias.** Sin sobre propio de respuesta: las respuestas correctas son el objeto directamente. El contrato está en `docs/api.md`.
 
+## D-16 · Dependencias y criterios en los calendarios, comprobados por el script
+*2 dic 2026*
+- **Contexto.** El script del roadmap (D-10) cambiaba estados sin mirar dependencias: se podía empezar CAN01 con T04 pendiente o cerrar una tarea que no se había empezado. Las dependencias de la beta no estaban escritas, y una sesión tenía que deducirlas del orden del calendario.
+- **Decisión.** Cada calendario tiene en cada fila una columna «Depende de» y otra «Se puede cerrar cuando», y son la única fuente editable de las dependencias y del criterio. La beta recoge solo las dependencias justificadas, con lo que aporta cada una entre paréntesis. Cantabria conserva las suyas. El JSON sigue guardando solo el estado y la fecha. `scripts/roadmap.mjs` lee los calendarios:
+  - `show ID` muestra la tarea;
+  - `start` y `complete` exigen las dependencias terminadas;
+  - `complete` rechaza una tarea pendiente;
+  - `check` falla si calendario y JSON no tienen los mismos IDs y semanas, si una dependencia no existe o si hay un ciclo, también entre los dos planes.
+- **Consecuencias.** Se edita el calendario de la beta, aunque solo para añadir la columna y su explicación: el texto de las tareas no cambia. Tareas como T07, T19 o T23 se pueden empezar antes de lo que marca el orden del calendario, que sigue siendo el recomendado. `reopen` no cambia de comportamiento y avisa de las tareas que dependen de la reabierta; `check` también las señala, sin fallar. Estos casos los prueba `scripts/roadmap.test.mjs` en la integración continua. Usa el ejecutor de pruebas de Node (`node --test`), sin dependencias, y copias temporales con un estado fijado, así que no depende del avance real.
+
+## D-17 · Skills compartidas por Claude Code y Codex
+*2 dic 2026*
+- **Contexto.** Las skills vivían solo en `.claude/skills/`, con todos sus pasos dentro, y Codex no las veía. Codex lee `AGENTS.md` y las skills de `.agents/skills/`.
+- **Decisión.**
+  - Los pasos de cada skill van en un procedimiento común de `docs/procedimientos/`.
+  - Cada skill tiene dos SKILL.md breves e iguales que lo enlazan: uno en `.claude/skills/` y otro en `.agents/skills/`.
+  - Las reglas permanentes y las órdenes («Planifica ID», «Implementa ID», «Continúa ID») están en `AGENTS.md`.
+  - Los revisores siguen en `.claude/agents/`; en Codex se aplican sus listas.
+  - `scripts/check-docs.mjs` comprueba que cada skill tenga sus dos SKILL.md, iguales, y que enlacen su procedimiento.
+- **Consecuencias.** Un cambio de pasos se hace en un solo archivo. Un SKILL.md no puede tener nada propio de un agente; si algún día hace falta, habrá que relajar esa comprobación.
+
 ## Pendiente
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
+- Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
 - Dónde se despliega la preproducción y la beta (T23).
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.

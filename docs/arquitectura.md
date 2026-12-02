@@ -33,4 +33,4 @@ Hoy es una sola capa: `Program.cs` declara las rutas y usa `MuninDbContext` dire
 | Preproducción y beta | Llegan con T23 (docs/infraestructura.md) | | |
 
 ## Comprobaciones automáticas
-`.github/workflows/ci.yml` se ejecuta en cada subida y en cada pull request: compila la API, comprueba que no falte una migración, pasa lint, tipos y build de la web, valida el roadmap y la documentación. Es lo mismo que exige «Terminado significa» en `AGENTS.md`.
+`.github/workflows/ci.yml` se ejecuta en cada subida y en cada pull request: compila la API, comprueba que no falte una migración, pasa lint, tipos y build de la web, valida el roadmap, pasa las pruebas de su script y valida la documentación. Es lo mismo que exige «Terminado significa» en `AGENTS.md`.

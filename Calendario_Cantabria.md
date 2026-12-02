@@ -10,10 +10,10 @@ El avance se ve en `/roadmap/cantabria`. El estado vive en `web/app/roadmap/cant
 - Se reutiliza lo que construye la beta: modelo, panel, importadores, fichas y buscador. Cada tarea regional depende de las tareas de la beta que indica su columna «Depende de» y no las duplica.
 
 ## Cómo se trabaja
-Igual que una tarea de la beta, con la skill `tarea-del-calendario` (`.claude/skills/tarea-del-calendario/SKILL.md`):
+Igual que una tarea de la beta, con la skill `tarea-del-calendario` (procedimiento en `docs/procedimientos/tarea-del-calendario.md`):
 
-1. Comprueba que las tareas de las que depende están terminadas (`node scripts/roadmap.mjs check`).
-2. Abre una rama corta, por ejemplo canNN-descripcion, y marca la tarea en curso con `node scripts/roadmap.mjs start CANNN`.
+1. Consulta la tarea con `node scripts/roadmap.mjs show CANNN`: muestra sus dependencias con su estado y el criterio de cierre.
+2. Abre una rama corta, por ejemplo canNN-descripcion, y marca la tarea en curso con `node scripts/roadmap.mjs start CANNN`, que no la empieza si le falta alguna dependencia.
 3. Implementa el cambio más pequeño que cumpla el criterio de aceptación.
 4. Si lo cumple, ciérrala con `node scripts/roadmap.mjs complete CANNN` y guarda el JSON en el mismo commit. Si falta una comprobación, se queda en curso.
 
@@ -57,3 +57,4 @@ Las oficiales del Parlamento de Cantabria: su composición, el Diario de Sesione
 ## Pendiente
 - Qué legislatura cubre el piloto (antes de CAN04).
 - Si el apartado incluye más adelante al Gobierno de Cantabria. Queda fuera de este plan: iría en otro roadmap.
+- Si las tareas CANXX deben depender también unas de otras. Hoy «Depende de» solo recoge tareas de la beta, salvo en CAN05; por ejemplo, CAN03 muestra el cargo autonómico que registra CAN01.

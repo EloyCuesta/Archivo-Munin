@@ -7,7 +7,7 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `web/` | La web, con Next.js 16 (App Router) y TypeScript |
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
-| `scripts/roadmap.mjs` | Actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
+| `scripts/roadmap.mjs` | Consulta y actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 
@@ -107,15 +107,18 @@ Hay dos roadmaps. Cada uno muestra el porcentaje global, el de cada semana y el 
 | Beta del Congreso | `http://localhost:3000/roadmap` | 25 (TXX): cada una suma 4 puntos | `web/app/roadmap/roadmap.json` |
 | Piloto de Cantabria | `http://localhost:3000/roadmap/cantabria` | 12 (CANXX): cada una suma unos 8 puntos | `web/app/roadmap/cantabria/roadmap.json` |
 
-El estado se cambia desde la raíz con el script. El identificador indica qué roadmap cambia:
+El estado se consulta y se cambia desde la raíz con el script. El identificador indica qué roadmap cambia:
 
 ```bash
-node scripts/roadmap.mjs start T02      # en curso
-node scripts/roadmap.mjs complete T02   # terminada, con la fecha de hoy
-node scripts/roadmap.mjs reopen T02     # de nuevo pendiente
+node scripts/roadmap.mjs show T04       # estado, dependencias y criterio de aceptación
+node scripts/roadmap.mjs start T04      # en curso, si sus dependencias están terminadas
+node scripts/roadmap.mjs complete T04   # terminada, con la fecha de hoy, si estaba en curso
+node scripts/roadmap.mjs reopen T04     # de nuevo pendiente
 node scripts/roadmap.mjs start CAN01    # lo mismo en el roadmap de Cantabria
-node scripts/roadmap.mjs check          # valida los dos JSON y muestra su avance
+node scripts/roadmap.mjs check          # valida los dos planes y muestra su avance
 ```
+
+Las dependencias y el criterio de aceptación de cada tarea están en su fila del calendario, en las columnas «Depende de» y «Se puede cerrar cuando». Una tarea de Cantabria puede depender de una de la beta: `start CAN01` no la empieza mientras T04 no esté terminada.
 
 En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuando se despliega el commit con el JSON.
 
@@ -131,8 +134,15 @@ En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuan
 | Colores, tipografía, textos y accesibilidad | [docs/diseno.md](docs/diseno.md) |
 | Cómo se escribe el código y se usa Git | [docs/convenciones.md](docs/convenciones.md) |
 | Por qué se decidió cada cosa | [docs/decisiones.md](docs/decisiones.md) |
+| Cómo se hace una tarea del calendario o una migración | [docs/procedimientos/](docs/procedimientos/) |
 
-Para trabajar con Claude Code, el repositorio incluye `CLAUDE.md` (que carga `AGENTS.md`), reglas por tipo de archivo en `.claude/rules/`, las skills `tarea-del-calendario` y `nueva-migracion` y los agentes `revisor-editorial` y `revisor-ui`. En cada subida, GitHub Actions comprueba la API, la web, el roadmap y la documentación (`.github/workflows/ci.yml`); en local, lo mismo con los comandos de «Terminado significa» en `AGENTS.md`.
+El repositorio está preparado para Claude Code y para Codex:
+- **Instrucciones.** Codex lee `AGENTS.md` directamente. Claude Code lo lee a través de `CLAUDE.md` y añade las reglas por tipo de archivo de `.claude/rules/`.
+- **Órdenes.** «Planifica T04», «Implementa T04» y «Continúa T04» (sección «Órdenes de trabajo» de `AGENTS.md`).
+- **Skills.** `tarea-del-calendario` y `nueva-migracion` están en `.claude/skills/` y en `.agents/skills/`, con un procedimiento común en `docs/procedimientos/`.
+- **Revisores.** `revisor-editorial` y `revisor-ui` están en `.claude/agents/`. En Codex se aplican sus listas.
+
+En cada subida, GitHub Actions comprueba la API, la web, el roadmap con las pruebas de su script y la documentación (`.github/workflows/ci.yml`). En local se comprueba lo mismo con los comandos de «Terminado significa» de `AGENTS.md`.
 
 ## Con Docker
 

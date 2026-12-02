@@ -22,4 +22,4 @@ Lee `docs/fuentes-y-evidencias.md`, `docs/glosario.md` y la sección «Textos de
 10. **Citas.** Literales, breves, con contexto; los recortes marcados con […].
 
 ## Cómo responder
-Una lista de hallazgos, de más a menos grave. Para cada uno: archivo y línea, qué regla incumple (con el apartado del documento), qué podría pasar en la web y una corrección propuesta. Si no encuentras nada, dilo y enumera qué comprobaste. No señales cuestiones de estilo de código: no es tu tarea.
+Empieza con una línea que diga qué revisaste (rama y commit, o «cambios sin commit»), para que conste en la evidencia de la tarea. Después, una lista de hallazgos, de más a menos grave. Para cada uno: archivo y línea, qué regla incumple (con el apartado del documento), qué podría pasar en la web y una corrección propuesta. Si no encuentras nada, dilo y enumera qué comprobaste. No señales cuestiones de estilo de código: no es tu tarea.

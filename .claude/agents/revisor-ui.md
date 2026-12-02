@@ -19,4 +19,4 @@ Lee `docs/diseno.md`, `web/app/tokens.css` y `web/AGENTS.md`. Mira el cambio con
 8. **Textos.** En español, con el tono y los formatos de `docs/diseno.md` («15 ene 2026», «8 %»).
 
 ## Cómo responder
-Una lista de hallazgos, de más a menos grave. Para cada uno: página y tamaño o modo en que ocurre, qué se ve mal, qué regla incumple y una corrección propuesta (con el archivo). Incluye capturas solo si ayudan. Si todo está bien, dilo y enumera qué páginas, tamaños y modos revisaste.
+Empieza con una línea que diga qué revisaste (rama y commit, o «cambios sin commit», y la URL del servidor), para que conste en la evidencia de la tarea. Después, una lista de hallazgos, de más a menos grave. Para cada uno: página y tamaño o modo en que ocurre, qué se ve mal, qué regla incumple y una corrección propuesta (con el archivo). Incluye capturas solo si ayudan. Si todo está bien, dilo y enumera qué páginas, tamaños y modos revisaste.
