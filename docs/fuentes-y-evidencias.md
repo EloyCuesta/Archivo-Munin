@@ -1,0 +1,79 @@
+# Fuentes y evidencias
+
+Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para la API, la web, el panel y cualquier carga de datos. Los términos están definidos en `docs/glosario.md`.
+
+## Principios
+1. **Cada dato publicado tiene una fuente que el lector puede abrir.** Sin fuente no se publica: la base lo impide para las declaraciones (`ck_statements_published_has_source`).
+2. **Fuentes oficiales primero.** El directorio y la beta se basan en fuentes oficiales: el [catálogo de datos abiertos del Congreso](https://www.congreso.es/es/datos-abiertos), el Diario de Sesiones, las actas de votación, el [apartado de transparencia de los diputados](https://www.congreso.es/es/transparencia/diputados) y los programas oficiales de los partidos.
+3. **Mismo criterio para todos.** Los criterios de selección, revisión y presentación son los mismos para todos los partidos y grupos. Se hace público qué periodos y qué perfiles cubre la web.
+4. **La ausencia de un dato es información.** Si un dato falta, se dice; no se rellena, no se estima y no se pone a cero.
+5. **Se describe, no se opina.** Los textos propios son neutros y verificables; las valoraciones las hace el lector.
+
+## Qué se guarda de cada dato
+| Campo | Qué es | Ejemplo |
+| --- | --- | --- |
+| URL | El documento original, no una página que lo cite | Diario de Sesiones en congreso.es |
+| Fecha del hecho | Cuándo se dijo, se votó o se declaró | `StatedOn` de una declaración |
+| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo | `AccessedOn` de una fuente |
+| Referencia | Página, minuto o sección dentro de la fuente, cuando existe | «Página 12», «Minuto 01:23:45» |
+
+La fuente es un registro propio (`sources`) que varias evidencias pueden compartir. La referencia va en cada evidencia, porque dos citas del mismo diario están en páginas distintas.
+
+## Tipos de evidencia
+Son distintos y no se mezclan, ni en los datos ni en la pantalla:
+
+| Evidencia | Quién la emite | Fuente típica | Llega en |
+| --- | --- | --- | --- |
+| Declaración (cita personal) | Una persona | Diario de Sesiones, intervención | T02, T03, T09, T12 |
+| Voto | Una persona en una votación | Acta de votación nominal | T13 |
+| Programa | Un partido | Programa electoral oficial | T14, T15 |
+| Posición por tema | Resumen editorial, siempre enlazado a las evidencias anteriores | Las evidencias que lo respaldan | T14 |
+| Concepto económico | Cargo o persona | Baremo oficial, declaración, pago documentado | T16 a T18 |
+| Declaración de bienes | Una persona | Documento institucional fechado | T19, T20 |
+
+Una posición por tema nunca es una evidencia por sí misma: es un resumen que enlaza una o varias evidencias con su fecha. Si no hay evidencias, se muestra «Sin posición documentada».
+
+## Citas
+- Literales: el texto tal como figura en la fuente. Si se recorta, el corte se marca con […] y no cambia el sentido.
+- Breves y con contexto: lo justo para entender qué se dijo y en qué debate.
+- Contrastadas con el texto original antes de publicar. Si la fuente solo da metadatos de una intervención, se abre el Diario de Sesiones para sacar la cita.
+- Atribuidas a la persona que habla, con el grupo o partido que le correspondía en esa fecha (T04), no el actual.
+
+## Estados de un dato
+| Estado | Se ve en la web | Cuándo |
+| --- | --- | --- |
+| Borrador | No | Mientras se prepara o se revisa en el panel |
+| Publicado | Sí | Revisado y con fuente |
+| Retirado | No (T09) | Deja de mostrarse en la ficha, las listas y el buscador; queda en el historial |
+
+Las correcciones se registran (T09) y las rectificaciones que pide alguien se tramitan desde el panel (T21).
+
+## Textos fijos para lo que falta
+| Texto | Cuándo se usa |
+| --- | --- |
+| «Sin dato publicado» | La fuente oficial no publica ese dato (por ejemplo, un importe que no consta) |
+| «Pendiente de revisar» | Hay un dato, pero aún no se ha contrastado con su fuente |
+| «Sin posición documentada» | No hay evidencias que respalden una posición sobre ese tema |
+
+Se usan siempre con estas mismas palabras.
+
+## Datos económicos
+- Cada importe muestra concepto, periodo y naturaleza de la cifra: **baremo** (lo que corresponde al cargo), **cifra declarada** (lo que declara la persona) o **pago documentado** (lo que consta pagado).
+- Importes de distinto periodo (mensual, anual) o tipo no se suman ni se comparan como si fueran iguales.
+- Si falta un importe, se conserva la ausencia: «Sin dato publicado», nunca 0.
+
+## Datos personales
+- Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros.
+- Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica.
+- Antes de cargar documentos institucionales se revisan sus condiciones de reutilización. Lo que no se pueda redistribuir no entra en Git.
+
+## Datos de demostración
+- Son ficticios y se nota: `IsDemo`, la palabra «demo» o «ficticio» en el propio texto y URL bajo `example.org`.
+- Nunca imitan a una persona, un partido o un documento reales.
+- Solo los carga `cargar-demo` (`api/AGENTS.md`).
+
+## Pendiente de decidir
+Cuestiones que el calendario no fija y que decide la persona responsable antes de la tarea indicada:
+- Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales (antes de T12).
+- Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12).
+- Cómo se muestra en la web el historial de correcciones de un dato (T09).

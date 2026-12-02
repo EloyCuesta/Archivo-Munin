@@ -1,0 +1,8 @@
+# Finales de línea LF en el repositorio y en la copia de trabajo, en cualquier sistema
+# (coincide con .editorconfig).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary

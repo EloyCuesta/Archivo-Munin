@@ -1,0 +1,77 @@
+/*
+ * Tokens de diseño de Archivo Munin. Los módulos CSS solo usan estas variables:
+ * ningún color, tamaño ni radio escrito a mano fuera de este archivo.
+ * Qué significa cada uno y cuándo usarlo: docs/diseno.md.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Tipografía */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.175rem;
+  --text-xl: clamp(1.125rem, 3vw, 1.5rem);
+  --text-2xl: clamp(2rem, 5vw, 3.125rem);
+  --text-display: clamp(2.375rem, 7vw, 4.25rem);
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-tight: -0.035em;
+
+  /* Espacios */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Radios */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+
+  /* Anchos */
+  --width-text: 44rem;
+  --width-page: 70rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  /* Colores base: el primer valor es el modo claro y el segundo, el oscuro */
+  --color-bg: light-dark(#ffffff, #0f151c);
+  --color-surface: light-dark(#ffffff, #17202a);
+  --color-text: light-dark(#17283e, #e6edf5);
+  --color-text-strong: light-dark(#122541, #f4f7fb);
+  --color-text-muted: light-dark(#465e78, #a9bdd2);
+  --color-border: light-dark(#d5e0e9, #2c3a48);
+  --color-border-subtle: light-dark(#e4ebf3, #232f3b);
+  --color-link: light-dark(#1d5fa8, #8cc2ff);
+  --color-focus: light-dark(#1d5fa8, #8cc2ff);
+
+  /* Marca: el panel azul oscuro, igual en los dos modos */
+  --color-brand: #112a49;
+  --color-on-brand: #ffffff;
+  --color-on-brand-muted: #def0ff;
+
+  /* Estados de un resultado */
+  --color-ok: light-dark(#1f7a3a, #6fd08c);
+  --color-error: light-dark(#b42318, #ff8a80);
+
+  /* Barras de progreso */
+  --color-progress: light-dark(#207d6b, #5fcfb6);
+  --color-progress-track: light-dark(#e4ecf1, #2c3a48);
+  --color-progress-on-brand: #76ddca;
+  --color-progress-track-on-brand: #3a526e;
+
+  /* Insignias de estado: pendiente, en curso, terminada */
+  --badge-pending-bg: light-dark(#edf2f7, #2a3542);
+  --badge-pending-text: light-dark(#384e66, #c9d5e2);
+  --badge-progress-bg: light-dark(#e6edff, #1f3266);
+  --badge-progress-text: light-dark(#264b92, #c4d4ff);
+  --badge-done-bg: light-dark(#dff3ea, #173d2e);
+  --badge-done-text: light-dark(#165941, #a6e8c9);
+}

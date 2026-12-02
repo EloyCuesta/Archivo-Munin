@@ -1,16 +1,20 @@
-:root {
-  color-scheme: light dark;
-  --muted: light-dark(#555, #aaa);
-  --border: light-dark(#d8d8d8, #3a3a3a);
-  --ok: light-dark(#1f7a3a, #6fd08c);
-  --error: light-dark(#b42318, #ff8a80);
-}
+/* Estilos base y de la cabecera. Solo tokens de tokens.css (docs/diseno.md). */
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  background: Canvas;
-  color: CanvasText;
+  font-family: var(--font-sans);
+  line-height: var(--leading-normal);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+a {
+  color: var(--color-link);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 code {
@@ -18,16 +22,16 @@ code {
 }
 
 .site-header {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .site-header nav {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  max-width: 70rem;
+  gap: var(--space-5);
+  max-width: var(--width-page);
   margin: 0 auto;
-  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  padding: var(--space-3) var(--gutter);
 }
 
 .site-header a {
@@ -42,5 +46,5 @@ code {
 
 .site-header .site-name {
   margin-right: auto;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }

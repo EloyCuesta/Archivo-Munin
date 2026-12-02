@@ -9,7 +9,7 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
 | `scripts/roadmap.mjs` | Actualiza el estado de las tareas que muestra `/roadmap` (consulta [Roadmap](#roadmap)) |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
-| `CLAUDE.md` | Las reglas de trabajo para Claude Code |
+| `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 
 > El calendario se escribió pensando en PostgreSQL. Este proyecto usa MySQL: donde el calendario diga PostgreSQL, se aplica a MySQL.
 
@@ -108,6 +108,21 @@ node scripts/roadmap.mjs check          # valida el JSON
 ```
 
 En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuando se despliega el commit con el JSON.
+
+## Documentación
+
+| Para saber… | Lee |
+| --- | --- |
+| Cómo se trabaja: reglas, mapa del repositorio, comandos y qué significa «terminado» | [AGENTS.md](AGENTS.md) |
+| Qué se publica, de dónde sale y cómo se cita | [docs/fuentes-y-evidencias.md](docs/fuentes-y-evidencias.md) |
+| Qué significa cada término | [docs/glosario.md](docs/glosario.md) |
+| Cómo encajan la web, la API y la base | [docs/arquitectura.md](docs/arquitectura.md) |
+| Qué tablas hay y sus reglas | [docs/modelo-de-datos.md](docs/modelo-de-datos.md) |
+| Colores, tipografía, textos y accesibilidad | [docs/diseno.md](docs/diseno.md) |
+| Cómo se escribe el código y se usa Git | [docs/convenciones.md](docs/convenciones.md) |
+| Por qué se decidió cada cosa | [docs/decisiones.md](docs/decisiones.md) |
+
+Para trabajar con Claude Code, el repositorio incluye `CLAUDE.md` (que carga `AGENTS.md`), reglas por tipo de archivo en `.claude/rules/`, las skills `tarea-del-calendario` y `nueva-migracion` y los agentes `revisor-editorial` y `revisor-ui`. En cada subida, GitHub Actions comprueba la API, la web, el roadmap y la documentación (`.github/workflows/ci.yml`); en local, lo mismo con los comandos de «Terminado significa» en `AGENTS.md`.
 
 ## Con Docker
 

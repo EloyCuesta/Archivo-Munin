@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Claude Code: copias de trabajo de otras sesiones y ajustes personales
+/.claude/worktrees/
+/.claude/settings.local.json
+
 # Bloqueo temporal de scripts/roadmap.mjs mientras escribe el JSON
 /web/app/roadmap/roadmap.json.lock
 
