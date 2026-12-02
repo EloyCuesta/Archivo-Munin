@@ -1,13 +1,13 @@
 # Archivo Munin
 
-Web de transparencia política: declaraciones, votos, retribuciones y bienes declarados de cargos públicos, cada dato enlazado a su fuente oficial. El plan de trabajo de la beta está en [Calendario_Claude_Code_Transparencia.md](Calendario_Claude_Code_Transparencia.md).
+Web de transparencia política: declaraciones, votos, retribuciones y bienes declarados de cargos públicos, cada dato enlazado a su fuente oficial. El plan de trabajo de la beta está en [Calendario_Claude_Code_Transparencia.md](Calendario_Claude_Code_Transparencia.md), y el de la ampliación a Cantabria, en [Calendario_Cantabria.md](Calendario_Cantabria.md).
 
 | Carpeta | Qué contiene |
 | --- | --- |
 | `web/` | La web, con Next.js 16 (App Router) y TypeScript |
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
-| `scripts/roadmap.mjs` | Actualiza el estado de las tareas que muestra `/roadmap` (consulta [Roadmap](#roadmap)) |
+| `scripts/roadmap.mjs` | Actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 
@@ -98,13 +98,21 @@ Hay cuatro tablas: `parties` (partidos), `people` (personas), `sources` (fuentes
 
 ## Roadmap
 
-`http://localhost:3000/roadmap` muestra el avance de la beta: el porcentaje global, el de cada semana y el estado de cada tarea. Cada tarea terminada suma 4 puntos. El estado vive en `web/app/roadmap/roadmap.json` y se cambia desde la raíz con:
+Hay dos roadmaps. Cada uno muestra el porcentaje global, el de cada semana y el estado de cada tarea. Se pasa de uno a otro con los enlaces de arriba de la página.
+
+| Roadmap | Dirección | Tareas | Estado |
+| --- | --- | --- | --- |
+| Beta del Congreso | `http://localhost:3000/roadmap` | 25 (TXX): cada una suma 4 puntos | `web/app/roadmap/roadmap.json` |
+| Piloto de Cantabria | `http://localhost:3000/roadmap/cantabria` | 12 (CANXX): cada una suma unos 8 puntos | `web/app/roadmap/cantabria/roadmap.json` |
+
+El estado se cambia desde la raíz con el script. El identificador indica qué roadmap cambia:
 
 ```bash
 node scripts/roadmap.mjs start T02      # en curso
 node scripts/roadmap.mjs complete T02   # terminada, con la fecha de hoy
 node scripts/roadmap.mjs reopen T02     # de nuevo pendiente
-node scripts/roadmap.mjs check          # valida el JSON
+node scripts/roadmap.mjs start CAN01    # lo mismo en el roadmap de Cantabria
+node scripts/roadmap.mjs check          # valida los dos JSON y muestra su avance
 ```
 
 En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuando se despliega el commit con el JSON.

@@ -1,7 +1,7 @@
 # Archivo Munin — Guía para agentes
 
 ## Qué es
-Una web pública de transparencia política: declaraciones, votos, retribuciones y bienes declarados de cargos públicos, cada dato enlazado a su fuente oficial. La beta cubre una legislatura del Congreso con una muestra revisada de perfiles. El plan está en `Calendario_Claude_Code_Transparencia.md` y el avance, en `/roadmap`. Lo que hace la web para las personas, y cómo arrancarla, está en `README.md`.
+Una web pública de transparencia política: declaraciones, votos, retribuciones y bienes declarados de cargos públicos, cada dato enlazado a su fuente oficial. La beta cubre una legislatura del Congreso con una muestra revisada de perfiles. El plan está en `Calendario_Claude_Code_Transparencia.md` y el avance, en `/roadmap`. La ampliación a Cantabria tiene su plan en `Calendario_Cantabria.md` y su avance en `/roadmap/cantabria`. Lo que hace la web para las personas, y cómo arrancarla, está en `README.md`.
 
 ## Antes de tocar nada
 1. Este archivo.
@@ -10,7 +10,7 @@ Una web pública de transparencia política: declaraciones, votos, retribuciones
 4. El AGENTS.md de la zona que vas a tocar y lo que indica la tabla de abajo.
 5. El estado de Git y del roadmap (`node scripts/roadmap.mjs check`).
 
-Para una tarea del calendario, sigue la skill `tarea-del-calendario` (`.claude/skills/tarea-del-calendario/SKILL.md`).
+Para una tarea del calendario (TXX de la beta o CANXX de Cantabria), sigue la skill `tarea-del-calendario` (`.claude/skills/tarea-del-calendario/SKILL.md`).
 
 ## Mapa del repositorio
 ```
@@ -20,7 +20,7 @@ api/                 la API: ASP.NET Core 10 + EF Core sobre MySQL (api/AGENTS.m
     Migrations/      el esquema, solo con migraciones de EF Core
 web/                 la web: Next.js 16 (App Router) + TypeScript (web/AGENTS.md)
   app/               rutas, estilos y tokens de diseño
-  app/roadmap/       la vista del roadmap y su JSON
+  app/roadmap/       los roadmaps: la vista compartida y un JSON por plan (cantabria/)
   lib/               código compartido de la web
 scripts/             roadmap.mjs, check-docs.mjs y el SQL para crear la base local
 docs/                lo transversal: arquitectura, datos, fuentes, diseño, convenciones, glosario y decisiones
@@ -74,7 +74,14 @@ node scripts/check-docs.mjs                          # valida la documentación 
 ```
 
 ## Roadmap
-El estado de las 25 tareas vive en `web/app/roadmap/roadmap.json` y se ve en `/roadmap`. Se cambia solo con el script, desde la raíz:
+Hay un roadmap por plan, cada uno con su JSON y su vista:
+
+| Roadmap | Plan | Estado | Vista |
+| --- | --- | --- | --- |
+| Beta del Congreso: 25 tareas TXX | `Calendario_Claude_Code_Transparencia.md` | `web/app/roadmap/roadmap.json` | `/roadmap` |
+| Piloto de Cantabria: 12 tareas CANXX | `Calendario_Cantabria.md` | `web/app/roadmap/cantabria/roadmap.json` | `/roadmap/cantabria` |
+
+Se cambian solo con el script, desde la raíz. El prefijo del identificador decide qué JSON cambia:
 
 ```bash
 node scripts/roadmap.mjs start TXX      # al empezar una tarea
@@ -82,7 +89,7 @@ node scripts/roadmap.mjs complete TXX   # cuando supera su criterio de aceptaci�
 node scripts/roadmap.mjs reopen TXX     # si deja de cumplirlo
 ```
 
-Si falta alguna comprobación, la tarea se queda en curso y se dice qué falta. Las 25 tareas miden esta beta; las ampliaciones van en otro roadmap. El trabajo que no es una tarea del calendario (como esta estructura de documentación) va en su propia rama y no toca el roadmap.
+Si falta alguna comprobación, la tarea se queda en curso y se dice qué falta. Las 25 tareas miden esta beta; las ampliaciones van en su propio roadmap, como el de Cantabria. Otra comunidad necesitaría su plan, su carpeta en `web/app/roadmap/` con el JSON y la página, su entrada en `scripts/roadmap.mjs` y su enlace en el selector de `web/app/roadmap/roadmap-view.tsx`. El trabajo que no es una tarea de un calendario (como esta estructura de documentación) va en su propia rama y no cambia el estado de ningún roadmap.
 
 ## Terminado significa
 - El criterio de aceptación de la tarea se ha comprobado de verdad (navegador, API o base), no solo compilado.

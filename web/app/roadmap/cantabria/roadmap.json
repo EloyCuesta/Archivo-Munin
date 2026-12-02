@@ -1,0 +1,100 @@
+{
+  "milestones": [
+    {
+      "week": 1,
+      "title": "Institución y apartado regional",
+      "tasks": [
+        {
+          "id": "CAN01",
+          "title": "Registrar el Parlamento de Cantabria",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN02",
+          "title": "Añadir partidos y grupos autonómicos",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN03",
+          "title": "Abrir el apartado de Cantabria",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "title": "Datos del Parlamento de Cantabria",
+      "tasks": [
+        {
+          "id": "CAN04",
+          "title": "Importar el listado de diputados autonómicos",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN05",
+          "title": "Registrar las sustituciones de escaño",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN06",
+          "title": "Verificar las primeras citas autonómicas",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "title": "Votos y posiciones",
+      "tasks": [
+        {
+          "id": "CAN07",
+          "title": "Mostrar las votaciones del Pleno",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN08",
+          "title": "Documentar posiciones autonómicas",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN09",
+          "title": "Comparar partidos en Cantabria",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "title": "Economía, bienes y apertura",
+      "tasks": [
+        {
+          "id": "CAN10",
+          "title": "Mostrar retribuciones autonómicas",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN11",
+          "title": "Registrar declaraciones de bienes autonómicas",
+          "status": "pending",
+          "completedOn": null
+        },
+        {
+          "id": "CAN12",
+          "title": "Probar y publicar el apartado regional",
+          "status": "pending",
+          "completedOn": null
+        }
+      ]
+    }
+  ]
+}

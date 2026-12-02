@@ -1,6 +1,6 @@
 ---
 name: tarea-del-calendario
-description: Flujo completo para hacer una tarea del calendario de Archivo Munin (T01 a T24) con calidad y siempre de la misma forma, desde la rama hasta la fusión. Úsala cuando la persona pida empezar, continuar o cerrar una tarea TXX.
+description: Flujo completo para hacer una tarea del calendario de Archivo Munin (T01 a T24 de la beta y CAN01 a CAN12 del piloto de Cantabria) con calidad y siempre de la misma forma, desde la rama hasta la fusión. Úsala cuando la persona pida empezar, continuar o cerrar una tarea TXX o CANXX.
 ---
 
 # Tarea del calendario
@@ -8,16 +8,16 @@ description: Flujo completo para hacer una tarea del calendario de Archivo Munin
 Sigue estos pasos en orden. Si uno falla, para, explica qué falla y no avances a un paso que dependa de él.
 
 ## 1. Situarte
-- Lee la fila de la tarea en `Calendario_Claude_Code_Transparencia.md`: qué pide («Qué pedir a Claude») y cuándo se puede cerrar («Se puede cerrar cuando»). Ese criterio de aceptación es lo que vas a comprobar al final.
-- Comprueba en el roadmap (`node scripts/roadmap.mjs check` y `web/app/roadmap/roadmap.json`) que las tareas anteriores de las que depende están terminadas. Si no lo están, díselo a la persona antes de seguir.
+- Lee la fila de la tarea en su calendario (`Calendario_Claude_Code_Transparencia.md` para las TXX, `Calendario_Cantabria.md` para las CANXX): qué pide («Qué pedir a Claude») y cuándo se puede cerrar («Se puede cerrar cuando»). Ese criterio de aceptación es lo que vas a comprobar al final.
+- Comprueba en el roadmap (`node scripts/roadmap.mjs check` y `web/app/roadmap/roadmap.json`) que las tareas anteriores de las que depende están terminadas. Una CANXX depende de las tareas de su columna «Depende de», casi siempre de la beta. Si no lo están, díselo a la persona antes de seguir.
 - Lee `AGENTS.md`, el AGENTS.md de cada zona que vas a tocar y los documentos de `docs/` que indique su tabla «Si vas a tocar… lee…». Si la tarea publica datos, lee siempre `docs/fuentes-y-evidencias.md`.
 - Mira el estado de Git: sin cambios pendientes y `main` al día con la de GitHub (origin/main). Si hay cambios de otra persona o de otra sesión, no los toques: pregunta.
 
 ## 2. Empezar
 ```bash
 git switch main && git pull --ff-only
-git switch -c tNN-descripcion-corta
-node scripts/roadmap.mjs start TXX
+git switch -c tNN-descripcion-corta      # canNN-descripcion-corta en Cantabria
+node scripts/roadmap.mjs start TXX          # o CANXX
 ```
 
 ## 3. Plan
@@ -45,7 +45,7 @@ Describe el cambio en tres pasos como máximo y qué vas a comprobar. Haz el cam
 - Para los servidores, mira antes si ya hay uno en marcha (otra sesión puede tenerlo); al terminar, para los tuyos.
 
 ## 6. Cerrar
-- Solo si todo lo anterior pasa: `node scripts/roadmap.mjs complete TXX`. Si falta una comprobación, la tarea se queda en curso y lo dices.
+- Solo si todo lo anterior pasa: `node scripts/roadmap.mjs complete TXX` (o `CANXX`). Si falta una comprobación, la tarea se queda en curso y lo dices.
 - Revisa lo que entra en el commit: sin `.env`, sin claves y sin datos personales (el repositorio es público).
 - Resume a la persona qué cambió, qué comprobaste y cómo, qué fallos encontraste y qué no pudiste comprobar. Pregunta si hace el commit, lo fusiona en `main` y lo sube.
 

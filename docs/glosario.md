@@ -36,4 +36,5 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Demo | Dato ficticio de demostración, marcado y visible como tal | `IsDemo` |
 | Slug | Identificador estable de una persona o un partido en su URL pública | `Slug` |
 | Panel | La parte privada de la web donde se crean, revisan y publican datos | Llega con T07 |
-| Roadmap | La vista `/roadmap` con el avance de las 25 tareas de la beta | `web/app/roadmap/` |
+| Roadmap | La vista con el avance de un plan: `/roadmap` para las 25 tareas de la beta y `/roadmap/cantabria` para las 12 del piloto de Cantabria | `web/app/roadmap/` |
+| Piloto de Cantabria | La ampliación de la web al Parlamento de Cantabria, con su propio plan (`Calendario_Cantabria.md`) y su propio roadmap | Tareas CANXX |

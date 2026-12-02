@@ -4,6 +4,13 @@ import { fileURLToPath } from "node:url";
 const states = ["pending", "in_progress", "completed"];
 const transitions = { start: "in_progress", complete: "completed", reopen: "pending" };
 
+// Cada roadmap tiene su carpeta en la web y su prefijo de tarea. El prefijo del
+// identificador decide qué JSON se cambia: TXX es la beta y CANXX, Cantabria.
+const roadmaps = [
+  { name: "Beta del Congreso", folder: "roadmap", idPattern: /^T\d{2}[A-Z]?$/ },
+  { name: "Piloto de Cantabria", folder: "roadmap/cantabria", idPattern: /^CAN\d{2}[A-Z]?$/ },
+];
+
 function todayInSpain() {
   const parts = new Intl.DateTimeFormat("es-ES", {
     timeZone: "Europe/Madrid",
@@ -25,10 +32,10 @@ function isDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-async function locateRoadmap() {
+async function locateRoadmap(config) {
   const candidates = [
-    "../web/app/roadmap/roadmap.json",
-    "../web/src/app/roadmap/roadmap.json",
+    `../web/app/${config.folder}/roadmap.json`,
+    `../web/src/app/${config.folder}/roadmap.json`,
   ];
   const existing = [];
 
@@ -43,15 +50,17 @@ async function locateRoadmap() {
   }
 
   if (existing.length !== 1) {
-    throw new Error("Debe haber un solo roadmap.json en web/app/roadmap o web/src/app/roadmap.");
+    throw new Error(
+      `${config.name}: debe haber un solo roadmap.json en web/app/${config.folder} o web/src/app/${config.folder}.`,
+    );
   }
   return existing[0];
 }
 
-async function loadRoadmap(file) {
+async function loadRoadmap(file, config) {
   const roadmap = JSON.parse(await readFile(file, "utf8"));
   if (!Array.isArray(roadmap?.milestones) || roadmap.milestones.length === 0) {
-    throw new Error("El roadmap debe tener al menos una semana.");
+    throw new Error(`${config.name}: el roadmap debe tener al menos una semana.`);
   }
 
   const weeks = new Set();
@@ -63,24 +72,24 @@ async function loadRoadmap(file) {
       typeof week.title !== "string" || !week.title.trim() ||
       !Array.isArray(week.tasks) || week.tasks.length === 0
     ) {
-      throw new Error("Hay una semana inválida, repetida o sin tareas.");
+      throw new Error(`${config.name}: hay una semana inválida, repetida o sin tareas.`);
     }
     weeks.add(week.week);
 
     for (const task of week.tasks) {
       if (
-        typeof task?.id !== "string" || !/^T\d{2}[A-Z]?$/.test(task.id) ||
+        typeof task?.id !== "string" || !config.idPattern.test(task.id) ||
         tasks.has(task.id) ||
         typeof task.title !== "string" || !task.title.trim() ||
         !states.includes(task.status)
       ) {
-        throw new Error(`Tarea inválida o repetida en la semana ${week.week}.`);
+        throw new Error(`${config.name}: tarea inválida o repetida en la semana ${week.week}.`);
       }
       const validDate = task.status === "completed"
         ? isDate(task.completedOn)
         : task.completedOn === null;
       if (!validDate) {
-        throw new Error(`La fecha de cierre de ${task.id} no corresponde con su estado.`);
+        throw new Error(`${config.name}: la fecha de cierre de ${task.id} no corresponde con su estado.`);
       }
       tasks.set(task.id, task);
     }
@@ -89,13 +98,13 @@ async function loadRoadmap(file) {
   return { roadmap, tasks };
 }
 
-function printProgress(tasks) {
+function printProgress(config, tasks) {
   const completed = [...tasks.values()].filter((task) => task.status === "completed").length;
   const percentage = Math.round((completed / tasks.size) * 100);
-  console.log(`${completed} de ${tasks.size} tareas terminadas (${percentage} %).`);
+  console.log(`${config.name}: ${completed} de ${tasks.size} tareas terminadas (${percentage} %).`);
 }
 
-async function updateTask(file, action, id) {
+async function updateTask(file, config, action, id) {
   const lockFile = `${file}.lock`;
   const lock = await open(lockFile, "wx").catch((error) => {
     if (error.code === "EEXIST") {
@@ -106,7 +115,7 @@ async function updateTask(file, action, id) {
   let replaced = false;
 
   try {
-    const { roadmap, tasks } = await loadRoadmap(file);
+    const { roadmap, tasks } = await loadRoadmap(file, config);
     const task = tasks.get(id);
     if (!task) throw new Error(`No existe la tarea ${id}.`);
 
@@ -124,7 +133,7 @@ async function updateTask(file, action, id) {
       replaced = true;
     }
 
-    printProgress(tasks);
+    printProgress(config, tasks);
   } finally {
     await lock.close();
     if (!replaced) await rm(lockFile, { force: true });
@@ -136,16 +145,22 @@ async function main(args) {
   const isCheck = action === "check" && args.length === 1;
   const isUpdate = Object.hasOwn(transitions, action) && args.length === 2;
   if (!isCheck && !isUpdate) {
-    throw new Error("Uso: node scripts/roadmap.mjs check | start TXX | complete TXX | reopen TXX");
+    throw new Error(
+      "Uso: node scripts/roadmap.mjs check | start ID | complete ID | reopen ID (TXX para la beta, CANXX para Cantabria)",
+    );
   }
 
-  const file = await locateRoadmap();
   if (isCheck) {
-    const { tasks } = await loadRoadmap(file);
-    printProgress(tasks);
+    for (const config of roadmaps) {
+      const { tasks } = await loadRoadmap(await locateRoadmap(config), config);
+      printProgress(config, tasks);
+    }
     return;
   }
-  await updateTask(file, action, id);
+
+  const config = roadmaps.find((candidate) => candidate.idPattern.test(id));
+  if (!config) throw new Error(`No existe la tarea ${id}.`);
+  await updateTask(await locateRoadmap(config), config, action, id);
 }
 
 main(process.argv.slice(2)).catch((error) => {

@@ -22,7 +22,7 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `app/tokens.css` | Los tokens de diseño: colores (claro y oscuro), tipografía, espacios, radios y anchos |
 | `app/globals.css` | Estilos base y de la cabecera, siempre con tokens |
 | `app/page.tsx` y `app/api-status.tsx` | La portada y el estado de la API y de MySQL, pedido en cada visita |
-| `app/roadmap/` | La vista del roadmap; su JSON se cambia solo con `scripts/roadmap.mjs` |
+| `app/roadmap/` | Los roadmaps: la beta en `/roadmap` y el piloto de Cantabria en `/roadmap/cantabria` (`app/roadmap/cantabria/`), con la vista compartida `roadmap-view.tsx`. Sus JSON se cambian solo con `scripts/roadmap.mjs` |
 | `lib/api.ts` | `apiUrl()`: la URL de la API, configurable con `API_URL` |
 
 ## Datos
@@ -52,7 +52,7 @@ Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscu
 ## Trampas
 - Tipos como `LayoutProps` o `PageProps` los genera Next.js en la carpeta .next/types, que no está en Git. Por eso la comprobación de tipos es `npm run typecheck` y no `tsc` a secas: en un clon limpio, `tsc` solo falla.
 - `web/.gitignore` ignora `.env*`: la configuración local de la web va en `web/.env.local`, que no se sube.
-- `/roadmap` se genera al compilar: en producción muestra el JSON del commit desplegado.
+- `/roadmap` y `/roadmap/cantabria` se generan al compilar: en producción muestran el JSON del commit desplegado.
 - Si `next dev` dice «Another next dev server is already running», hay otro servidor de esta carpeta en marcha (quizá de otra sesión): úsalo o páralo, pero no lances un segundo.
 
 ## Si cambias esta zona

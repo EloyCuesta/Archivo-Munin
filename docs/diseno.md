@@ -46,9 +46,10 @@ Cada color tiene versión clara y oscura con `light-dark()`. Al añadir uno, com
 | --- | --- | --- |
 | Cabecera con navegación | `web/app/layout.tsx` | Nombre de la web a la izquierda y enlaces a la derecha, dentro de `nav aria-label="Principal"` |
 | Panel de estado | `web/app/page.tsx` | Lista de definición (`dl`) con resultado en `--color-ok` o `--color-error` |
-| Resumen destacado | `web/app/roadmap/page.tsx` | Fondo `--color-brand`, cifra en `--text-display` y barra de progreso |
+| Resumen destacado | `web/app/roadmap/roadmap-view.tsx` | Fondo `--color-brand`, cifra en `--text-display` y barra de progreso |
 | Tarjeta | `web/app/roadmap/roadmap.module.css` (`.week`) | `--color-surface`, borde y `--radius-lg` |
 | Insignia de estado | `web/app/roadmap/roadmap.module.css` (`.badge`) | Texto siempre visible: el color acompaña, no sustituye |
+| Selector de roadmaps | `web/app/roadmap/roadmap.module.css` (`.switch`) | Enlaces en un `nav` con forma de píldora. El actual lleva `aria-current`, borde doble y negrita, no solo otro color |
 
 Antes de crear un componente nuevo, mira si uno de estos sirve. Si se repite en dos páginas, pasa a un componente compartido.
 

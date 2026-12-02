@@ -76,6 +76,12 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Decisión.** `web/app/tokens.css` con variables CSS y `light-dark()` para claro y oscuro. Los módulos CSS solo usan tokens.
 - **Consecuencias.** Sin Tailwind ni librerías de componentes por ahora. Un color nuevo se añade como token y se documenta en `docs/diseno.md`.
 
+## D-13 · Roadmap propio para el piloto de Cantabria
+*2 dic 2026*
+- **Contexto.** Se quiere llevar la web al ámbito autonómico, de momento solo a Cantabria. El calendario propone el Parlamento de Cantabria como piloto autonómico y pide que las 25 tareas de la beta no cambien (D-10).
+- **Decisión.** Un plan aparte, `Calendario_Cantabria.md`, con 12 tareas CANXX que dependen de las de la beta y reutilizan lo que construyen. Su estado vive en `web/app/roadmap/cantabria/roadmap.json` y se ve en `/roadmap/cantabria`. Lo cambia el mismo `scripts/roadmap.mjs`, que elige el JSON por el prefijo del identificador. Las dos vistas comparten `web/app/roadmap/roadmap-view.tsx`.
+- **Consecuencias.** El porcentaje de la beta no cambia. `node scripts/roadmap.mjs check` valida los dos roadmaps. Otra comunidad sería otro plan, con su carpeta y su prefijo. El Gobierno de Cantabria queda fuera de este piloto.
+
 ## Pendiente
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
 - Dónde se despliega la preproducción y la beta (T23).

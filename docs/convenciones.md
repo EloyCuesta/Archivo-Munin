@@ -38,8 +38,8 @@ Cómo se escribe el código, cómo se trabaja con Git y qué formatos se usan. E
 | Identificador público | `Slug` en minúsculas con guiones | En la URL: `/politicos/persona-demo` |
 
 ## Git
-- **Ramas cortas**, una por tarea, desde `main` actualizada: `tNN-descripcion` para las del calendario (`t02-base-inicial`) y un nombre descriptivo para el resto (`docs-estructura`).
-- **Commits** con el formato `TNN: resumen en una línea` (o un resumen sin prefijo si no es del calendario). En el cuerpo: qué cambia, qué se comprobó y cómo, y qué no se pudo comprobar. Si lo hizo una IA, termina con su línea `Co-Authored-By`.
+- **Ramas cortas**, una por tarea, desde `main` actualizada: `tNN-descripcion` para las del calendario (`t02-base-inicial`), `canNN-descripcion` para las del piloto de Cantabria y un nombre descriptivo para el resto (`docs-estructura`).
+- **Commits** con el formato `TNN: resumen en una línea`, o `CANNN: …` en Cantabria (o un resumen sin prefijo si no es de un calendario). En el cuerpo: qué cambia, qué se comprobó y cómo, y qué no se pudo comprobar. Si lo hizo una IA, termina con su línea `Co-Authored-By`.
 - El cambio de `roadmap.json` va en el mismo commit que la tarea.
 - Antes de cada commit: el `.env` fuera, sin claves ni datos personales (el repositorio es público).
 - Se fusiona en `main` solo lo que pasa las comprobaciones de «Terminado significa» (`AGENTS.md`). Sin `--force` en `main`.
