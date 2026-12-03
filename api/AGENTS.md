@@ -14,7 +14,7 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `ArchivoMunin.Api/Model/Cargos.cs` | Cargos y pertenencias: `Institution`, `Legislature`, `ParliamentaryGroup`, `Position`, `Membership` |
 | `ArchivoMunin.Api/Migrations/` | El esquema, generado por `dotnet ef` |
 | `ArchivoMunin.Api/DemoData.cs` | Los datos ficticios de `cargar-demo` y el recuento de filas |
-| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas (`PeopleEndpoints.cs`: `GET /people/{slug}`) |
+| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas: `PeopleEndpoints.cs` (personas), `PartiesEndpoints.cs` (partidos), `Slugs.cs` (el formato válido de un identificador) y `Ordering.cs` (el orden alfabético español de los listados) |
 
 ## Configuración
 - Variables: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` (plantilla en `.env.example`). `ConnectionStrings__Default`, si existe, tiene prioridad.
@@ -25,7 +25,10 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | Método y ruta | Respuesta |
 | --- | --- |
 | `GET /health` | `200 {"status":"ok","database":"ok"}` si llega a MySQL; `503 {"status":"degraded","database":"unreachable"}` si no. El motivo del fallo va al registro, no a la respuesta |
+| `GET /people` | `200` con todas las personas (`slug`, nombre e `isDemo`), por nombre |
 | `GET /people/{slug}` | `200` con la ficha: cargos y pertenencias con sus periodos y fuentes, y solo las declaraciones publicadas, cada una con su fuente y con el grupo y el partido de esa fecha. `404` (Problem Details) si no existe o el slug no es válido |
+| `GET /parties` | `200` con todos los partidos (`slug`, nombre, siglas e `isDemo`), por nombre |
+| `GET /parties/{slug}` | `200` con el partido y las personas cuya pertenencia a él consta, cada una con sus periodos y sus fuentes. `404` (Problem Details) si no existe o el slug no es válido |
 
 El contrato completo (cuerpos, campos, errores y códigos) está en `docs/api.md`.
 - Las rutas públicas viven en `ArchivoMunin.Api/Public/`, una clase estática por recurso con su `Map…` y sus `record` de respuesta. Las respuestas son proyecciones (`Select`) a esos `record`, nunca entidades: así no se escapan campos internos.

@@ -43,8 +43,8 @@
         {
           "id": "T05",
           "title": "Crear el directorio de partidos y políticos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-03"
         },
         {
           "id": "T06",

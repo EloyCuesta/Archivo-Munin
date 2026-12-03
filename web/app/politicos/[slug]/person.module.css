@@ -1,40 +1,4 @@
-.page {
-  max-width: var(--width-text);
-  margin: 0 auto;
-  padding: var(--space-7) var(--gutter);
-}
-
-.header {
-  margin-bottom: var(--space-6);
-}
-
-.header h1 {
-  margin: 0;
-  color: var(--color-text-strong);
-  font-size: var(--text-2xl);
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
-}
-
-.notice {
-  margin: var(--space-4) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.page h2 {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-}
-
-.empty {
-  color: var(--color-text-muted);
-}
+/* Lo propio de la ficha de una persona: las citas. El resto, en _components/public-page.module.css. */
 
 .statements {
   display: grid;
@@ -87,32 +51,6 @@
 
 .publisher {
   color: var(--color-text-muted);
-}
-
-/* Un dato que no consta: el texto fijo, discreto, en el lugar del dato. */
-.missing {
-  color: var(--color-text-muted);
-}
-
-/* Debajo de un dato, de dónde sale: periodo, fuente enlazada, referencia y consulta. */
-.detail {
-  display: block;
-  color: var(--color-text-muted);
-}
-
-/* «15 ene 2026» se lee de una vez: no se parte entre dos líneas. */
-.date {
-  white-space: nowrap;
-}
-
-.button {
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
 }
 
 @media (max-width: 30rem) {

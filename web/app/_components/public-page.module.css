@@ -1,0 +1,126 @@
+/*
+ * Las páginas públicas de lectura (fichas y listados): el ancho, el título, el aviso de
+ * demostración, las secciones, las listas de registros y los estados de vacío y error.
+ * Solo tokens de tokens.css (docs/diseno.md).
+ */
+
+.page {
+  max-width: var(--width-text);
+  margin: 0 auto;
+  padding: var(--space-7) var(--gutter);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+/* Bajo el título: siglas, o qué contiene la página. */
+.lead {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+.notice {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.page h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.page section + section {
+  margin-top: var(--space-7);
+}
+
+/* Una lista de registros (cargos, pertenencias, personas, partidos), separados por un filete. */
+.records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Un aviso justo encima de una lista no toca su primer filete. */
+.notice + .records {
+  margin-top: var(--space-4);
+}
+
+.records > li {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  /* Un título de fuente o una referencia larga sin espacios no desborda en móvil. */
+  overflow-wrap: anywhere;
+}
+
+.records > li:last-child {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* La primera línea de un registro: el cargo, el grupo, el partido o la persona. */
+.recordTitle {
+  display: block;
+  font-weight: var(--weight-semibold);
+}
+
+/* Las líneas siguientes: dónde, cuándo y de qué fuente sale. */
+.recordLine {
+  display: block;
+}
+
+.small {
+  font-size: var(--text-sm);
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-error);
+}
+
+/* El borde es lo que lo distingue del fondo: necesita 3:1 de contraste (docs/diseno.md). */
+.button {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Texto secundario dentro de una línea: siglas, por ejemplo. */
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Bajo el título de una sección, qué contiene. */
+.sectionIntro {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+/* Los periodos de un mismo registro, uno debajo de otro. */
+.periods {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

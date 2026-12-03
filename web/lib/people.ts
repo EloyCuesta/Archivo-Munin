@@ -21,6 +21,8 @@ export type PublicParty = {
 export type PublicParliamentaryGroup = {
   name: string;
   shortName: string | null;
+  /** La institución del grupo, por ejemplo «Congreso de los Diputados». */
+  institution: string;
   /** La legislatura del grupo, por ejemplo «XV legislatura». */
   legislature: string;
   isDemo: boolean;
@@ -73,6 +75,13 @@ export type PublicMembership =
   | (MembershipPeriod & { kind: "party"; party: PublicParty; parliamentaryGroup: null })
   | (MembershipPeriod & { kind: "group"; party: null; parliamentaryGroup: PublicParliamentaryGroup });
 
+/** Una persona en un listado (GET /people), con lo justo para enlazar su ficha. */
+export type PublicPersonSummary = {
+  slug: string;
+  fullName: string;
+  isDemo: boolean;
+};
+
 export type PublicPerson = {
   slug: string;
   fullName: string;
@@ -85,6 +94,25 @@ export type PublicPerson = {
 /** Etiqueta de caché de la ficha de una persona; T09 la invalidará al publicar o retirar. */
 export function personCacheTag(slug: string): string {
   return `persona:${slug}`;
+}
+
+/** Etiqueta de caché del listado de personas; se invalidará al dar de alta o cambiar una. */
+export const peopleCacheTag = "personas";
+
+/**
+ * Todas las personas con ficha, por orden alfabético. Se guarda en caché unos minutos.
+ * Si la API falla, lanza un error (no se guarda en caché).
+ */
+export async function listPeople(): Promise<PublicPersonSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(peopleCacheTag);
+
+  const response = await fetch(apiUrl("/people"), { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) {
+    throw new Error(`La API respondió ${response.status} al pedir el listado de personas.`);
+  }
+  return (await response.json()) as PublicPersonSummary[];
 }
 
 /**

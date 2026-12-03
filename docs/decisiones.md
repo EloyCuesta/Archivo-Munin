@@ -130,7 +130,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Si la acredita una, la API la devuelve con el acto (`documented`) y la ficha muestra el grupo o el partido con el periodo y la fuente de esa pertenencia, no con la de la cita. Si no la acredita ninguna (`missing`), la ficha muestra «Sin dato publicado». Si la acreditan varias del mismo tipo con el mismo grupo o partido, vale la que empezó más tarde. Si señalan grupos o partidos distintos (`conflict`), no se elige uno y la ficha muestra «Pendiente de revisar».
 - **Consecuencias.**
   - Corregir un periodo corrige a la vez todas las citas, y más adelante los votos, que caen en él. Por eso el historial de correcciones (T09) debe registrar también los cambios de periodo, porque cambian lo que muestran citas ya publicadas.
-  - Una pertenencia sin fecha de inicio no se atribuye a ninguna cita, aunque esté registrada: la API la devuelve en `memberships`, y la ficha mostrará cargos y pertenencias con T05.
+  - Una pertenencia sin fecha de inicio no se atribuye a ninguna cita, aunque esté registrada: la API la devuelve en `memberships` y la ficha la muestra en «Grupos y partidos», con el periodo que conste.
   - Cargos y pertenencias no tienen estado de borrador: como las personas y los partidos, se ven en cuanto existen. Hoy solo los carga `cargar-demo`. La revisión antes de publicar llega con el panel (T08) y los lotes de importación (T11).
   - La base no impide pertenencias solapadas ni una pertenencia a un grupo fuera de las fechas de su legislatura: lo validarán el panel (T08) y el importador (T10). Mientras tanto, un solape deja la cita «Pendiente de revisar», no con un grupo equivocado.
   - Una persona con grupo en dos cámaras a la vez (CAN01 y CAN02) tendría sus citas en conflicto. Para evitarlo, CAN01 tendrá que vincular cada acto a su institución y elegir solo entre los grupos de esa institución.
@@ -138,10 +138,31 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - La fecha de consulta es de la fuente, y varias pertenencias pueden compartirla, como pasa ya con las citas. Actualizarla significa que se ha vuelto a comprobar todo lo que cita esa fuente. Si no, se alargarían sin comprobar las pertenencias abiertas de otras personas. El panel (T08) y los lotes (T11) tendrán que exigirlo. Si eso no basta, la alternativa es una fecha de comprobación en cada pertenencia («Pendiente»).
   - El cálculo se hace en la API, con las pertenencias de la persona en memoria, y no en SQL.
 
+## D-19 · Directorio con listados pedidos en cada visita y fichas de partido
+*3 dic 2026 · T05*
+- **Contexto.** T05 pide un directorio de partidos y políticos desde el que se llegue a cada ficha. La compilación (y la CI) no tiene API, y un listado no tiene un 404 que decidir.
+- **Decisión.**
+  - `/politicos` y `/partidos` se generan en cada visita: llaman a `connection()` al principio y exportan `instant = false`, para que la página espere al listado y lo envíe en el HTML. Con `<Suspense>`, el listado llegaba después de la página y no se veía sin JavaScript. La respuesta de la API se guarda unos minutos con `"use cache"` y las etiquetas `personas` y `partidos`.
+  - Si la API falla, el listado muestra «La API no responde…» en su lugar, la página responde 200 y el error queda en el registro de la web.
+  - Los listados avisan de que no son una lista completa: la web cubre una muestra de perfiles revisados.
+  - La ficha de un partido (`/partidos/[slug]`) sigue D-14, con la etiqueta `partido:{slug}`. Lista las personas cuya pertenencia a él consta en la fuente oficial de su cargo (D-18), cada una con sus periodos y su fuente. No es una lista de afiliados, y no separa «actuales» y «anteriores»: lo dice el periodo, que nunca presenta como vigente un fin que no consta.
+  - Listados y personas de un partido van por orden alfabético español del nombre, el mismo criterio para todos. La API lo fija en la consulta con la intercalación `utf8mb4_es_0900_ai_ci` (la ñ, tras la n; sin distinguir acentos ni mayúsculas), así que no depende de la de las columnas.
+  - La ficha de persona muestra, antes de las declaraciones, sus cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Un grupo se nombra con su institución y su legislatura.
+  - Las piezas que muestran el origen de un dato (fuente, periodo, fechas y textos fijos) pasan a `web/app/_components/`, compartidas por las fichas.
+- **Consecuencias.**
+  - Una persona o un partido nuevos tardan unos minutos en aparecer, hasta que T09 invalide las etiquetas. Una pertenencia sale en dos fichas: corregirla tendrá que invalidar `persona:{slug}` y `partido:{slug}`, y renombrar un partido, también las fichas de sus personas.
+  - Navegar a un listado espera a la API, como abrir una ficha.
+  - Las tres rutas de listado (`GET /people`, `GET /parties` y `GET /parties/{slug}`) devuelven todas las filas: hoy personas, partidos y pertenencias se ven en cuanto existen (D-18). Cuando T08 añada la revisión antes de publicar, tendrán que filtrar lo no publicado.
+  - El nombre y las siglas de un partido, como el nombre de una persona, se muestran sin fuente propia: el catálogo aún no la tiene (D-18) («Pendiente»).
+  - El orden es por nombre completo, es decir, por el nombre de pila: el modelo no separa los apellidos («Pendiente»).
+  - Sin paginación: la beta tiene de 10 a 15 perfiles. La búsqueda y los filtros llegan con T06.
+
 ## Pendiente
 - Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
 - Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado» (antes de T10).
+- Si el directorio se ordena por apellido, lo que exigiría separarlo del nombre en el modelo (D-19). Antes de T12, con los perfiles reales.
+- De dónde salen el nombre y las siglas de un partido, y el nombre de una persona, que hoy se publican sin fuente (D-19). Antes de T08, que da de alta personas y partidos «con sus fuentes».
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
 - Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
 - Dónde se despliega la preproducción y la beta (T23).

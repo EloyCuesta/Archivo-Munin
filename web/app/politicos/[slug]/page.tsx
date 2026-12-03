@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatDate } from "@/lib/format";
-import { getPerson, type PublicAffiliation, type PublicSource, type PublicStatement } from "@/lib/people";
+import { DateText, FixedText, Origin, Period, SourceLink } from "@/app/_components/source";
+import shell from "@/app/_components/public-page.module.css";
+import {
+  getPerson,
+  type PublicAffiliation,
+  type PublicMembership,
+  type PublicPosition,
+  type PublicStatement,
+} from "@/lib/people";
 import styles from "./person.module.css";
 
 // La ficha completa es estática: la primera visita a un slug espera a que se genere,
@@ -17,11 +25,6 @@ export const instant = false;
 // guiones bajos): la compilación no llama a la API y lo trata como «no encontrado».
 // Las fichas reales se generan en su primera visita y se guardan para las siguientes.
 const BUILD_PLACEHOLDER = "__compilacion__";
-
-/** Uno de los textos fijos de docs/fuentes-y-evidencias.md para lo que falta, con su estilo discreto. */
-function FixedText({ text }: { text: "Sin dato publicado" | "Pendiente de revisar" }) {
-  return <span className={styles.missing}>{text}</span>;
-}
 
 export function generateStaticParams() {
   return [{ slug: BUILD_PLACEHOLDER }];
@@ -46,20 +49,49 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
   }
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
+    <main className={shell.page}>
+      <header className={shell.header}>
         <h1>{person.fullName}</h1>
         {person.isDemo && (
-          <p className={styles.notice} role="note">
-            Ficha de demostración: la persona y todos sus datos (citas, grupos, partidos y fuentes) son ficticios.
+          <p className={shell.notice} role="note">
+            Ficha de demostración: la persona y todos sus datos (cargos, grupos, partidos, citas y fuentes) son ficticios.
           </p>
         )}
       </header>
 
+      <section aria-labelledby="cargos">
+        <h2 id="cargos">Cargos</h2>
+        {person.positions.length === 0 ? (
+          <p className={shell.empty}>Aún no hay cargos documentados de esta persona.</p>
+        ) : (
+          <ul className={shell.records}>
+            {person.positions.map((position, index) => (
+              <PositionItem key={index} position={position} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="grupos-y-partidos">
+        <h2 id="grupos-y-partidos">Grupos y partidos</h2>
+        <p className={shell.sectionIntro}>
+          Los grupos parlamentarios y los partidos que constan en la fuente oficial de su cargo, con su periodo.
+        </p>
+        {person.memberships.length === 0 ? (
+          <p className={shell.empty}>Aún no hay grupos ni partidos documentados de esta persona.</p>
+        ) : (
+          <ul className={shell.records}>
+            {person.memberships.map((membership, index) => (
+              <MembershipItem key={index} membership={membership} />
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-labelledby="declaraciones">
         <h2 id="declaraciones">Declaraciones</h2>
         {person.statements.length === 0 ? (
-          <p className={styles.empty}>Aún no hay declaraciones publicadas de esta persona.</p>
+          <p className={shell.empty}>Aún no hay declaraciones publicadas de esta persona.</p>
         ) : (
           <ol className={styles.statements}>
             {person.statements.map((statement) => (
@@ -70,6 +102,54 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
       </section>
     </main>
   );
+}
+
+/** Un cargo: qué, dónde, cuándo y de qué fuente sale. */
+function PositionItem({ position }: { position: PublicPosition }) {
+  return (
+    <li>
+      <span className={shell.recordTitle}>{position.title}</span>
+      <span className={shell.recordLine}>
+        {position.institution} · {position.legislature}
+      </span>
+      <span className={shell.recordLine}>
+        <Period startsOn={position.startsOn} endsOn={position.endsOn} />
+      </span>
+      <div className={shell.small}>
+        <Origin source={position.source} reference={position.reference} />
+      </div>
+    </li>
+  );
+}
+
+/** Una pertenencia a un grupo o a un partido, con su periodo y su fuente. */
+function MembershipItem({ membership }: { membership: PublicMembership }) {
+  return (
+    <li>
+      <span className={shell.recordTitle}>
+        <MembershipName membership={membership} />
+      </span>
+      <span className={shell.recordLine}>
+        {membership.kind === "group"
+          ? `Grupo parlamentario · ${membership.parliamentaryGroup.institution} · ${membership.parliamentaryGroup.legislature}`
+          : "Partido"}
+      </span>
+      <span className={shell.recordLine}>
+        <Period startsOn={membership.startsOn} endsOn={membership.endsOn} />
+      </span>
+      <div className={shell.small}>
+        <Origin source={membership.source} reference={membership.reference} />
+      </div>
+    </li>
+  );
+}
+
+/** El nombre del grupo, o el del partido enlazado a su ficha. */
+function MembershipName({ membership }: { membership: PublicMembership }) {
+  if (membership.kind === "group") {
+    return membership.parliamentaryGroup.name;
+  }
+  return <Link href={`/partidos/${membership.party.slug}`}>{membership.party.name}</Link>;
 }
 
 function StatementItem({ statement }: { statement: PublicStatement }) {
@@ -84,7 +164,7 @@ function StatementItem({ statement }: { statement: PublicStatement }) {
         <div>
           <dt>Fecha</dt>
           <dd>
-            <time dateTime={statement.statedOn}>{formatDate(statement.statedOn)}</time>
+            <DateText date={statement.statedOn} />
           </dd>
         </div>
         <div>
@@ -103,7 +183,7 @@ function StatementItem({ statement }: { statement: PublicStatement }) {
         <div>
           <dt>Consultada</dt>
           <dd>
-            <time dateTime={source.accessedOn}>{formatDate(source.accessedOn)}</time>
+            <DateText date={source.accessedOn} />
           </dd>
         </div>
         {/* El grupo y el partido de ese día, no los actuales, cada uno con su propia fuente
@@ -138,64 +218,12 @@ function AffiliationValue({ affiliation }: { affiliation: PublicAffiliation }) {
   }
 
   const { membership } = affiliation;
-  const name = membership.kind === "group" ? membership.parliamentaryGroup.name : membership.party.name;
   return (
     <>
-      {name}
-      <span className={styles.detail}>
-        <Period startsOn={membership.startsOn} endsOn={membership.endsOn} /> · <SourceLink source={membership.source} />
-        {membership.reference && <> · {membership.reference}</>} · consultada el <DateText date={membership.source.accessedOn} />
-      </span>
+      <MembershipName membership={membership} />
+      <Origin source={membership.source} reference={membership.reference}>
+        <Period startsOn={membership.startsOn} endsOn={membership.endsOn} />
+      </Origin>
     </>
-  );
-}
-
-/**
- * Un periodo cuyas fechas pueden faltar. Dice siempre cuál falta, para que un fin que no
- * consta no se lea como «sigue»: «Del 10 ene 2026 al 28 feb 2026», «Desde el 1 mar 2026, sin
- * fecha de fin publicada» o «Hasta el 9 ene 2026, sin fecha de inicio publicada».
- */
-function Period({ startsOn, endsOn }: { startsOn: string | null; endsOn: string | null }) {
-  if (startsOn && endsOn) {
-    return (
-      <>
-        Del <DateText date={startsOn} /> al <DateText date={endsOn} />
-      </>
-    );
-  }
-  if (startsOn) {
-    return (
-      <>
-        Desde el <DateText date={startsOn} />, sin fecha de fin publicada
-      </>
-    );
-  }
-  if (endsOn) {
-    return (
-      <>
-        Hasta el <DateText date={endsOn} />, sin fecha de inicio publicada
-      </>
-    );
-  }
-  return <FixedText text="Sin dato publicado" />;
-}
-
-/** Una fecha de calendario de la API, legible y sin partirse entre dos líneas. */
-function DateText({ date }: { date: string }) {
-  return (
-    <time className={styles.date} dateTime={date}>
-      {formatDate(date)}
-    </time>
-  );
-}
-
-/** El enlace a una fuente externa, avisando a los lectores de pantalla de que sale de la web. */
-function SourceLink({ source }: { source: PublicSource }) {
-  return (
-    <a href={source.url}>
-      {source.title}
-      <span aria-hidden="true"> ↗</span>
-      <span className="visually-hidden"> (web externa)</span>
-    </a>
   );
 }

@@ -56,6 +56,8 @@ Las correcciones se registran (T09) y las rectificaciones que pide alguien se tr
 | «Sin dato publicado» | La fuente oficial no publica ese dato (por ejemplo, un importe que no consta), o aún no está documentado en la web (por ejemplo, el grupo en la fecha de una cita cuando no consta ninguna pertenencia que la cubra) |
 | «Pendiente de revisar» | Hay un dato, pero aún no se ha contrastado con su fuente, o hay varios que se contradicen (por ejemplo, dos grupos a la vez) |
 | «Sin posición documentada» | No hay evidencias que respalden una posición sobre ese tema |
+| «Desde el …, sin fecha de fin publicada» | Un periodo (un cargo, una pertenencia) cuya fuente da el inicio pero no el fin. No significa que siga |
+| «Hasta el …, sin fecha de inicio publicada» | Un periodo cuya fuente da el fin pero no el inicio. Si no da ninguno, el periodo es «Sin dato publicado» |
 
 Se usan siempre con estas mismas palabras.
 
@@ -77,5 +79,5 @@ Se usan siempre con estas mismas palabras.
 ## Pendiente de decidir
 Cuestiones que el calendario no fija y que decide la persona responsable antes de la tarea indicada:
 - Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales (antes de T12).
-- Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12).
+- Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12). El directorio (`/politicos` y `/partidos`) avisa de que no es una lista completa y enlazará ese criterio cuando exista.
 - Cómo se muestra en la web el historial de correcciones de un dato (T09).

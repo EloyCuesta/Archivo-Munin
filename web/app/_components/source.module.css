@@ -1,0 +1,17 @@
+/* El origen de un dato publicado. Solo tokens de tokens.css (docs/diseno.md). */
+
+/* Un dato que no consta: el texto fijo, discreto, en el lugar del dato. */
+.missing {
+  color: var(--color-text-muted);
+}
+
+/* Debajo de un dato, de dónde sale: periodo, fuente enlazada, referencia y consulta. */
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+/* «15 ene 2026» se lee de una vez: no se parte entre dos líneas. */
+.date {
+  white-space: nowrap;
+}

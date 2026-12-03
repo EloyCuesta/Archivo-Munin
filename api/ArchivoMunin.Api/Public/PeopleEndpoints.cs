@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using ArchivoMunin.Api.Model;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,10 +19,11 @@ public sealed record PublicParty(
     string? ShortName,
     bool IsDemo);
 
-/// <summary>Un grupo parlamentario, con la legislatura a la que pertenece.</summary>
+/// <summary>Un grupo parlamentario, con la institución y la legislatura a las que pertenece.</summary>
 public sealed record PublicParliamentaryGroup(
     string Name,
     string? ShortName,
+    string Institution,
     string Legislature,
     bool IsDemo);
 
@@ -72,6 +72,12 @@ public sealed record PublicMembership(
     bool IsDemo,
     PublicSource Source);
 
+/// <summary>Una persona en un listado, con lo justo para enlazar su ficha.</summary>
+public sealed record PublicPersonSummary(
+    string Slug,
+    string FullName,
+    bool IsDemo);
+
 /// <summary>La ficha pública de una persona. Solo incluye lo publicado.</summary>
 public sealed record PublicPerson(
     string Slug,
@@ -82,23 +88,32 @@ public sealed record PublicPerson(
     IReadOnlyList<PublicStatement> Statements);
 
 /// <summary>Rutas públicas de personas. No devuelven borradores ni datos internos.</summary>
-public static partial class PeopleEndpoints
+public static class PeopleEndpoints
 {
     private const string PartyKind = "party";
     private const string GroupKind = "group";
 
-    // Los slugs válidos: minúsculas, dígitos y guiones, como los que se guardan.
-    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$")]
-    private static partial Regex SlugPattern();
-
     public static void MapPublicPeople(this IEndpointRouteBuilder app)
     {
+        app.MapGet("/people", ListPeople);
         app.MapGet("/people/{slug}", GetPerson);
+    }
+
+    /// <summary>Todas las personas con ficha, por orden alfabético: el mismo criterio para todas.</summary>
+    private static async Task<IResult> ListPeople(MuninDbContext db, CancellationToken cancellationToken)
+    {
+        var people = await db.People
+            .AsNoTracking()
+            .OrderBy(p => EF.Functions.Collate(p.FullName, Ordering.Spanish))
+            .ThenBy(p => p.Slug)
+            .Select(p => new PublicPersonSummary(p.Slug, p.FullName, p.IsDemo))
+            .ToListAsync(cancellationToken);
+        return Results.Ok(people);
     }
 
     private static async Task<IResult> GetPerson(string slug, MuninDbContext db, CancellationToken cancellationToken)
     {
-        if (slug.Length > 120 || !SlugPattern().IsMatch(slug))
+        if (!Slugs.IsValid(slug))
         {
             return NotFound(slug);
         }
@@ -147,6 +162,7 @@ public static partial class PeopleEndpoints
                         ? null
                         : new PublicParliamentaryGroup(
                             m.ParliamentaryGroup.Name, m.ParliamentaryGroup.ShortName,
+                            m.ParliamentaryGroup.Legislature.Institution.Name,
                             m.ParliamentaryGroup.Legislature.Name, m.ParliamentaryGroup.IsDemo),
                     m.StartsOn,
                     m.EndsOn,
@@ -247,7 +263,7 @@ public static partial class PeopleEndpoints
             return new PublicAffiliation("missing", null);
         }
 
-        // Los record se comparan por valor: el mismo partido (slug) o el mismo grupo (nombre y legislatura).
+        // Los record se comparan por valor: el mismo partido (slug) o el mismo grupo (nombre, institución y legislatura).
         var distinct = covering.Select(m => (object?)m.Party ?? m.ParliamentaryGroup).Distinct().Count();
         return distinct == 1
             ? new PublicAffiliation("documented", covering[0])

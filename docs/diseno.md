@@ -44,18 +44,23 @@ Cada color tiene versión clara y oscura con `light-dark()`. Al añadir uno, com
 ## Componentes que ya existen
 | Componente | Dónde | Notas |
 | --- | --- | --- |
-| Cabecera con navegación | `web/app/layout.tsx` | Nombre de la web a la izquierda y enlaces a la derecha, dentro de `nav aria-label="Principal"` |
+| Cabecera con navegación | `web/app/layout.tsx`, `web/app/_components/section-links.tsx` | Nombre de la web a la izquierda y enlaces a la derecha (Políticos, Partidos, Roadmap), dentro de `nav aria-label="Principal"`. La sección actual lleva `aria-current` (`page` en su portada, `true` en una ficha), subrayado grueso y `--weight-semibold`, no solo otro color. Por debajo de 30 rem, el nombre va en su línea, sin ocupar más que su texto, y los enlaces debajo |
 | Panel de estado | `web/app/page.tsx` | Lista de definición (`dl`) con resultado en `--color-ok` o `--color-error` |
 | Resumen destacado | `web/app/roadmap/roadmap-view.tsx` | Fondo `--color-brand`, cifra en `--text-display` y barra de progreso |
 | Tarjeta | `web/app/roadmap/roadmap.module.css` (`.week`) | `--color-surface`, borde y `--radius-lg` |
 | Insignia de estado | `web/app/roadmap/roadmap.module.css` (`.badge`) | Texto siempre visible: el color acompaña, no sustituye |
 | Selector de roadmaps | `web/app/roadmap/roadmap.module.css` (`.switch`) | Enlaces en un `nav` con forma de píldora. El actual lleva `aria-current`, borde doble y negrita, no solo otro color |
 | Cita con su fuente | `web/app/politicos/[slug]/page.tsx` (`StatementItem`) | Tarjeta con la cita en `blockquote` (filete `--color-progress`) y debajo una `dl` con fecha, fuente enlazada, referencia (si existe) y fecha de consulta. Después, el grupo parlamentario y el partido de esa fecha. Es el patrón para cualquier evidencia |
-| Origen de un dato | `web/app/politicos/[slug]/person.module.css` (`.detail`) | Línea en `--color-text-muted` bajo un dato que no sale de la fuente principal de la tarjeta (el grupo y el partido de una cita), con su periodo, su fuente enlazada, su referencia y su fecha de consulta |
-| Dato que falta | `web/app/politicos/[slug]/person.module.css` (`.missing`) | El texto fijo («Sin dato publicado» o «Pendiente de revisar») en `--color-text-muted`, en el lugar del dato |
-| Aviso de demostración | `web/app/politicos/[slug]/person.module.css` (`.notice`) | Caja discreta con `role="note"` bajo el título de una ficha ficticia |
-| Enlace a una fuente externa | `web/app/politicos/[slug]/page.tsx` | Flecha «↗» oculta a lectores de pantalla y el texto «(web externa)» solo para ellos, con la clase global `visually-hidden` |
-| Página de error o 404 | `web/app/not-found.tsx`, `web/app/politicos/[slug]/error.tsx` | Etiqueta pequeña, título que dice qué pasa y una salida: «Volver a la portada» o «Reintentar» |
+| Origen de un dato | `web/app/_components/source.tsx` (`Origin`, con `.detail` de `source.module.css`) | Línea en `--color-text-muted` bajo un dato, con lo que se le pase delante (un periodo), su fuente enlazada, su referencia y su fecha de consulta. Va bajo el grupo y el partido de una cita, porque no salen de la fuente de la cita, y bajo cada cargo y pertenencia |
+| Periodo | `web/app/_components/source.tsx` (`Period`) | «Del 10 ene 2026 al 28 feb 2026». Si falta una fecha, lo dice: «Desde el 1 mar 2026, sin fecha de fin publicada» o «Hasta el 9 ene 2026, sin fecha de inicio publicada». Si faltan las dos, «Sin dato publicado». Las fechas no se parten entre líneas (`DateText`) |
+| Dato que falta | `web/app/_components/source.tsx` (`FixedText`, con `.missing` de `source.module.css`) | El texto fijo («Sin dato publicado» o «Pendiente de revisar») en `--color-text-muted`, en el lugar del dato |
+| Enlace a una fuente externa | `web/app/_components/source.tsx` (`SourceLink`) | Flecha «↗» oculta a lectores de pantalla y el texto «(web externa)» solo para ellos, con la clase global `visually-hidden` |
+| Página pública de lectura | `web/app/_components/public-page.module.css` | El ancho `--width-text`, el título, la entradilla (`.lead`), las secciones separadas por `--space-7`, la frase bajo un título de sección que dice qué contiene (`.sectionIntro`) y los estados de vacío y error. La usan las fichas y los listados |
+| Aviso de demostración | `web/app/_components/public-page.module.css` (`.notice`) | Caja discreta con `role="note"` bajo el título de una ficha ficticia, o sobre un listado que incluye fichas ficticias |
+| Lista de registros | `web/app/_components/public-page.module.css` (`.records`) | Filas separadas por un filete `--color-border-subtle`. La primera línea, en `--weight-semibold` (`.recordTitle`): el cargo, el grupo, el partido o la persona. Debajo, dónde y el periodo (`.recordLine`), y el origen en `--text-sm`. Para cargos, pertenencias, las personas de un partido y los listados |
+| Listado sin API | `web/app/_components/api-unavailable.tsx` | En lugar del listado, una frase en `--color-error` que dice qué pasa y qué hacer |
+| Página 404 | `web/app/not-found.tsx` | Etiqueta pequeña («Error 404»), título que dice qué pasa y una salida: «Volver a la portada» |
+| Ficha que no carga | `web/app/_components/load-error.tsx`, usada por los `error.tsx` de las fichas | Título que dice qué pasa, qué hacer y el botón «Reintentar», con borde en `--color-text-muted` para llegar a 3:1. Al aparecer, también tras un reintento sin éxito, el foco va al título |
 
 Antes de crear un componente nuevo, mira si uno de estos sirve. Si se repite en dos páginas, pasa a un componente compartido.
 
@@ -64,7 +69,8 @@ Antes de crear un componente nuevo, mira si uno de estos sirve. Si se repite en 
 - **Mayúsculas:** solo al principio de la frase y en nombres propios («Avance de la beta», no «Avance De La Beta»).
 - **Formatos:** fechas con `Intl` en `es-ES` («15 ene 2026»), porcentajes con espacio («8 %»), importes con su moneda («1.234,56 €»). Detalle en `docs/convenciones.md`.
 - **Estados vacíos y errores:** dicen qué pasa y, si se puede, qué hacer («La API no responde en http://localhost:5080/health.»). Una lista vacía lo dice con una frase completa («Aún no hay declaraciones publicadas de esta persona.»); no es lo mismo que un dato que falta.
-- **Datos ficticios:** una ficha de demostración lo avisa bajo su título («Ficha de demostración: la persona y todos sus datos (citas, grupos, partidos y fuentes) son ficticios.»).
+- **Datos ficticios:** una ficha de demostración lo avisa bajo su título («Ficha de demostración: la persona y todos sus datos (cargos, grupos, partidos, citas y fuentes) son ficticios.», «Ficha de demostración: el partido y todos sus datos (personas, periodos y fuentes) son ficticios.»). Un listado con fichas ficticias, sobre la lista («El listado incluye fichas de demostración, con datos ficticios.»).
+- **Listados:** por orden alfabético español, igual para todos, y con una entradilla que dice qué contienen, en qué orden y que no son una lista completa.
 - **Textos fijos:** «Sin dato publicado», «Pendiente de revisar» y «Sin posición documentada» se escriben siempre igual.
 
 ## Accesibilidad

@@ -36,6 +36,19 @@ Comprueba que la API responde y llega a MySQL.
 | 200 | `{"status":"ok","database":"ok"}` |
 | 503 | `{"status":"degraded","database":"unreachable"}`. El motivo va al registro de la API |
 
+### `GET /people`
+Todas las personas con ficha, ordenadas por nombre completo en orden alfabético español (la ñ, tras la n; sin distinguir acentos ni mayúsculas) y por `slug` si coinciden. El mismo orden para todas: ninguna se destaca.
+
+```json
+[
+  { "slug": "persona-demo", "fullName": "Persona Demo (ficticia)", "isDemo": true }
+]
+```
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | Siempre que llegue a la base. Sin personas, `[]` |
+
 ### `GET /people/{slug}`
 La ficha pública de una persona con:
 - sus cargos;
@@ -84,6 +97,7 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
       "parliamentaryGroup": {
         "name": "Grupo Demo Uno (ficticio)",
         "shortName": "GDU (demo)",
+        "institution": "Asamblea Demo (ficticia)",
         "legislature": "II legislatura (demo)",
         "isDemo": true
       },
@@ -138,7 +152,7 @@ En el ejemplo, las dos `membership` de la declaración están recortadas: llegan
 | `positions[].startsOn`, `positions[].endsOn` | fecha o `null` | Periodo; `null` si no consta en la fuente |
 | `memberships[].kind` | `"party"` o `"group"` | Llega `party` o `parliamentaryGroup`; el otro es `null` |
 | `memberships[].startsOn`, `memberships[].endsOn` | fecha o `null` | Periodo; `null` si no consta en la fuente |
-| `parliamentaryGroup.legislature` | texto | La legislatura del grupo |
+| `parliamentaryGroup.institution`, `parliamentaryGroup.legislature` | texto | La institución y la legislatura del grupo |
 | `statements[].statedOn` | fecha | Fecha del hecho |
 | `statements[].parliamentaryGroup`, `statements[].party` | objeto | El grupo y el partido de esa fecha. Nunca `null` |
 | `….status` | `"documented"`, `"missing"` o `"conflict"` | Acreditado, no consta ninguna pertenencia o constan varias a la vez |
@@ -153,5 +167,62 @@ En el ejemplo, las dos `membership` de la declaración están recortadas: llegan
 | 200 | La persona existe (puede no tener declaraciones publicadas: `statements` vacío) |
 | 404 | No existe o el `slug` no es válido |
 
+### `GET /parties`
+Todos los partidos, ordenados por nombre, en el mismo orden alfabético que `GET /people`.
+
+```json
+[
+  { "slug": "partido-demo", "name": "Partido Demo (ficticio)", "shortName": "DEMO", "isDemo": true }
+]
+```
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | Siempre que llegue a la base. Sin partidos, `[]` |
+
+### `GET /parties/{slug}`
+La ficha pública de un partido con las personas cuya pertenencia a él consta en la fuente oficial de su cargo (D-18 en `docs/decisiones.md`). No es una lista de afiliados. Las personas van por nombre, en el mismo orden alfabético que `GET /people`; los periodos de cada una, del inicio más reciente al más antiguo, y los que no tienen fecha de inicio, al final. El `slug` sigue las mismas reglas que en `GET /people/{slug}`.
+
+```json
+{
+  "slug": "partido-demo",
+  "name": "Partido Demo (ficticio)",
+  "shortName": "DEMO",
+  "isDemo": true,
+  "people": [
+    {
+      "person": { "slug": "persona-demo", "fullName": "Persona Demo (ficticia)", "isDemo": true },
+      "periods": [
+        {
+          "startsOn": "2025-01-13",
+          "endsOn": null,
+          "reference": "Partido (referencia de ejemplo)",
+          "isDemo": true,
+          "source": {
+            "url": "https://example.org/demo/registro-de-diputados-ficticio",
+            "title": "Registro de diputados de ejemplo (demo, documento ficticio)",
+            "publisher": "Asamblea Demo (ficticia)",
+            "publishedOn": null,
+            "accessedOn": "2026-12-03",
+            "isDemo": true
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `shortName` | texto o `null` | Siglas, si las tiene |
+| `people[].person` | objeto | La persona, como en `GET /people` |
+| `people[].periods[]` | lista | Cada pertenencia de esa persona al partido, con su periodo, su referencia y su fuente, como en `memberships[]` de la ficha de persona |
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | El partido existe (puede no tener personas: `people` vacío) |
+| 404 | No existe o el `slug` no es válido |
+
 ## Cómo se usa desde la web
-`web/lib/people.ts` pide la ficha con `"use cache"`, la guarda unos minutos con la etiqueta `persona:{slug}` y convierte el 404 en `null`. Cualquier otro error se lanza y la página muestra su pantalla de error. Cuando existan las escrituras (T09), publicar o retirar una declaración invalidará esa etiqueta.
+`web/lib/people.ts` y `web/lib/parties.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas` y `partidos` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar. Cuando existan las escrituras (T09), publicar, retirar o corregir un dato invalidará sus etiquetas.

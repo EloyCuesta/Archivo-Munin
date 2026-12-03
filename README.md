@@ -66,7 +66,9 @@ En Windows PowerShell 5.1, escribe `curl.exe` en lugar de `curl`.
 
 La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en cada visita y muestra el estado de la API y de MySQL.
 
-Con la demo cargada (`cargar-demo`), la ficha de ejemplo está en `http://localhost:3000/politicos/persona-demo`. Muestra las dos citas publicadas con su fecha, su fuente y su referencia. Junto a cada una aparecen el grupo parlamentario y el partido que tenía la persona ese día, con la fuente que lo acredita. La primera cita es anterior a su cambio de grupo y conserva el grupo de entonces. El borrador no aparece. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. El contrato de la API está en [docs/api.md](docs/api.md).
+Con la demo cargada (`cargar-demo`), el directorio está en `http://localhost:3000/politicos` y `http://localhost:3000/partidos`, enlazado desde la cabecera. Cada listado lleva a su ficha. La de un partido, como `http://localhost:3000/partidos/partido-demo`, muestra las personas cuya pertenencia consta, con su periodo y su fuente.
+
+La ficha de ejemplo de una persona está en `http://localhost:3000/politicos/persona-demo`. Muestra sus dos cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Después vienen las dos citas publicadas con su fecha, su fuente y su referencia. Junto a cada una aparecen el grupo parlamentario y el partido que tenía la persona ese día, con la fuente que lo acredita. La primera cita es anterior a su cambio de grupo y conserva el grupo de entonces. El borrador no aparece. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. El contrato de la API está en [docs/api.md](docs/api.md).
 
 ## Configuración
 

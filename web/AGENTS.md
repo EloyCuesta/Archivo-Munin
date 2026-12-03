@@ -23,17 +23,22 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `app/globals.css` | Estilos base y de la cabecera, siempre con tokens |
 | `app/page.tsx` y `app/api-status.tsx` | La portada y el estado de la API y de MySQL, pedido en cada visita |
 | `app/roadmap/` | Los roadmaps: la beta en `/roadmap` y el piloto de Cantabria en `/roadmap/cantabria` (`app/roadmap/cantabria/`), con la vista compartida `roadmap-view.tsx`. Sus JSON se cambian solo con `scripts/roadmap.mjs` |
-| `app/politicos/[slug]/` | La ficha de una persona (`page.tsx`), sus estilos y su pantalla de error si la API falla (`error.tsx`) |
+| `app/_components/` | Lo que comparten las páginas públicas: el origen de un dato (`source.tsx`, con sus estilos en `source.module.css`: fuente enlazada, periodo, fechas y textos fijos), los estilos de las fichas y los listados (`public-page.module.css`) el aviso de un listado sin API (`api-unavailable.tsx`), la pantalla de una ficha que no carga (`load-error.tsx`) y los enlaces de la navegación con la sección actual marcada (`section-links.tsx`). La carpeta con `_` no crea rutas |
+| `app/politicos/page.tsx` | El listado de personas, pedido en cada visita |
+| `app/politicos/[slug]/` | La ficha de una persona (`page.tsx`): cargos, grupos y partidos, y declaraciones. Con lo propio de sus citas en `person.module.css` y su pantalla de error si la API falla (`error.tsx`) |
+| `app/partidos/page.tsx` | El listado de partidos, pedido en cada visita |
+| `app/partidos/[slug]/` | La ficha de un partido (`page.tsx`), con las personas cuya pertenencia consta, y su pantalla de error (`error.tsx`) |
 | `app/not-found.tsx` | La página 404 de toda la web |
 | `lib/api.ts` | `apiUrl()`: la URL de la API, configurable con `API_URL` |
-| `lib/people.ts` | Los tipos de la ficha pública y `getPerson()`, con caché y etiqueta `persona:{slug}` |
+| `lib/people.ts` | Los tipos de las personas, `listPeople()` (etiqueta `personas`) y `getPerson()` (etiqueta `persona:{slug}`), con caché |
+| `lib/parties.ts` | Los tipos de los partidos, `listParties()` (etiqueta `partidos`) y `getParty()` (etiqueta `partido:{slug}`), con caché |
 | `lib/format.ts` | `formatDate()`: fechas de la API en `es-ES` («15 ene 2026») |
 
 ## Datos
 - Los componentes de servidor piden los datos a la API con `apiUrl()`. Nada de URL de la API escritas a mano.
-- Con Cache Components, un dato que cambia en cada petición va en un componente que llama a `connection()` y se envuelve en `<Suspense>` con un texto de espera; así no se pide durante la compilación. Para datos que se pueden cachear, `"use cache"`. Consulta `node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md`.
+- Con Cache Components, un dato que cambia en cada petición va en un componente que llama a `connection()` y se envuelve en `<Suspense>` con un texto de espera; así no se pide durante la compilación. Para datos que se pueden cachear, `"use cache"`. Los listados (`app/politicos/page.tsx`) combinan los dos sin `<Suspense>`: llaman a `connection()` al principio de la página, exportan `instant = false` para que la página espere a tenerlo todo y piden los datos con una función con `"use cache"`. Así el listado llega en el HTML, también sin JavaScript (D-19 en `docs/decisiones.md`). Consulta `node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md`.
 - **Páginas que deben dar 404 de verdad** (como la ficha): con Cache Components, un `notFound()` dentro de `<Suspense>` llega cuando la respuesta ya empezó y sale con código 200. Para que sea un 404 real, la página lee `params` y sus datos fuera de `<Suspense>`, los datos van con `"use cache"` (vida de al menos cinco minutos, como el perfil `minutes`), exporta `generateStaticParams` con al menos un valor (un marcador que nunca es válido, para no llamar a la API al compilar), `ensureStatic = "navigation"` (la primera visita espera a la página completa) e `instant = false` (navegar a ella espera, en lugar de mostrar un esqueleto). Si los datos no existen, `notFound()` también en `generateMetadata`. Ejemplo: `app/politicos/[slug]/page.tsx`.
-- Una petición fallida se muestra como un estado claro («La API no responde…»), nunca como una página rota. En las páginas con caché, el error se lanza (no se guarda en caché) y lo recoge su `error.tsx`, que en esta versión recibe `retry`.
+- Una petición fallida se muestra como un estado claro («La API no responde…»), nunca como una página rota. En las páginas con caché, el error se lanza (no se guarda en caché) y lo recoge su `error.tsx`, que en esta versión recibe `retry`. En un listado, el componente que lo pide lo captura y muestra `ApiUnavailable` en su lugar.
 - Lo que no llega de la API no se inventa: se muestran «Sin dato publicado» o «Pendiente de revisar», según `docs/fuentes-y-evidencias.md`.
 
 ## Estilos
@@ -55,6 +60,7 @@ npm run build
 Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscuro, con la API encendida y apagada. Los códigos HTTP de las páginas dinámicas se comprueban también en producción (`npm run build` y `npx next start -p 3100`): en desarrollo, Next.js no sirve la estructura previa y un 404 puede parecer correcto aunque en producción no lo sea.
 
 ## Trampas
+- Next.js conserva ocultas en el DOM las páginas por las que ya se ha pasado. En una prueba con Playwright, busca por rol (`getByRole('main')`), que solo ve lo visible, y no con un selector como `main`.
 - Tipos como `LayoutProps` o `PageProps` los genera Next.js en la carpeta .next/types, que no está en Git. Por eso la comprobación de tipos es `npm run typecheck` y no `tsc` a secas: en un clon limpio, `tsc` solo falla.
 - `web/.gitignore` ignora `.env*`: la configuración local de la web va en `web/.env.local`, que no se sube.
 - `/roadmap` y `/roadmap/cantabria` se generan al compilar: en producción muestran el JSON del commit desplegado.
