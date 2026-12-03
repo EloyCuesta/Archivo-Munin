@@ -1,0 +1,144 @@
+namespace ArchivoMunin.Api.Model;
+
+/// <summary>
+/// El órgano donde se ejerce un cargo: el Congreso y, más adelante, un parlamento autonómico.
+/// </summary>
+public sealed class Institution : ITimestamped
+{
+    public int Id { get; set; }
+
+    /// <summary>Identificador estable, para URL y filtros.</summary>
+    public required string Slug { get; set; }
+
+    public required string Name { get; set; }
+
+    /// <summary>Nombre corto, si lo tiene.</summary>
+    public string? ShortName { get; set; }
+
+    /// <summary>Institución ficticia de demostración.</summary>
+    public bool IsDemo { get; set; }
+
+    public List<Legislature> Legislatures { get; } = [];
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>El periodo entre dos elecciones de una institución, por ejemplo «XV legislatura».</summary>
+public sealed class Legislature : ITimestamped
+{
+    public int Id { get; set; }
+
+    public int InstitutionId { get; set; }
+    public Institution Institution { get; set; } = null!;
+
+    /// <summary>Su nombre dentro de la institución, por ejemplo «XV legislatura».</summary>
+    public required string Name { get; set; }
+
+    public DateOnly StartsOn { get; set; }
+
+    /// <summary>Vacía mientras la legislatura sigue abierta.</summary>
+    public DateOnly? EndsOn { get; set; }
+
+    /// <summary>Legislatura ficticia de demostración.</summary>
+    public bool IsDemo { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Un grupo parlamentario de una legislatura. No es un partido: puede reunir a varios
+/// y cambia de una legislatura a otra.
+/// </summary>
+public sealed class ParliamentaryGroup : ITimestamped
+{
+    public int Id { get; set; }
+
+    public int LegislatureId { get; set; }
+    public Legislature Legislature { get; set; } = null!;
+
+    public required string Name { get; set; }
+
+    /// <summary>Siglas o nombre corto, si lo tiene.</summary>
+    public string? ShortName { get; set; }
+
+    /// <summary>Grupo ficticio de demostración.</summary>
+    public bool IsDemo { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Un cargo de una persona en una legislatura (y por tanto en su institución), con su
+/// periodo y la fuente que lo acredita. Una persona puede tener varios.
+/// </summary>
+public sealed class Position : ITimestamped
+{
+    public int Id { get; set; }
+
+    public int PersonId { get; set; }
+    public Person Person { get; set; } = null!;
+
+    public int LegislatureId { get; set; }
+    public Legislature Legislature { get; set; } = null!;
+
+    /// <summary>El cargo tal como lo nombra la fuente, por ejemplo «Diputada».</summary>
+    public required string Title { get; set; }
+
+    /// <summary>Inicio del cargo. Vacío si no consta en la fuente.</summary>
+    public DateOnly? StartsOn { get; set; }
+
+    /// <summary>Fin del cargo. Vacío si la fuente no da fecha de fin.</summary>
+    public DateOnly? EndsOn { get; set; }
+
+    public int SourceId { get; set; }
+    public Source Source { get; set; } = null!;
+
+    /// <summary>Página, sección o registro dentro de la fuente, cuando existe.</summary>
+    public string? Reference { get; set; }
+
+    /// <summary>Cargo ficticio de demostración.</summary>
+    public bool IsDemo { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// La pertenencia de una persona a un partido o a un grupo parlamentario (exactamente uno
+/// de los dos; la base lo comprueba), con su periodo y su fuente. El partido o el grupo de
+/// una fecha se calcula con estos periodos, no se guarda en cada acto.
+/// </summary>
+public sealed class Membership : ITimestamped
+{
+    public int Id { get; set; }
+
+    public int PersonId { get; set; }
+    public Person Person { get; set; } = null!;
+
+    public int? PartyId { get; set; }
+    public Party? Party { get; set; }
+
+    public int? ParliamentaryGroupId { get; set; }
+    public ParliamentaryGroup? ParliamentaryGroup { get; set; }
+
+    /// <summary>Inicio de la pertenencia. Vacío si no consta: entonces no se atribuye a ningún acto.</summary>
+    public DateOnly? StartsOn { get; set; }
+
+    /// <summary>Fin de la pertenencia. Vacío si la fuente no da fecha de fin.</summary>
+    public DateOnly? EndsOn { get; set; }
+
+    public int SourceId { get; set; }
+    public Source Source { get; set; } = null!;
+
+    /// <summary>Página, sección o registro dentro de la fuente, cuando existe.</summary>
+    public string? Reference { get; set; }
+
+    /// <summary>Pertenencia ficticia de demostración.</summary>
+    public bool IsDemo { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}

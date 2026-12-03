@@ -36,6 +36,9 @@
   --radius-lg: 1rem;
   --radius-pill: 999px;
 
+  /* Tamaños: la altura mínima de lo que se toca (campos y botones) */
+  --size-touch: 2.75rem;
+
   /* Anchos */
   --width-text: 44rem;
   --width-page: 70rem;

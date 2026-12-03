@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PlainSectionLinks, SectionLinks } from "./_components/section-links";
 import "./tokens.css";
 import "./globals.css";
 
@@ -17,7 +19,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="site-name">
               Archivo Munin
             </Link>
-            <Link href="/roadmap">Roadmap</Link>
+            <div className="site-sections">
+              <Suspense fallback={<PlainSectionLinks />}>
+                <SectionLinks />
+              </Suspense>
+            </div>
           </nav>
         </header>
         {children}

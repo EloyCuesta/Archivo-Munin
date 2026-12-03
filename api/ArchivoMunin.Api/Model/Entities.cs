@@ -8,8 +8,8 @@ public interface ITimestamped
 }
 
 /// <summary>
-/// Un partido político. La pertenencia de cada persona a un partido o grupo,
-/// con sus fechas, llega en T04.
+/// Un partido político. La pertenencia de cada persona, con sus fechas, está en
+/// <see cref="Membership"/>.
 /// </summary>
 public sealed class Party : ITimestamped
 {
@@ -30,7 +30,10 @@ public sealed class Party : ITimestamped
     public DateTime UpdatedAt { get; set; }
 }
 
-/// <summary>Una persona con cargo público. Sus cargos y partidos, con fechas, llegan en T04.</summary>
+/// <summary>
+/// Una persona con cargo público. Sus cargos están en <see cref="Position"/> y sus
+/// partidos y grupos, en <see cref="Membership"/>, cada uno con su periodo.
+/// </summary>
 public sealed class Person : ITimestamped
 {
     public int Id { get; set; }
@@ -44,6 +47,10 @@ public sealed class Person : ITimestamped
     public bool IsDemo { get; set; }
 
     public List<Statement> Statements { get; } = [];
+
+    public List<Position> Positions { get; } = [];
+
+    public List<Membership> Memberships { get; } = [];
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
@@ -108,6 +115,27 @@ public sealed class Statement : ITimestamped
 
     /// <summary>Cita ficticia de demostración.</summary>
     public bool IsDemo { get; set; }
+
+    /// <summary>Los temas de los que habla (tabla statement_topics). Puede no tener ninguno.</summary>
+    public List<Topic> Topics { get; } = [];
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Un tema con el que se etiquetan las declaraciones para buscarlas: vivienda, sanidad,
+/// impuestos… Es un catálogo del archivo, no un dato de una fuente (D-20): los tres primeros
+/// los crea una migración. Quién asigna y amplía los temas está pendiente de decidir.
+/// </summary>
+public sealed class Topic : ITimestamped
+{
+    public int Id { get; set; }
+
+    /// <summary>Identificador estable para la URL de la búsqueda (/buscar?tema=[slug]).</summary>
+    public required string Slug { get; set; }
+
+    public required string Name { get; set; }
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

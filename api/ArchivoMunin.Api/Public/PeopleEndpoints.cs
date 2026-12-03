@@ -1,10 +1,8 @@
-using System.Text.RegularExpressions;
-using ArchivoMunin.Api.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Public;
 
-/// <summary>La fuente de una declaración, tal como se publica.</summary>
+/// <summary>La fuente de un dato publicado (una declaración, un cargo, una pertenencia).</summary>
 public sealed record PublicSource(
     string Url,
     string Title,
@@ -13,37 +11,109 @@ public sealed record PublicSource(
     DateOnly AccessedOn,
     bool IsDemo);
 
-/// <summary>Una declaración publicada: la cita, cuándo se dijo, dónde está en la fuente y la fuente.</summary>
+/// <summary>Un partido, tal como se nombra junto a una persona o una cita.</summary>
+public sealed record PublicParty(
+    string Slug,
+    string Name,
+    string? ShortName,
+    bool IsDemo);
+
+/// <summary>Un grupo parlamentario, con la institución y la legislatura a las que pertenece.</summary>
+public sealed record PublicParliamentaryGroup(
+    string Name,
+    string? ShortName,
+    string Institution,
+    string Legislature,
+    bool IsDemo);
+
+/// <summary>
+/// El grupo o el partido de una persona en la fecha de un acto. <c>status</c> es «documented»
+/// (llega la pertenencia que lo acredita, con su periodo y su fuente), «missing» (no consta
+/// ninguna) o «conflict» (constan varias a la vez y hay que revisarlas).
+/// </summary>
+public sealed record PublicAffiliation(
+    string Status,
+    PublicMembership? Membership);
+
+/// <summary>
+/// Una declaración publicada, con el grupo y el partido que tenía la persona ese día y sus
+/// temas, por orden alfabético (puede no tener ninguno).
+/// </summary>
 public sealed record PublicStatement(
     int Id,
     string Text,
     DateOnly StatedOn,
     string? Reference,
     bool IsDemo,
+    PublicSource Source,
+    PublicAffiliation ParliamentaryGroup,
+    PublicAffiliation Party,
+    IReadOnlyList<PublicTopic> Topics);
+
+/// <summary>Un cargo, con su institución, su legislatura, su periodo y su fuente.</summary>
+public sealed record PublicPosition(
+    string Title,
+    string Institution,
+    string Legislature,
+    DateOnly? StartsOn,
+    DateOnly? EndsOn,
+    string? Reference,
+    bool IsDemo,
     PublicSource Source);
+
+/// <summary>
+/// La pertenencia a un partido (<c>kind</c> «party») o a un grupo parlamentario
+/// (<c>kind</c> «group»): uno de los dos objetos llega y el otro es null.
+/// </summary>
+public sealed record PublicMembership(
+    string Kind,
+    PublicParty? Party,
+    PublicParliamentaryGroup? ParliamentaryGroup,
+    DateOnly? StartsOn,
+    DateOnly? EndsOn,
+    string? Reference,
+    bool IsDemo,
+    PublicSource Source);
+
+/// <summary>Una persona en un listado, con lo justo para enlazar su ficha.</summary>
+public sealed record PublicPersonSummary(
+    string Slug,
+    string FullName,
+    bool IsDemo);
 
 /// <summary>La ficha pública de una persona. Solo incluye lo publicado.</summary>
 public sealed record PublicPerson(
     string Slug,
     string FullName,
     bool IsDemo,
+    IReadOnlyList<PublicPosition> Positions,
+    IReadOnlyList<PublicMembership> Memberships,
     IReadOnlyList<PublicStatement> Statements);
 
 /// <summary>Rutas públicas de personas. No devuelven borradores ni datos internos.</summary>
-public static partial class PeopleEndpoints
+public static class PeopleEndpoints
 {
-    // Los slugs válidos: minúsculas, dígitos y guiones, como los que se guardan.
-    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$")]
-    private static partial Regex SlugPattern();
-
     public static void MapPublicPeople(this IEndpointRouteBuilder app)
     {
+        app.MapGet("/people", ListPeople);
         app.MapGet("/people/{slug}", GetPerson);
+    }
+
+    /// <summary>Todas las personas con ficha, por orden alfabético: el mismo criterio para todas.</summary>
+    private static async Task<IResult> ListPeople(MuninDbContext db, CancellationToken cancellationToken)
+    {
+        var people = await db.People
+            .AsNoTracking()
+            .OrderBy(p => EF.Functions.Collate(p.FullName, Ordering.Spanish))
+            .ThenBy(p => p.Slug)
+            .Select(p => new PublicPersonSummary(p.Slug, p.FullName, p.IsDemo))
+            .ToListAsync(cancellationToken);
+        return Results.Ok(people);
     }
 
     private static async Task<IResult> GetPerson(string slug, MuninDbContext db, CancellationToken cancellationToken)
     {
-        if (slug.Length > 120 || !SlugPattern().IsMatch(slug))
+        if (!Slugs.IsValid(slug))
         {
             return NotFound(slug);
         }
@@ -51,31 +121,47 @@ public static partial class PeopleEndpoints
         var person = await db.People
             .AsNoTracking()
             .Where(p => p.Slug == slug)
-            .Select(p => new PublicPerson(
-                p.Slug,
-                p.FullName,
-                p.IsDemo,
-                p.Statements
-                    .Where(s => s.Status == StatementStatus.Published && s.Source != null)
-                    .OrderByDescending(s => s.StatedOn)
-                    .ThenBy(s => s.Id)
-                    .Select(s => new PublicStatement(
-                        s.Id,
-                        s.Text,
-                        s.StatedOn,
-                        s.Reference,
-                        s.IsDemo,
-                        new PublicSource(
-                            s.Source!.Url,
-                            s.Source.Title,
-                            s.Source.Publisher,
-                            s.Source.PublishedOn,
-                            s.Source.AccessedOn,
-                            s.Source.IsDemo)))
-                    .ToList()))
+            .Select(p => new { p.Id, p.Slug, p.FullName, p.IsDemo })
             .SingleOrDefaultAsync(cancellationToken);
+        if (person is null)
+        {
+            return NotFound(slug);
+        }
 
-        return person is null ? NotFound(slug) : Results.Ok(person);
+        var positions = await db.Positions
+            .AsNoTracking()
+            .Where(p => p.PersonId == person.Id)
+            .OrderByDescending(p => p.StartsOn)
+            .ThenBy(p => p.Id)
+            .Select(p => new PublicPosition(
+                p.Title,
+                p.Legislature.Institution.Name,
+                p.Legislature.Name,
+                p.StartsOn,
+                p.EndsOn,
+                p.Reference,
+                p.IsDemo,
+                new PublicSource(
+                    p.Source.Url, p.Source.Title, p.Source.Publisher,
+                    p.Source.PublishedOn, p.Source.AccessedOn, p.Source.IsDemo)))
+            .ToListAsync(cancellationToken);
+
+        var periods = await Affiliations.LoadAsync(
+            db.Memberships.Where(m => m.PersonId == person.Id), cancellationToken);
+        var memberships = periods.Select(p => p.Membership).ToList();
+
+        // El grupo y el partido de cada cita se calculan con los periodos de las pertenencias:
+        // si después cambia de grupo, la cita conserva el que tenía ese día.
+        var statements = await PublishedStatements.LoadAsync(
+            PublishedStatements.Query(db.Statements)
+                .Where(s => s.PersonId == person.Id)
+                .OrderByDescending(s => s.StatedOn)
+                .ThenBy(s => s.Id),
+            cancellationToken);
+        var publicStatements = statements.Select(s => s.ToPublic(periods)).ToList();
+
+        return Results.Ok(new PublicPerson(
+            person.Slug, person.FullName, person.IsDemo, positions, memberships, publicStatements));
     }
 
     private static IResult NotFound(string slug) => Results.Problem(

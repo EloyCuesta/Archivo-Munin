@@ -5,17 +5,17 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Término | Qué es en Archivo Munin | En el código |
 | --- | --- | --- |
 | Partido | Organización política que concurre a elecciones con sus siglas | `Party`, tabla `parties` |
-| Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | Llega con T04 |
-| Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | Llega con T04 |
+| Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | Aún sin modelar: se decidirá cuando una fuente la necesite («Pendiente» en `docs/decisiones.md`) |
+| Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | `ParliamentaryGroup`, tabla `parliamentary_groups` |
 | Persona | Alguien con un cargo público que la web documenta | `Person`, tabla `people` |
-| Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | Llega con T04 |
-| Institución | Órgano donde se ejerce el cargo: Congreso, más adelante un parlamento autonómico | Llega con T04 |
-| Legislatura | Periodo entre dos elecciones de una cámara | Llega con T04 |
-| Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas; una persona puede tener varias a lo largo del tiempo | Llega con T04 |
-| Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe) | — |
+| Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | `Position`, tabla `positions` |
+| Institución | Órgano donde se ejerce el cargo: Congreso, más adelante un parlamento autonómico | `Institution`, tabla `institutions` |
+| Legislatura | Periodo entre dos elecciones de una cámara | `Legislature`, tabla `legislatures` |
+| Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas, tal como consta en la fuente oficial del cargo (no la afiliación privada); una persona puede tener varias a lo largo del tiempo | `Membership`, tabla `memberships` |
+| Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe). Una fecha que no consta queda vacía | `StartsOn` y `EndsOn` |
 | Fuente | Documento original del que sale un dato, con su URL | `Source`, tabla `sources` |
-| Referencia | Lugar exacto dentro de la fuente: página, minuto o sección | `Statement.Reference` |
-| Fecha del hecho | Cuándo ocurrió lo que se documenta | `Statement.StatedOn` |
+| Referencia | Lugar exacto dentro de la fuente: página, minuto o sección | `Statement.Reference`, `Position.Reference`, `Membership.Reference` |
+| Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |
 | Fecha de consulta | Cuándo se abrió la fuente para comprobarlo | `Source.AccessedOn` |
 | Evidencia | Cualquier dato verificable que respalda algo: una declaración, un voto, un programa | — |
 | Declaración | Una cita literal de una persona, con fecha y fuente. No confundir con la declaración de bienes | `Statement`, tabla `statements` |
@@ -23,7 +23,7 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Votación nominal | Votación en la que consta el voto de cada persona: a favor, en contra, abstención o ausencia | Llega con T13 |
 | Programa | Documento oficial de un partido con sus propuestas; es evidencia del partido, no de una persona | Llega con T14 |
 | Posición por tema | Resumen editorial de lo que dice o vota alguien sobre un tema, siempre enlazado a sus evidencias | Llega con T14 |
-| Tema | Etiqueta temática de una evidencia: vivienda, sanidad, impuestos… | Llega con T06 |
+| Tema | Etiqueta temática de una evidencia: vivienda, sanidad, impuestos… Es una clasificación del archivo, no un dato de la fuente ni una posición por tema. Hoy la llevan las declaraciones | `Topic`, tablas `topics` y `statement_topics` |
 | Concepto económico | Retribución, dieta o indemnización, con importe, moneda, periodo y alcance | Llega con T16 |
 | Baremo | Cuantía que corresponde a un cargo según la norma, no a una persona concreta | Llega con T16 |
 | Cifra declarada | Importe que declara la propia persona | Llega con T16 |
@@ -34,7 +34,7 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Retirado | Dato que deja de mostrarse y queda en el historial | Llega con T09 |
 | Rectificación | Petición externa para corregir un dato, tramitada en el panel | Llega con T21 |
 | Demo | Dato ficticio de demostración, marcado y visible como tal | `IsDemo` |
-| Slug | Identificador estable de una persona o un partido en su URL pública | `Slug` |
+| Slug | Identificador estable de una persona, un partido o un tema en su URL pública | `Slug` |
 | Panel | La parte privada de la web donde se crean, revisan y publican datos | Llega con T07 |
 | Roadmap | La vista con el avance de un plan: `/roadmap` para las 25 tareas de la beta y `/roadmap/cantabria` para las 12 del piloto de Cantabria | `web/app/roadmap/` |
 | Piloto de Cantabria | La ampliación de la web al Parlamento de Cantabria, con su propio plan (`Calendario_Cantabria.md`) y su propio roadmap | Tareas CANXX |

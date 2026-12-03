@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatDate } from "@/lib/format";
-import { getPerson, type PublicStatement } from "@/lib/people";
-import styles from "./person.module.css";
+import { Origin, Period } from "@/app/_components/source";
+import { MembershipName, StatementItem, StatementList } from "@/app/_components/statement";
+import shell from "@/app/_components/public-page.module.css";
+import { getPerson, type PublicMembership, type PublicPosition } from "@/lib/people";
 
 // La ficha completa es estática: la primera visita a un slug espera a que se genere,
 // en lugar de enviar antes una estructura vacía. Así un slug que no existe devuelve un
@@ -41,71 +42,97 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
   }
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
+    <main className={shell.page}>
+      <header className={shell.header}>
         <h1>{person.fullName}</h1>
         {person.isDemo && (
-          <p className={styles.notice} role="note">
-            Ficha de demostración: la persona, sus citas y sus fuentes son ficticias.
+          <p className={shell.notice} role="note">
+            Ficha de demostración: la persona y todos sus datos (cargos, grupos, partidos, citas y fuentes) son ficticios.
           </p>
         )}
       </header>
 
+      <section aria-labelledby="cargos">
+        <h2 id="cargos">Cargos</h2>
+        {person.positions.length === 0 ? (
+          <p className={shell.empty}>Aún no hay cargos documentados de esta persona.</p>
+        ) : (
+          <ul className={shell.records}>
+            {person.positions.map((position, index) => (
+              <PositionItem key={index} position={position} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="grupos-y-partidos">
+        <h2 id="grupos-y-partidos">Grupos y partidos</h2>
+        <p className={shell.sectionIntro}>
+          Los grupos parlamentarios y los partidos que constan en la fuente oficial de su cargo, con su periodo.
+        </p>
+        {person.memberships.length === 0 ? (
+          <p className={shell.empty}>Aún no hay grupos ni partidos documentados de esta persona.</p>
+        ) : (
+          <ul className={shell.records}>
+            {person.memberships.map((membership, index) => (
+              <MembershipItem key={index} membership={membership} />
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-labelledby="declaraciones">
         <h2 id="declaraciones">Declaraciones</h2>
         {person.statements.length === 0 ? (
-          <p className={styles.empty}>Aún no hay declaraciones publicadas de esta persona.</p>
+          <p className={shell.empty}>Aún no hay declaraciones publicadas de esta persona.</p>
         ) : (
-          <ol className={styles.statements}>
+          <StatementList>
             {person.statements.map((statement) => (
               <StatementItem key={statement.id} statement={statement} />
             ))}
-          </ol>
+          </StatementList>
         )}
       </section>
     </main>
   );
 }
 
-function StatementItem({ statement }: { statement: PublicStatement }) {
-  const { source } = statement;
-
+/** Un cargo: qué, dónde, cuándo y de qué fuente sale. */
+function PositionItem({ position }: { position: PublicPosition }) {
   return (
-    <li className={styles.statement}>
-      <blockquote className={styles.quote} cite={source.url}>
-        <p>{statement.text}</p>
-      </blockquote>
-      <dl className={styles.meta}>
-        <div>
-          <dt>Fecha</dt>
-          <dd>
-            <time dateTime={statement.statedOn}>{formatDate(statement.statedOn)}</time>
-          </dd>
-        </div>
-        <div>
-          <dt>Fuente</dt>
-          <dd>
-            <a href={source.url}>
-              {source.title}
-              <span aria-hidden="true"> ↗</span>
-              <span className="visually-hidden"> (web externa)</span>
-            </a>
-            {source.publisher && <span className={styles.publisher}> · {source.publisher}</span>}
-          </dd>
-        </div>
-        {statement.reference && (
-          <div>
-            <dt>Referencia</dt>
-            <dd>{statement.reference}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Consultada</dt>
-          <dd>
-            <time dateTime={source.accessedOn}>{formatDate(source.accessedOn)}</time>
-          </dd>
-        </div>
-      </dl>
+    <li>
+      <span className={shell.recordTitle}>{position.title}</span>
+      <span className={shell.recordLine}>
+        {position.institution} · {position.legislature}
+      </span>
+      <span className={shell.recordLine}>
+        <Period startsOn={position.startsOn} endsOn={position.endsOn} />
+      </span>
+      <div className={shell.small}>
+        <Origin source={position.source} reference={position.reference} />
+      </div>
+    </li>
+  );
+}
+
+/** Una pertenencia a un grupo o a un partido, con su periodo y su fuente. */
+function MembershipItem({ membership }: { membership: PublicMembership }) {
+  return (
+    <li>
+      <span className={shell.recordTitle}>
+        <MembershipName membership={membership} />
+      </span>
+      <span className={shell.recordLine}>
+        {membership.kind === "group"
+          ? `Grupo parlamentario · ${membership.parliamentaryGroup.institution} · ${membership.parliamentaryGroup.legislature}`
+          : "Partido"}
+      </span>
+      <span className={shell.recordLine}>
+        <Period startsOn={membership.startsOn} endsOn={membership.endsOn} />
+      </span>
+      <div className={shell.small}>
+        <Origin source={membership.source} reference={membership.reference} />
+      </div>
     </li>
   );
 }

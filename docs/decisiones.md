@@ -115,8 +115,77 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - `scripts/check-docs.mjs` comprueba que cada skill tenga sus dos SKILL.md, iguales, y que enlacen su procedimiento.
 - **Consecuencias.** Un cambio de pasos se hace en un solo archivo. Un SKILL.md no puede tener nada propio de un agente; si algún día hace falta, habrá que relajar esa comprobación.
 
+## D-18 · Cargos y pertenencias con periodo y fuente; el grupo de cada acto se calcula
+*3 dic 2026 · T04*
+- **Contexto.** T04 pide que una persona pueda tener varios cargos y que, tras un cambio de grupo, cada acto anterior conserve el grupo que le correspondía. Las fechas solo se guardan si constan en la fuente.
+- **Decisión.**
+  - Un cargo (`positions`) es de una legislatura, y la legislatura, de una institución. Una pertenencia (`memberships`) es a un partido o a un grupo parlamentario, exactamente uno (restricción `ck_memberships_party_or_group`). Un grupo es de una legislatura.
+  - Cargos y pertenencias tienen la fuente obligatoria y referencia opcional. Los catálogos (institución, legislatura, grupo) no tienen fuente, igual que `parties`. Su origen llegará con T08 y T10.
+  - Las fechas que no constan quedan nulas. Un periodo no puede acabar antes de empezar (restricciones `ck_*_dates`).
+  - Una pertenencia a un partido es el partido que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
+  - El grupo y el partido de un acto no se guardan en el acto: la API los calcula con los periodos. Una pertenencia acredita una fecha si se cumplen las tres condiciones:
+    1. empezó ese día o antes (sin fecha de inicio no acredita ninguna);
+    2. no había terminado; sin fecha de fin, solo hasta el día en que se consultó su fuente, porque no se sabe qué pasó después;
+    3. si es a un grupo, la fecha cae dentro de la legislatura del grupo.
+  - Si la acredita una, la API la devuelve con el acto (`documented`) y la ficha muestra el grupo o el partido con el periodo y la fuente de esa pertenencia, no con la de la cita. Si no la acredita ninguna (`missing`), la ficha muestra «Sin dato publicado». Si la acreditan varias del mismo tipo con el mismo grupo o partido, vale la que empezó más tarde. Si señalan grupos o partidos distintos (`conflict`), no se elige uno y la ficha muestra «Pendiente de revisar».
+- **Consecuencias.**
+  - Corregir un periodo corrige a la vez todas las citas, y más adelante los votos, que caen en él. Por eso el historial de correcciones (T09) debe registrar también los cambios de periodo, porque cambian lo que muestran citas ya publicadas.
+  - Una pertenencia sin fecha de inicio no se atribuye a ninguna cita, aunque esté registrada: la API la devuelve en `memberships` y la ficha la muestra en «Grupos y partidos», con el periodo que conste.
+  - Cargos y pertenencias no tienen estado de borrador: como las personas y los partidos, se ven en cuanto existen. Hoy solo los carga `cargar-demo`. La revisión antes de publicar llega con el panel (T08) y los lotes de importación (T11).
+  - La base no impide pertenencias solapadas ni una pertenencia a un grupo fuera de las fechas de su legislatura: lo validarán el panel (T08) y el importador (T10). Mientras tanto, un solape deja la cita «Pendiente de revisar», no con un grupo equivocado.
+  - Una persona con grupo en dos cámaras a la vez (CAN01 y CAN02) tendría sus citas en conflicto. Para evitarlo, CAN01 tendrá que vincular cada acto a su institución y elegir solo entre los grupos de esa institución.
+  - Una cita posterior a la consulta de la fuente de una pertenencia abierta sale «Sin dato publicado» hasta que se vuelva a consultar la fuente. Es el precio de no suponer que nada cambió.
+  - La fecha de consulta es de la fuente, y varias pertenencias pueden compartirla, como pasa ya con las citas. Actualizarla significa que se ha vuelto a comprobar todo lo que cita esa fuente. Si no, se alargarían sin comprobar las pertenencias abiertas de otras personas. El panel (T08) y los lotes (T11) tendrán que exigirlo. Si eso no basta, la alternativa es una fecha de comprobación en cada pertenencia («Pendiente»).
+  - El cálculo se hace en la API, con las pertenencias de la persona en memoria, y no en SQL.
+
+## D-19 · Directorio con listados pedidos en cada visita y fichas de partido
+*3 dic 2026 · T05*
+- **Contexto.** T05 pide un directorio de partidos y políticos desde el que se llegue a cada ficha. La compilación (y la CI) no tiene API, y un listado no tiene un 404 que decidir.
+- **Decisión.**
+  - `/politicos` y `/partidos` se generan en cada visita: llaman a `connection()` al principio y exportan `instant = false`, para que la página espere al listado y lo envíe en el HTML. Con `<Suspense>`, el listado llegaba después de la página y no se veía sin JavaScript. La respuesta de la API se guarda unos minutos con `"use cache"` y las etiquetas `personas` y `partidos`.
+  - Si la API falla, el listado muestra «La API no responde…» en su lugar, la página responde 200 y el error queda en el registro de la web.
+  - Los listados avisan de que no son una lista completa: la web cubre una muestra de perfiles revisados.
+  - La ficha de un partido (`/partidos/[slug]`) sigue D-14, con la etiqueta `partido:{slug}`. Lista las personas cuya pertenencia a él consta en la fuente oficial de su cargo (D-18), cada una con sus periodos y su fuente. No es una lista de afiliados, y no separa «actuales» y «anteriores»: lo dice el periodo, que nunca presenta como vigente un fin que no consta.
+  - Listados y personas de un partido van por orden alfabético español del nombre, el mismo criterio para todos. La API lo fija en la consulta con la intercalación `utf8mb4_es_0900_ai_ci` (la ñ, tras la n; sin distinguir acentos ni mayúsculas), así que no depende de la de las columnas.
+  - La ficha de persona muestra, antes de las declaraciones, sus cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Un grupo se nombra con su institución y su legislatura.
+  - Las piezas que muestran el origen de un dato (fuente, periodo, fechas y textos fijos) pasan a `web/app/_components/`, compartidas por las fichas.
+- **Consecuencias.**
+  - Una persona o un partido nuevos tardan unos minutos en aparecer, hasta que T09 invalide las etiquetas. Una pertenencia sale en dos fichas: corregirla tendrá que invalidar `persona:{slug}` y `partido:{slug}`, y renombrar un partido, también las fichas de sus personas.
+  - Navegar a un listado espera a la API, como abrir una ficha.
+  - Las tres rutas de listado (`GET /people`, `GET /parties` y `GET /parties/{slug}`) devuelven todas las filas: hoy personas, partidos y pertenencias se ven en cuanto existen (D-18). Cuando T08 añada la revisión antes de publicar, tendrán que filtrar lo no publicado.
+  - El nombre y las siglas de un partido, como el nombre de una persona, se muestran sin fuente propia: el catálogo aún no la tiene (D-18) («Pendiente»).
+  - El orden es por nombre completo, es decir, por el nombre de pila: el modelo no separa los apellidos («Pendiente»).
+  - Sin paginación: la beta tiene de 10 a 15 perfiles. La búsqueda y los filtros llegan con T06.
+
+## D-20 · Búsqueda con el texto completo de InnoDB, temas propios y el partido de la fecha
+*3 dic 2026 · T06*
+- **Contexto.** T06 pide etiquetar las declaraciones con temas y buscarlas por texto, persona, partido, tema y fechas. Los filtros se tienen que poder combinar, la URL del resultado se tiene que poder compartir y, sin coincidencias, tiene que salir un mensaje claro. El calendario propone la búsqueda de PostgreSQL; la base es MySQL (D-01).
+- **Decisión.**
+  - **Temas.** Un catálogo propio (`topics`) y una tabla de unión (`statement_topics`). Los tres del calendario (vivienda, sanidad e impuestos) los crea la migración `TemasYBusqueda` con `HasData`, porque son datos reales del archivo y no de demostración; es la excepción que admite `.claude/rules/migraciones-y-modelo.md`. La demo solo etiqueta sus citas. Un tema no lleva fuente ni `isDemo` (qué es: `docs/glosario.md`; cómo se presenta: `docs/fuentes-y-evidencias.md`). Quién los asigna y amplía está pendiente («Pendiente»).
+  - **Texto.** Índice `FULLTEXT` de InnoDB sobre `statements.Text` y `MATCH … AGAINST` en modo booleano. La API saca del texto sus palabras (letras, cifras y guiones bajos, que InnoDB también trata como parte de la palabra) y descarta las de menos de tres letras, que el índice no guarda. Exige las demás como principio de palabra (`+vivienda*`), salvo las muy comunes, que solo se buscan si no queda otra. Los operadores que escriba la persona se ignoran. La columna usa la intercalación española (`utf8mb4_es_0900_ai_ci`, la de `Ordering.Spanish`): no distingue tildes ni mayúsculas, pero sí la ñ («año» no es «ano»). Como el proveedor no traduce `EF.Functions.Match`, la consulta del texto se escribe con `FromSql` y el patrón va como parámetro; el resto de filtros se añade con LINQ.
+  - **Partido.** Cuenta el que tenía la persona el día de la cita, calculado con la regla de D-18, el mismo que muestra la tarjeta. Una cita cuyo partido no consta o está en conflicto no sale con ningún partido, y la ayuda del filtro lo dice. La base descarta antes a quien nunca tuvo ese partido; el resto se calcula en memoria.
+  - **Resultado.** De la más reciente a la más antigua, con el total y, como mucho, las 100 más recientes. Sin filtro de partido, el recuento y las 100 se piden a la base. Sin paginación: si hay más, la página pide acotar la búsqueda.
+  - **Web.** `/buscar` es un formulario GET (el componente Form de Next.js) con los filtros en la URL y nombres en español (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`). La URL es el resultado que se comparte y funciona sin JavaScript. Como los listados (D-19), la página llama a `connection()` al principio y exporta `instant = false`, así que los resultados llegan en el HTML. La búsqueda no se guarda en caché; los desplegables usan los listados con caché (`personas`, `partidos` y `temas`). La web revisa las fechas antes de preguntar a la API, para señalar el campo con su nombre en el formulario.
+  - **Tarjeta de cita.** La comparten la ficha y la búsqueda (`web/app/_components/statement.tsx`). Sus temas enlazan a la búsqueda de ese tema.
+- **Consecuencias.**
+  - Sin raíces ni sinónimos: «vivienda» encuentra «viviendas», pero «viviendas» no encuentra «vivienda», e «impuestos» no encuentra «tributos». Los temas cubren esa parte. Si hace falta más, se valorará con los textos reales (T12).
+  - La lista de palabras comunes es propia y corta (en la API): artículos, preposiciones, conjunciones y pronombres, sin verbos ni palabras que cambian el sentido («sin», «muy»). La de InnoDB es la inglesa y no quita palabras españolas.
+  - Las siglas de dos letras no se pueden buscar por texto, porque el índice no guarda palabras tan cortas (`innodb_ft_min_token_size` vale 3). El efecto no es igual para todos los partidos: unas siglas de cuatro letras se encuentran y otras de dos no. La ayuda del campo y el aviso lo dicen («Pendiente»).
+  - El recuento y las citas se leen en dos consultas. Si una cita deja de publicarse entre las dos, no se muestra y se descuenta del total.
+  - Cambiar solo los temas de una cita no actualiza su `UpdatedAt`, porque la tabla de unión no tiene fechas. Hoy solo los cambia `cargar-demo`; cuando el panel los edite (T09), tendrá que marcar la cita como cambiada.
+  - Lo publicado aparece en la búsqueda al momento: T09 no tendrá que invalidar nada para ella. Cada búsqueda es una petición a la API.
+  - El filtro por partido carga en memoria las citas candidatas y las pertenencias de sus personas. Con la muestra de la beta, unos cientos de citas, es inmediato; si el archivo crece mucho, habrá que guardar el partido de cada cita o calcularlo en SQL.
+  - Filtrar por grupo parlamentario no entra: el calendario no lo pide. Usaría la misma regla.
+
 ## Pendiente
+- Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
+- Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
+- Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado» (antes de T10).
+- Si el directorio se ordena por apellido, lo que exigiría separarlo del nombre en el modelo (D-19). Antes de T12, con los perfiles reales.
+- De dónde salen el nombre y las siglas de un partido, y el nombre de una persona, que hoy se publican sin fuente (D-19). Antes de T08, que da de alta personas y partidos «con sus fuentes».
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
 - Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
 - Dónde se despliega la preproducción y la beta (T23).
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
+- Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Antes de T12; la fila de T09 no lo incluye (`docs/fuentes-y-evidencias.md`).
+- Cómo se buscan las siglas de dos letras (D-20): bajar `innodb_ft_min_token_size` a 2 y reconstruir el índice, o buscar los términos cortos de otra forma. Antes de T12, con los textos reales.

@@ -37,20 +37,20 @@
         {
           "id": "T04",
           "title": "Registrar el historial de cargos y grupos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-03"
         },
         {
           "id": "T05",
           "title": "Crear el directorio de partidos y políticos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-03"
         },
         {
           "id": "T06",
           "title": "Añadir la búsqueda y los filtros",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-03"
         }
       ]
     },
