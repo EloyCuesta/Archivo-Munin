@@ -381,7 +381,8 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.Property<string>("Text")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .UseCollation("utf8mb4_es_0900_ai_ci");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
@@ -390,12 +391,90 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.HasIndex("SourceId");
 
+                    b.HasIndex("Text")
+                        .HasAnnotation("MySQL:FullTextIndex", true)
+                        .HasAnnotation("MySQL:FullTextParser", "");
+
                     b.HasIndex("PersonId", "StatedOn");
 
                     b.ToTable("statements", null, t =>
                         {
                             t.HasCheckConstraint("ck_statements_published_has_source", "`Status` <> 'Published' OR `SourceId` IS NOT NULL");
                         });
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Topic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("topics", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Vivienda",
+                            Slug = "vivienda",
+                            UpdatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Sanidad",
+                            Slug = "sanidad",
+                            UpdatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Impuestos",
+                            Slug = "impuestos",
+                            UpdatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("statement_topics", b =>
+                {
+                    b.Property<int>("StatementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("int");
+
+                    b.HasKey("StatementId", "TopicId");
+
+                    b.HasIndex("TopicId");
+
+                    b.ToTable("statement_topics", (string)null);
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
@@ -496,6 +575,21 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Person");
 
                     b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("statement_topics", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Statement", null)
+                        .WithMany()
+                        .HasForeignKey("StatementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Topic", null)
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>

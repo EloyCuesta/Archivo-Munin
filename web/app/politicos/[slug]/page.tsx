@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DateText, FixedText, Origin, Period, SourceLink } from "@/app/_components/source";
+import { Origin, Period } from "@/app/_components/source";
+import { MembershipName, StatementItem, StatementList } from "@/app/_components/statement";
 import shell from "@/app/_components/public-page.module.css";
-import {
-  getPerson,
-  type PublicAffiliation,
-  type PublicMembership,
-  type PublicPosition,
-  type PublicStatement,
-} from "@/lib/people";
-import styles from "./person.module.css";
+import { getPerson, type PublicMembership, type PublicPosition } from "@/lib/people";
 
 // La ficha completa es estática: la primera visita a un slug espera a que se genere,
 // en lugar de enviar antes una estructura vacía. Así un slug que no existe devuelve un
@@ -93,11 +86,11 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
         {person.statements.length === 0 ? (
           <p className={shell.empty}>Aún no hay declaraciones publicadas de esta persona.</p>
         ) : (
-          <ol className={styles.statements}>
+          <StatementList>
             {person.statements.map((statement) => (
               <StatementItem key={statement.id} statement={statement} />
             ))}
-          </ol>
+          </StatementList>
         )}
       </section>
     </main>
@@ -141,89 +134,5 @@ function MembershipItem({ membership }: { membership: PublicMembership }) {
         <Origin source={membership.source} reference={membership.reference} />
       </div>
     </li>
-  );
-}
-
-/** El nombre del grupo, o el del partido enlazado a su ficha. */
-function MembershipName({ membership }: { membership: PublicMembership }) {
-  if (membership.kind === "group") {
-    return membership.parliamentaryGroup.name;
-  }
-  return <Link href={`/partidos/${membership.party.slug}`}>{membership.party.name}</Link>;
-}
-
-function StatementItem({ statement }: { statement: PublicStatement }) {
-  const { source } = statement;
-
-  return (
-    <li className={styles.statement}>
-      <blockquote className={styles.quote} cite={source.url}>
-        <p>{statement.text}</p>
-      </blockquote>
-      <dl className={styles.meta}>
-        <div>
-          <dt>Fecha</dt>
-          <dd>
-            <DateText date={statement.statedOn} />
-          </dd>
-        </div>
-        <div>
-          <dt>Fuente</dt>
-          <dd>
-            <SourceLink source={source} />
-            {source.publisher && <span className={styles.publisher}> · {source.publisher}</span>}
-          </dd>
-        </div>
-        {statement.reference && (
-          <div>
-            <dt>Referencia</dt>
-            <dd>{statement.reference}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Consultada</dt>
-          <dd>
-            <DateText date={source.accessedOn} />
-          </dd>
-        </div>
-        {/* El grupo y el partido de ese día, no los actuales, cada uno con su propia fuente
-            (docs/fuentes-y-evidencias.md): no salen de la fuente de la cita. */}
-        <div>
-          <dt>Grupo parlamentario</dt>
-          <dd>
-            <AffiliationValue affiliation={statement.parliamentaryGroup} />
-          </dd>
-        </div>
-        <div>
-          <dt>Partido</dt>
-          <dd>
-            <AffiliationValue affiliation={statement.party} />
-          </dd>
-        </div>
-      </dl>
-    </li>
-  );
-}
-
-/**
- * El grupo o el partido de la fecha de una cita, con el periodo y la fuente de la pertenencia
- * que lo acredita. Si no consta, o constan varias a la vez, el texto fijo que corresponde.
- */
-function AffiliationValue({ affiliation }: { affiliation: PublicAffiliation }) {
-  if (affiliation.status === "missing") {
-    return <FixedText text="Sin dato publicado" />;
-  }
-  if (affiliation.status === "conflict") {
-    return <FixedText text="Pendiente de revisar" />;
-  }
-
-  const { membership } = affiliation;
-  return (
-    <>
-      <MembershipName membership={membership} />
-      <Origin source={membership.source} reference={membership.reference}>
-        <Period startsOn={membership.startsOn} endsOn={membership.endsOn} />
-      </Origin>
-    </>
   );
 }

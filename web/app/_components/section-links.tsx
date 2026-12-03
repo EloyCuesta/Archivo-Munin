@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const sections = [
   { href: "/politicos", label: "Políticos" },
   { href: "/partidos", label: "Partidos" },
+  { href: "/buscar", label: "Buscar" },
   { href: "/roadmap", label: "Roadmap" },
 ] as const;
 

@@ -19,9 +19,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="site-name">
               Archivo Munin
             </Link>
-            <Suspense fallback={<PlainSectionLinks />}>
-              <SectionLinks />
-            </Suspense>
+            <div className="site-sections">
+              <Suspense fallback={<PlainSectionLinks />}>
+                <SectionLinks />
+              </Suspense>
+            </div>
           </nav>
         </header>
         {children}

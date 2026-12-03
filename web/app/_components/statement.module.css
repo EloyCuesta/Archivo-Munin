@@ -1,4 +1,4 @@
-/* Lo propio de la ficha de una persona: las citas. El resto, en _components/public-page.module.css. */
+/* La tarjeta de una cita, en la ficha de persona y en la búsqueda. Solo tokens de tokens.css (docs/diseno.md). */
 
 .statements {
   display: grid;
@@ -13,6 +13,13 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+}
+
+/* En la búsqueda, quién la dijo, encima de la cita. */
+.author {
+  margin: 0 0 var(--space-3);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
 }
 
 .quote {

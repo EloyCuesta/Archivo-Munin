@@ -68,7 +68,9 @@ La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en ca
 
 Con la demo cargada (`cargar-demo`), el directorio está en `http://localhost:3000/politicos` y `http://localhost:3000/partidos`, enlazado desde la cabecera. Cada listado lleva a su ficha. La de un partido, como `http://localhost:3000/partidos/partido-demo`, muestra las personas cuya pertenencia consta, con su periodo y su fuente.
 
-La ficha de ejemplo de una persona está en `http://localhost:3000/politicos/persona-demo`. Muestra sus dos cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Después vienen las dos citas publicadas con su fecha, su fuente y su referencia. Junto a cada una aparecen el grupo parlamentario y el partido que tenía la persona ese día, con la fuente que lo acredita. La primera cita es anterior a su cambio de grupo y conserva el grupo de entonces. El borrador no aparece. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. El contrato de la API está en [docs/api.md](docs/api.md).
+La ficha de ejemplo de una persona está en `http://localhost:3000/politicos/persona-demo`. Muestra sus dos cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Después vienen las dos citas publicadas con su fecha, su fuente y su referencia. Junto a cada una aparecen el grupo parlamentario y el partido que tenía la persona ese día, con la fuente que lo acredita, y sus temas. La primera cita es anterior a su cambio de grupo y conserva el grupo de entonces. El borrador no aparece. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. El contrato de la API está en [docs/api.md](docs/api.md).
+
+La búsqueda está en `http://localhost:3000/buscar`, también enlazada desde la cabecera. Filtra las declaraciones publicadas por texto, persona, partido, tema y fechas, y los filtros se combinan. El partido es el que tenía la persona el día de la cita. La dirección guarda la búsqueda, así que se puede compartir: por ejemplo, `http://localhost:3000/buscar?tema=vivienda&partido=partido-demo` da solo la cita de la Persona Demo con el tema Vivienda. Y `http://localhost:3000/buscar?persona=otra-persona-demo&partido=partido-demo` da solo la cita de la Otra Persona Demo posterior a su cambio de partido: la anterior era de otro partido. Si nada coincide, la página lo dice y ofrece quitar los filtros. Funciona también sin JavaScript.
 
 ## Configuración
 
@@ -96,20 +98,21 @@ dotnet tool restore
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
 
-Hay nueve tablas:
+Hay once tablas:
 - `parties` (partidos), `people` (personas), `sources` (fuentes, con su URL y la fecha de consulta) y `statements` (declaraciones, con la fecha del hecho y la referencia a página, minuto o sección);
+- `topics` (temas) y `statement_topics` (los temas de cada declaración). La migración crea tres temas: vivienda, sanidad e impuestos;
 - `institutions`, `legislatures` y `parliamentary_groups`;
 - `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente.
 
 Una declaración puede estar en borrador o publicada, y la base impide publicarla sin fuente. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 
 `cargar-demo` añade datos ficticios marcados con `IsDemo`:
-- un partido y una persona;
-- tres fuentes en `example.org`;
-- tres declaraciones, dos publicadas y una en borrador;
+- dos partidos y dos personas;
+- cuatro fuentes en `example.org`;
+- cinco declaraciones, cuatro publicadas y una en borrador, con sus temas;
 - una institución con dos legislaturas y dos grupos parlamentarios;
-- dos cargos de la persona;
-- tres pertenencias: al partido y a dos grupos sucesivos.
+- tres cargos: dos de la Persona Demo y uno de la Otra Persona Demo;
+- seis pertenencias: la Persona Demo, a su partido y a dos grupos sucesivos; la otra persona, a un grupo y a dos partidos sucesivos (cambia de partido el 1 de marzo de 2026).
 
 Se puede repetir: actualiza esos registros en lugar de duplicarlos y al terminar muestra cuántas filas hay en cada tabla.
 

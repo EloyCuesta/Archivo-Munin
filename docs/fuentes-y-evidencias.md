@@ -40,6 +40,7 @@ Una posición por tema nunca es una evidencia por sí misma: es un resumen que e
 - Breves y con contexto: lo justo para entender qué se dijo y en qué debate.
 - Contrastadas con el texto original antes de publicar. Si la fuente solo da metadatos de una intervención, se abre el Diario de Sesiones para sacar la cita.
 - Atribuidas a la persona que habla, con el grupo y el partido que le correspondían en esa fecha, no los actuales. El grupo y el partido llevan al lado el periodo y la fuente de la pertenencia que los acredita, distinta de la fuente de la cita. Si no consta ninguna pertenencia, se muestra «Sin dato publicado»; si constan varias a la vez que se contradicen, «Pendiente de revisar». La regla de qué pertenencia acredita una fecha está en D-18 (`docs/decisiones.md`).
+- Pueden llevar temas (vivienda, sanidad…), que no son un dato de la fuente ni una posición (T14): no llevan fuente propia y la web los presenta como «Temas del archivo». Se asignarán con un criterio público, el mismo para todos los partidos y personas («Pendiente de decidir»). En la búsqueda, el filtro por partido usa el partido de la fecha de la cita, no el actual, y una cita cuyo partido de ese día no consta no sale con ningún partido (D-20).
 
 ## Estados de un dato
 | Estado | Se ve en la web | Cuándo |
@@ -81,3 +82,4 @@ Cuestiones que el calendario no fija y que decide la persona responsable antes d
 - Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales (antes de T12).
 - Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12). El directorio (`/politicos` y `/partidos`) avisa de que no es una lista completa y enlazará ese criterio cuando exista.
 - Cómo se muestra en la web el historial de correcciones de un dato (T09).
+- Qué criterio escrito se usa para asignar un tema a una cita, qué abarca cada tema, quién lo asigna y en qué tarea (antes de T12: la fila de T09 no lo incluye).

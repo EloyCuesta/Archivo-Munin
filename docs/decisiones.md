@@ -157,6 +157,26 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El orden es por nombre completo, es decir, por el nombre de pila: el modelo no separa los apellidos («Pendiente»).
   - Sin paginación: la beta tiene de 10 a 15 perfiles. La búsqueda y los filtros llegan con T06.
 
+## D-20 · Búsqueda con el texto completo de InnoDB, temas propios y el partido de la fecha
+*3 dic 2026 · T06*
+- **Contexto.** T06 pide etiquetar las declaraciones con temas y buscarlas por texto, persona, partido, tema y fechas. Los filtros se tienen que poder combinar, la URL del resultado se tiene que poder compartir y, sin coincidencias, tiene que salir un mensaje claro. El calendario propone la búsqueda de PostgreSQL; la base es MySQL (D-01).
+- **Decisión.**
+  - **Temas.** Un catálogo propio (`topics`) y una tabla de unión (`statement_topics`). Los tres del calendario (vivienda, sanidad e impuestos) los crea la migración `TemasYBusqueda` con `HasData`, porque son datos reales del archivo y no de demostración; es la excepción que admite `.claude/rules/migraciones-y-modelo.md`. La demo solo etiqueta sus citas. Un tema no lleva fuente ni `isDemo` (qué es: `docs/glosario.md`; cómo se presenta: `docs/fuentes-y-evidencias.md`). Quién los asigna y amplía está pendiente («Pendiente»).
+  - **Texto.** Índice `FULLTEXT` de InnoDB sobre `statements.Text` y `MATCH … AGAINST` en modo booleano. La API saca del texto sus palabras (letras, cifras y guiones bajos, que InnoDB también trata como parte de la palabra) y descarta las de menos de tres letras, que el índice no guarda. Exige las demás como principio de palabra (`+vivienda*`), salvo las muy comunes, que solo se buscan si no queda otra. Los operadores que escriba la persona se ignoran. La columna usa la intercalación española (`utf8mb4_es_0900_ai_ci`, la de `Ordering.Spanish`): no distingue tildes ni mayúsculas, pero sí la ñ («año» no es «ano»). Como el proveedor no traduce `EF.Functions.Match`, la consulta del texto se escribe con `FromSql` y el patrón va como parámetro; el resto de filtros se añade con LINQ.
+  - **Partido.** Cuenta el que tenía la persona el día de la cita, calculado con la regla de D-18, el mismo que muestra la tarjeta. Una cita cuyo partido no consta o está en conflicto no sale con ningún partido, y la ayuda del filtro lo dice. La base descarta antes a quien nunca tuvo ese partido; el resto se calcula en memoria.
+  - **Resultado.** De la más reciente a la más antigua, con el total y, como mucho, las 100 más recientes. Sin filtro de partido, el recuento y las 100 se piden a la base. Sin paginación: si hay más, la página pide acotar la búsqueda.
+  - **Web.** `/buscar` es un formulario GET (el componente Form de Next.js) con los filtros en la URL y nombres en español (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`). La URL es el resultado que se comparte y funciona sin JavaScript. Como los listados (D-19), la página llama a `connection()` al principio y exporta `instant = false`, así que los resultados llegan en el HTML. La búsqueda no se guarda en caché; los desplegables usan los listados con caché (`personas`, `partidos` y `temas`). La web revisa las fechas antes de preguntar a la API, para señalar el campo con su nombre en el formulario.
+  - **Tarjeta de cita.** La comparten la ficha y la búsqueda (`web/app/_components/statement.tsx`). Sus temas enlazan a la búsqueda de ese tema.
+- **Consecuencias.**
+  - Sin raíces ni sinónimos: «vivienda» encuentra «viviendas», pero «viviendas» no encuentra «vivienda», e «impuestos» no encuentra «tributos». Los temas cubren esa parte. Si hace falta más, se valorará con los textos reales (T12).
+  - La lista de palabras comunes es propia y corta (en la API): artículos, preposiciones, conjunciones y pronombres, sin verbos ni palabras que cambian el sentido («sin», «muy»). La de InnoDB es la inglesa y no quita palabras españolas.
+  - Las siglas de dos letras no se pueden buscar por texto, porque el índice no guarda palabras tan cortas (`innodb_ft_min_token_size` vale 3). El efecto no es igual para todos los partidos: unas siglas de cuatro letras se encuentran y otras de dos no. La ayuda del campo y el aviso lo dicen («Pendiente»).
+  - El recuento y las citas se leen en dos consultas. Si una cita deja de publicarse entre las dos, no se muestra y se descuenta del total.
+  - Cambiar solo los temas de una cita no actualiza su `UpdatedAt`, porque la tabla de unión no tiene fechas. Hoy solo los cambia `cargar-demo`; cuando el panel los edite (T09), tendrá que marcar la cita como cambiada.
+  - Lo publicado aparece en la búsqueda al momento: T09 no tendrá que invalidar nada para ella. Cada búsqueda es una petición a la API.
+  - El filtro por partido carga en memoria las citas candidatas y las pertenencias de sus personas. Con la muestra de la beta, unos cientos de citas, es inmediato; si el archivo crece mucho, habrá que guardar el partido de cada cita o calcularlo en SQL.
+  - Filtrar por grupo parlamentario no entra: el calendario no lo pide. Usaría la misma regla.
+
 ## Pendiente
 - Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
@@ -167,3 +187,5 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
 - Dónde se despliega la preproducción y la beta (T23).
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
+- Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Antes de T12; la fila de T09 no lo incluye (`docs/fuentes-y-evidencias.md`).
+- Cómo se buscan las siglas de dos letras (D-20): bajar `innodb_ft_min_token_size` a 2 y reconstruir el índice, o buscar los términos cortos de otra forma. Antes de T12, con los textos reales.

@@ -78,6 +78,8 @@ app.MapGet("/health", async (MuninDbContext db, ILoggerFactory loggerFactory, Ca
 
 app.MapPublicPeople();
 app.MapPublicParties();
+app.MapPublicTopics();
+app.MapPublicStatements();
 
 app.Run();
 

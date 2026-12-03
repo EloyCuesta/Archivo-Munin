@@ -24,6 +24,7 @@ Siguen el estándar Problem Details (RFC 9457) con `Content-Type: application/pr
 
 | Código | Cuándo |
 | --- | --- |
+| 400 | Una búsqueda con un filtro mal escrito (`GET /statements`). El `detail` dice cuál y cómo escribirlo |
 | 404 | El recurso no existe o el identificador no tiene un formato válido |
 | 503 | `/health` no llega a la base de datos |
 
@@ -137,7 +138,8 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
       "party": {
         "status": "documented",
         "membership": { "kind": "party", "party": { "name": "Partido Demo (ficticio)" } }
-      }
+      },
+      "topics": [{ "slug": "vivienda", "name": "Vivienda" }]
     }
   ]
 }
@@ -157,6 +159,7 @@ En el ejemplo, las dos `membership` de la declaración están recortadas: llegan
 | `statements[].parliamentaryGroup`, `statements[].party` | objeto | El grupo y el partido de esa fecha. Nunca `null` |
 | `….status` | `"documented"`, `"missing"` o `"conflict"` | Acreditado, no consta ninguna pertenencia o constan varias a la vez |
 | `….membership` | pertenencia o `null` | Con `documented`, la pertenencia que lo acredita (como en `memberships[]`); si no, `null` |
+| `statements[].topics` | lista | Sus temas, como en `GET /topics`, por nombre. Puede estar vacía |
 | `…reference` | texto o `null` | Página, minuto o sección dentro de la fuente |
 | `…source.publisher` | texto o `null` | Quién publica el documento |
 | `…source.publishedOn` | fecha o `null` | Fecha del documento |
@@ -224,5 +227,55 @@ La ficha pública de un partido con las personas cuya pertenencia a él consta e
 | 200 | El partido existe (puede no tener personas: `people` vacío) |
 | 404 | No existe o el `slug` no es válido |
 
+### `GET /topics`
+El catálogo de temas con que se etiquetan las declaraciones, por nombre, en el mismo orden alfabético que `GET /people`. No lleva `isDemo` (D-20).
+
+```json
+[
+  { "slug": "impuestos", "name": "Impuestos" },
+  { "slug": "sanidad", "name": "Sanidad" },
+  { "slug": "vivienda", "name": "Vivienda" }
+]
+```
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | Siempre que llegue a la base |
+
+### `GET /statements`
+La búsqueda de declaraciones publicadas (D-20). Todos los filtros son opcionales y se combinan: una declaración sale si cumple todos. Sin filtros, salen todas las publicadas. Un filtro vacío (`?topic=`) no filtra.
+
+| Parámetro | Qué filtra |
+| --- | --- |
+| `q` | El texto de la cita. Deben aparecer todas sus palabras, enteras o como principio de otra («vivienda» encuentra «viviendas»), sin distinguir tildes ni mayúsculas, pero sí la ñ. Una palabra son letras, cifras y guiones bajos seguidos. No cuentan los signos ni las palabras de menos de tres letras, tampoco las siglas de dos. Las muy comunes («los», «para», «según»…: la lista está en `api/ArchivoMunin.Api/Public/StatementsEndpoints.cs`) solo se buscan si no hay otras. Como mucho, 200 caracteres |
+| `person` | El `slug` de la persona |
+| `party` | El `slug` del partido que tenía la persona **el día de la cita**, calculado con la regla de D-18. Una cita cuyo partido no consta o está en conflicto no sale con ningún partido |
+| `topic` | El `slug` de un tema |
+| `from`, `to` | La fecha del hecho, `AAAA-MM-DD`, con los dos extremos incluidos |
+
+Las declaraciones van de la más reciente a la más antigua. `total` cuenta todas las que coinciden; `statements` trae como mucho `limit` (hoy, 100), las más recientes. Si una cita deja de publicarse mientras se responde, no sale y no se cuenta.
+
+```json
+{
+  "total": 1,
+  "limit": 100,
+  "statements": [
+    {
+      "person": { "slug": "persona-demo", "fullName": "Persona Demo (ficticia)", "isDemo": true },
+      "statement": { "id": 3, "text": "Segunda cita de ejemplo (demo): …", "statedOn": "2026-03-10" }
+    }
+  ]
+}
+```
+
+En el ejemplo, `statement` está recortado: llega completo, como en `statements[]` de `GET /people/{slug}`, con su fuente, su grupo y su partido de esa fecha y sus temas.
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | La búsqueda es válida, coincida algo o no. Un `slug` que no existe, o con un formato imposible, da `total` 0 |
+| 400 | `from` o `to` no son una fecha `AAAA-MM-DD`, `from` es posterior a `to`, `q` pasa de 200 caracteres o no le queda ninguna palabra que buscar. El `detail` nombra el parámetro (`«from» no es una fecha válida…`) |
+
 ## Cómo se usa desde la web
-`web/lib/people.ts` y `web/lib/parties.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas` y `partidos` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar. Cuando existan las escrituras (T09), publicar, retirar o corregir un dato invalidará sus etiquetas.
+`web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar. Cuando existan las escrituras (T09), publicar, retirar o corregir un dato invalidará sus etiquetas.
+
+La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación de filtros se pide en la visita (D-20). Traduce los nombres de la URL de la web (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`) a los de la API. Antes revisa las fechas, para avisar con el nombre del campo («Desde», «Hasta») sin preguntar a la API. Un 400 de la API, que entonces solo puede deberse al texto, se muestra con su `detail` junto al formulario, con el campo «Texto» marcado.

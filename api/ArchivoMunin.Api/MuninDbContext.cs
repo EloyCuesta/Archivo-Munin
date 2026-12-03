@@ -1,5 +1,6 @@
 using ArchivoMunin.Api.Model;
 using Microsoft.EntityFrameworkCore;
+using MySql.EntityFrameworkCore.Extensions;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace ArchivoMunin.Api;
@@ -19,6 +20,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<Person> People => Set<Person>();
     public DbSet<Source> Sources => Set<Source>();
     public DbSet<Statement> Statements => Set<Statement>();
+    public DbSet<Topic> Topics => Set<Topic>();
     public DbSet<Institution> Institutions => Set<Institution>();
     public DbSet<Legislature> Legislatures => Set<Legislature>();
     public DbSet<ParliamentaryGroup> ParliamentaryGroups => Set<ParliamentaryGroup>();
@@ -69,10 +71,15 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             statement.ToTable("statements", table => table.HasCheckConstraint(
                 "ck_statements_published_has_source",
                 "`Status` <> 'Published' OR `SourceId` IS NOT NULL"));
-            statement.Property(s => s.Text).HasColumnType("text");
+            // Intercalación española: no distingue tildes ni mayúsculas, pero sí la ñ («año» no es
+            // «ano»). La usa también el índice de texto completo de la búsqueda (D-20).
+            statement.Property(s => s.Text).HasColumnType("text").UseCollation("utf8mb4_es_0900_ai_ci");
             statement.Property(s => s.Reference).HasMaxLength(200);
             statement.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
             statement.HasIndex(s => new { s.PersonId, s.StatedOn });
+            // Índice de texto completo de InnoDB para la búsqueda (D-20). El proveedor no lo
+            // genera como FULLTEXT: la migración TemasYBusqueda lo crea con SQL.
+            statement.HasIndex(s => s.Text).IsFullText();
 
             statement.HasOne(s => s.Person)
                 .WithMany(p => p.Statements)
@@ -83,6 +90,37 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 .WithMany()
                 .HasForeignKey(s => s.SourceId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Los temas de cada cita, en una tabla de unión sin más columnas.
+            statement.HasMany(s => s.Topics)
+                .WithMany()
+                .UsingEntity<Dictionary<string, object>>(
+                    "statement_topics",
+                    topic => topic.HasOne<Topic>().WithMany().HasForeignKey("TopicId").OnDelete(DeleteBehavior.Restrict),
+                    tagged => tagged.HasOne<Statement>().WithMany().HasForeignKey("StatementId").OnDelete(DeleteBehavior.Restrict),
+                    join =>
+                    {
+                        join.ToTable("statement_topics");
+                        join.HasKey("StatementId", "TopicId");
+                    });
+        });
+
+        modelBuilder.Entity<Topic>(topic =>
+        {
+            topic.ToTable("topics");
+            topic.Property(t => t.Slug).HasMaxLength(120);
+            topic.HasIndex(t => t.Slug).IsUnique();
+            topic.Property(t => t.Name).HasMaxLength(100);
+            topic.HasIndex(t => t.Name).IsUnique();
+
+            // El catálogo inicial: los temas del calendario. No es demo, así que llega con la
+            // migración y no con cargar-demo (D-20). Las fechas son fijas para que el modelo no
+            // cambie en cada compilación.
+            var seededAt = new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Utc);
+            topic.HasData(
+                new Topic { Id = 1, Slug = "vivienda", Name = "Vivienda", CreatedAt = seededAt, UpdatedAt = seededAt },
+                new Topic { Id = 2, Slug = "sanidad", Name = "Sanidad", CreatedAt = seededAt, UpdatedAt = seededAt },
+                new Topic { Id = 3, Slug = "impuestos", Name = "Impuestos", CreatedAt = seededAt, UpdatedAt = seededAt });
         });
 
         modelBuilder.Entity<Institution>(institution =>

@@ -11,6 +11,8 @@ internal sealed record TableCounts(
     int Statements,
     int PublishedStatements,
     int DraftStatements,
+    int Topics,
+    int StatementTopics,
     int Institutions,
     int Legislatures,
     int ParliamentaryGroups,
@@ -20,7 +22,8 @@ internal sealed record TableCounts(
 {
     public override string ToString() =>
         $"partidos {Parties}, personas {People}, fuentes {Sources}, declaraciones {Statements} " +
-        $"(publicadas: {PublishedStatements}, en borrador: {DraftStatements}), instituciones {Institutions}, " +
+        $"(publicadas: {PublishedStatements}, en borrador: {DraftStatements}), temas {Topics}, " +
+        $"temas de declaraciones {StatementTopics}, instituciones {Institutions}, " +
         $"legislaturas {Legislatures}, grupos parlamentarios {ParliamentaryGroups}, cargos {Positions}, " +
         $"pertenencias {Memberships}; filas de demo: {DemoRows}";
 }
@@ -33,45 +36,54 @@ internal sealed record TableCounts(
 internal static class DemoData
 {
     private const string PartySlug = "partido-demo";
+    private const string OtherPartySlug = "otro-partido-demo";
     private const string PersonSlug = "persona-demo";
+    private const string OtherPersonSlug = "otra-persona-demo";
     private const string InstitutionSlug = "asamblea-demo";
 
     private const string FirstDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio";
     private const string SecondDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-2";
+    private const string ThirdDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-3";
     private const string RegistryUrl = "https://example.org/demo/registro-de-diputados-ficticio";
+
+    /// <summary>Una cita de demo, con la persona que la dijo y los temas del catálogo con que se etiqueta.</summary>
+    private sealed record DemoStatement(
+        string PersonSlug, string Text, DateOnly StatedOn, string Reference, StatementStatus Status, string SourceUrl,
+        string[] TopicSlugs);
 
     // La Persona Demo cambia de grupo el 1 de marzo de 2026: la cita del 15 de enero
     // conserva el Grupo Demo Uno y la del 10 de marzo ya es del Grupo Demo Dos.
-    private static readonly (string Text, DateOnly StatedOn, string Reference, StatementStatus Status, string SourceUrl)[] DemoStatements =
+    // La Otra Persona Demo cambia de partido el 1 de marzo de 2026: su cita del 5 de febrero
+    // es del Otro Partido Demo y la del 10 de marzo, del Partido Demo. Con ella, el filtro por
+    // partido de la búsqueda tiene algo que dejar fuera y se ve que cuenta el partido de la
+    // fecha. El borrador lleva tema para comprobar que no sale al filtrar.
+    private static readonly DemoStatement[] DemoStatements =
     [
-        ("Cita de ejemplo (demo): este texto es ficticio y sirve para probar la ficha pública.",
-            new DateOnly(2026, 1, 15), "Página 12 (referencia de ejemplo)", StatementStatus.Published, FirstDiaryUrl),
-        ("Borrador de ejemplo (demo): este texto ficticio no debe aparecer en la web pública.",
-            new DateOnly(2026, 1, 20), "Minuto 01:23:45 (referencia de ejemplo)", StatementStatus.Draft, FirstDiaryUrl),
-        ("Segunda cita de ejemplo (demo): este texto ficticio es posterior al cambio de grupo parlamentario.",
-            new DateOnly(2026, 3, 10), "Página 7 (referencia de ejemplo)", StatementStatus.Published, SecondDiaryUrl),
+        new(PersonSlug, "Cita de ejemplo (demo): este texto es ficticio y sirve para probar la ficha pública.",
+            new DateOnly(2026, 1, 15), "Página 12 (referencia de ejemplo)", StatementStatus.Published, FirstDiaryUrl,
+            ["vivienda"]),
+        new(PersonSlug, "Borrador de ejemplo (demo): este texto ficticio no debe aparecer en la web pública.",
+            new DateOnly(2026, 1, 20), "Minuto 01:23:45 (referencia de ejemplo)", StatementStatus.Draft, FirstDiaryUrl,
+            ["vivienda"]),
+        new(PersonSlug, "Segunda cita de ejemplo (demo): este texto ficticio es posterior al cambio de grupo parlamentario.",
+            new DateOnly(2026, 3, 10), "Página 7 (referencia de ejemplo)", StatementStatus.Published, SecondDiaryUrl,
+            ["sanidad", "impuestos"]),
+        new(OtherPersonSlug, "Cita de otra persona (demo): este texto ficticio sirve para probar los filtros de la búsqueda.",
+            new DateOnly(2026, 2, 5), "Página 3 (referencia de ejemplo)", StatementStatus.Published, ThirdDiaryUrl,
+            ["vivienda"]),
+        new(OtherPersonSlug, "Segunda cita de otra persona (demo): este texto ficticio es posterior a su cambio de partido.",
+            new DateOnly(2026, 3, 10), "Página 9 (referencia de ejemplo)", StatementStatus.Published, SecondDiaryUrl,
+            ["impuestos"]),
     ];
 
     public static async Task<TableCounts> LoadAsync(MuninDbContext db, CancellationToken cancellationToken = default)
     {
-        var party = await db.Parties.SingleOrDefaultAsync(p => p.Slug == PartySlug, cancellationToken);
-        if (party is null)
-        {
-            party = new Party { Slug = PartySlug, Name = "" };
-            db.Parties.Add(party);
-        }
-        party.Name = "Partido Demo (ficticio)";
-        party.ShortName = "DEMO";
-        party.IsDemo = true;
+        var party = await UpsertPartyAsync(db, PartySlug, "Partido Demo (ficticio)", "DEMO", cancellationToken);
+        var otherParty = await UpsertPartyAsync(db, OtherPartySlug, "Otro Partido Demo (ficticio)", "OTRO (demo)", cancellationToken);
 
-        var person = await db.People.SingleOrDefaultAsync(p => p.Slug == PersonSlug, cancellationToken);
-        if (person is null)
-        {
-            person = new Person { Slug = PersonSlug, FullName = "" };
-            db.People.Add(person);
-        }
-        person.FullName = "Persona Demo (ficticia)";
-        person.IsDemo = true;
+        var person = await UpsertPersonAsync(db, PersonSlug, "Persona Demo (ficticia)", cancellationToken);
+        var otherPerson = await UpsertPersonAsync(db, OtherPersonSlug, "Otra Persona Demo (ficticia)", cancellationToken);
+        var people = new Dictionary<string, Person> { [PersonSlug] = person, [OtherPersonSlug] = otherPerson };
 
         var sources = new Dictionary<string, Source>
         {
@@ -81,20 +93,37 @@ internal static class DemoData
             [SecondDiaryUrl] = await UpsertSourceAsync(db, SecondDiaryUrl,
                 "Diario de Sesiones de ejemplo n.º 2 (demo, documento ficticio)", "Fuente de ejemplo (demo)",
                 new DateOnly(2026, 3, 10), new DateOnly(2026, 12, 3), cancellationToken),
+            [ThirdDiaryUrl] = await UpsertSourceAsync(db, ThirdDiaryUrl,
+                "Diario de Sesiones de ejemplo n.º 3 (demo, documento ficticio)", "Fuente de ejemplo (demo)",
+                new DateOnly(2026, 2, 5), new DateOnly(2026, 12, 3), cancellationToken),
             [RegistryUrl] = await UpsertSourceAsync(db, RegistryUrl,
                 "Registro de diputados de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
                 null, new DateOnly(2026, 12, 3), cancellationToken),
         };
 
+        // Los temas son del catálogo que crea la migración TemasYBusqueda: la demo solo los usa.
+        var topicSlugs = DemoStatements.SelectMany(d => d.TopicSlugs).Distinct().ToList();
+        var topics = await db.Topics
+            .Where(t => topicSlugs.Contains(t.Slug))
+            .ToDictionaryAsync(t => t.Slug, cancellationToken);
+        var missingTopics = topicSlugs.Where(slug => !topics.ContainsKey(slug)).ToList();
+        if (missingTopics.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"Faltan temas del catálogo: {string.Join(", ", missingTopics)}. ¿Está aplicada la migración TemasYBusqueda?");
+        }
+
         foreach (var demo in DemoStatements)
         {
-            var statement = person.Id == 0
+            var author = people[demo.PersonSlug];
+            var statement = author.Id == 0
                 ? null
-                : await db.Statements.SingleOrDefaultAsync(
-                    s => s.PersonId == person.Id && s.IsDemo && s.Text == demo.Text, cancellationToken);
+                : await db.Statements
+                    .Include(s => s.Topics)
+                    .SingleOrDefaultAsync(s => s.PersonId == author.Id && s.IsDemo && s.Text == demo.Text, cancellationToken);
             if (statement is null)
             {
-                statement = new Statement { Text = demo.Text, Person = person };
+                statement = new Statement { Text = demo.Text, Person = author };
                 db.Statements.Add(statement);
             }
             statement.Source = sources[demo.SourceUrl];
@@ -102,6 +131,13 @@ internal static class DemoData
             statement.Reference = demo.Reference;
             statement.Status = demo.Status;
             statement.IsDemo = true;
+
+            // Deja exactamente los temas de la demo, sin volver a insertar los que ya tiene.
+            statement.Topics.RemoveAll(t => !demo.TopicSlugs.Contains(t.Slug));
+            foreach (var slug in demo.TopicSlugs.Where(slug => statement.Topics.All(t => t.Slug != slug)))
+            {
+                statement.Topics.Add(topics[slug]);
+            }
         }
 
         var institution = await db.Institutions.SingleOrDefaultAsync(i => i.Slug == InstitutionSlug, cancellationToken);
@@ -139,6 +175,17 @@ internal static class DemoData
         await UpsertMembershipAsync(db, person, null, secondGroup,
             new DateOnly(2026, 3, 1), null, registry, "Grupos, cambio de grupo (referencia de ejemplo)", cancellationToken);
 
+        // La otra persona: un cargo en la II legislatura, con su grupo desde el inicio y dos
+        // partidos sucesivos.
+        await UpsertPositionAsync(db, otherPerson, secondLegislature, "Diputado (demo)",
+            new DateOnly(2026, 1, 10), null, registry, "Sección III (referencia de ejemplo)", cancellationToken);
+        await UpsertMembershipAsync(db, otherPerson, otherParty, null,
+            new DateOnly(2026, 1, 10), new DateOnly(2026, 2, 28), registry, "Partido, alta y baja (referencia de ejemplo)", cancellationToken);
+        await UpsertMembershipAsync(db, otherPerson, party, null,
+            new DateOnly(2026, 3, 1), null, registry, "Partido, cambio de partido (referencia de ejemplo)", cancellationToken);
+        await UpsertMembershipAsync(db, otherPerson, null, secondGroup,
+            new DateOnly(2026, 1, 10), null, registry, "Grupos, alta (referencia de ejemplo)", cancellationToken);
+
         // Un solo SaveChanges: la carga entra entera o no entra.
         await db.SaveChangesAsync(cancellationToken);
 
@@ -160,6 +207,8 @@ internal static class DemoData
             await db.Statements.CountAsync(cancellationToken),
             await db.Statements.CountAsync(s => s.Status == StatementStatus.Published, cancellationToken),
             await db.Statements.CountAsync(s => s.Status == StatementStatus.Draft, cancellationToken),
+            await db.Topics.CountAsync(cancellationToken),
+            await db.Statements.SelectMany(s => s.Topics).CountAsync(cancellationToken),
             await db.Institutions.CountAsync(cancellationToken),
             await db.Legislatures.CountAsync(cancellationToken),
             await db.ParliamentaryGroups.CountAsync(cancellationToken),
@@ -170,6 +219,35 @@ internal static class DemoData
 
     // Cada Upsert busca el registro por su clave natural. Si su registro padre aún no está
     // guardado (Id 0), no puede existir en la base y se crea directamente.
+
+    private static async Task<Party> UpsertPartyAsync(MuninDbContext db, string slug, string name, string shortName,
+        CancellationToken cancellationToken)
+    {
+        var party = await db.Parties.SingleOrDefaultAsync(p => p.Slug == slug, cancellationToken);
+        if (party is null)
+        {
+            party = new Party { Slug = slug, Name = "" };
+            db.Parties.Add(party);
+        }
+        party.Name = name;
+        party.ShortName = shortName;
+        party.IsDemo = true;
+        return party;
+    }
+
+    private static async Task<Person> UpsertPersonAsync(MuninDbContext db, string slug, string fullName,
+        CancellationToken cancellationToken)
+    {
+        var person = await db.People.SingleOrDefaultAsync(p => p.Slug == slug, cancellationToken);
+        if (person is null)
+        {
+            person = new Person { Slug = slug, FullName = "" };
+            db.People.Add(person);
+        }
+        person.FullName = fullName;
+        person.IsDemo = true;
+        return person;
+    }
 
     private static async Task<Source> UpsertSourceAsync(MuninDbContext db, string url, string title, string publisher,
         DateOnly? publishedOn, DateOnly accessedOn, CancellationToken cancellationToken)

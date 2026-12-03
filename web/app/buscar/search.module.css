@@ -1,0 +1,104 @@
+/* La búsqueda: el formulario de filtros y los resultados. Solo tokens de tokens.css (docs/diseno.md). */
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Un campo que ocupa toda la fila: el texto y los botones. */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.field label,
+.field legend {
+  font-weight: var(--weight-semibold);
+}
+
+/* Las fechas van en un grupo con su título («Fecha de la cita»), sin el marco del navegador. */
+fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+/* Dentro del grupo, «Desde» y «Hasta» van sin negrita: el título del grupo es «Fecha de la cita». */
+.dates .field label {
+  font-weight: inherit;
+}
+
+/* El borde distingue el campo del fondo: necesita 3:1 de contraste (docs/diseno.md). */
+.field input,
+.field select {
+  box-sizing: border-box; /* Chromium da content-box a los campos de fecha: sin esto, desbordan. */
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/*
+ * Desde y hasta, lado a lado si caben enteras y una debajo de otra si no: por debajo de
+ * 9,5 rem, el año queda pegado al icono del calendario.
+ */
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.results {
+  margin-top: var(--space-7);
+}
+
+/* El aviso de los resultados: el recuento, que no hay coincidencias o qué filtro no vale. */
+.status {
+  margin: 0 0 var(--space-4);
+}
+
+.resultsNotice {
+  margin: 0 0 var(--space-4);
+}
+
+/* Por debajo de 44 rem, una sola columna. */
+@media (max-width: 44rem) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+}

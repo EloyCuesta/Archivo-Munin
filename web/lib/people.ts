@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { apiUrl } from "@/lib/api";
+import type { PublicTopic } from "@/lib/topics";
 
 /** La fuente de un dato publicado, como la devuelve GET /people/{slug} (docs/api.md). */
 export type PublicSource = {
@@ -48,6 +49,8 @@ export type PublicStatement = {
   parliamentaryGroup: PublicAffiliation;
   /** El partido que tenía la persona el día de la cita. */
   party: PublicAffiliation;
+  /** Sus temas, por orden alfabético. Puede no tener ninguno. */
+  topics: PublicTopic[];
 };
 
 /** Un cargo con su periodo. Una fecha null es que no consta en la fuente. */

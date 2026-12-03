@@ -59,6 +59,13 @@ code {
   font-weight: var(--weight-bold);
 }
 
+/* Los enlaces de las secciones: si no caben en una línea, pasan a la siguiente. */
+.site-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+}
+
 /* La sección actual: subrayado grueso y seminegrita, no solo otro color. */
 .site-header a[aria-current] {
   font-weight: var(--weight-semibold);
@@ -70,15 +77,12 @@ code {
 /* En móvil, el nombre de la web en su línea (sin ocupar más que su texto) y los enlaces debajo. */
 @media (max-width: 30rem) {
   .site-header nav {
-    display: grid;
-    grid-template-columns: repeat(3, max-content);
-    column-gap: var(--space-5);
-    row-gap: var(--space-1);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
   }
 
   .site-header .site-name {
-    grid-column: 1 / -1;
-    justify-self: start;
     margin-right: 0;
   }
 }

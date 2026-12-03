@@ -116,6 +116,27 @@ public sealed class Statement : ITimestamped
     /// <summary>Cita ficticia de demostración.</summary>
     public bool IsDemo { get; set; }
 
+    /// <summary>Los temas de los que habla (tabla statement_topics). Puede no tener ninguno.</summary>
+    public List<Topic> Topics { get; } = [];
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Un tema con el que se etiquetan las declaraciones para buscarlas: vivienda, sanidad,
+/// impuestos… Es un catálogo del archivo, no un dato de una fuente (D-20): los tres primeros
+/// los crea una migración. Quién asigna y amplía los temas está pendiente de decidir.
+/// </summary>
+public sealed class Topic : ITimestamped
+{
+    public int Id { get; set; }
+
+    /// <summary>Identificador estable para la URL de la búsqueda (/buscar?tema=[slug]).</summary>
+    public required string Slug { get; set; }
+
+    public required string Name { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

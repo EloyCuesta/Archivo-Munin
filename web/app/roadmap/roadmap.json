@@ -49,8 +49,8 @@
         {
           "id": "T06",
           "title": "Añadir la búsqueda y los filtros",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-03"
         }
       ]
     },

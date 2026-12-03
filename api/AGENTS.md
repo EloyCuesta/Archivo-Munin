@@ -10,11 +10,11 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `ArchivoMunin.Api/DotEnv.cs` | Lee el `.env` más cercano (sin pasar de la raíz del repositorio) y rellena solo las variables que no existen |
 | `ArchivoMunin.Api/DatabaseConnection.cs` | Compone la conexión desde `MYSQL_*` o usa `ConnectionStrings__Default`; `Describe` la resume sin la contraseña |
 | `ArchivoMunin.Api/MuninDbContext.cs` | El contexto: tablas, índices, restricciones, fechas de alta y cambio, y el conversor de `DateOnly` |
-| `ArchivoMunin.Api/Model/Entities.cs` | Las entidades: `Party`, `Person`, `Source`, `Statement` |
+| `ArchivoMunin.Api/Model/Entities.cs` | Las entidades: `Party`, `Person`, `Source`, `Statement`, `Topic` |
 | `ArchivoMunin.Api/Model/Cargos.cs` | Cargos y pertenencias: `Institution`, `Legislature`, `ParliamentaryGroup`, `Position`, `Membership` |
 | `ArchivoMunin.Api/Migrations/` | El esquema, generado por `dotnet ef` |
 | `ArchivoMunin.Api/DemoData.cs` | Los datos ficticios de `cargar-demo` y el recuento de filas |
-| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas: `PeopleEndpoints.cs` (personas), `PartiesEndpoints.cs` (partidos), `Slugs.cs` (el formato válido de un identificador) y `Ordering.cs` (el orden alfabético español de los listados) |
+| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas: `PeopleEndpoints.cs` (personas), `PartiesEndpoints.cs` (partidos), `TopicsEndpoints.cs` (temas), `StatementsEndpoints.cs` (la búsqueda de declaraciones y la lectura de las publicadas, que comparte con la ficha), `Affiliations.cs` (el grupo y el partido de una fecha, D-18), `Slugs.cs` (el formato válido de un identificador) y `Ordering.cs` (el orden alfabético español de los listados) |
 
 ## Configuración
 - Variables: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` (plantilla en `.env.example`). `ConnectionStrings__Default`, si existe, tiene prioridad.
@@ -26,9 +26,11 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | --- | --- |
 | `GET /health` | `200 {"status":"ok","database":"ok"}` si llega a MySQL; `503 {"status":"degraded","database":"unreachable"}` si no. El motivo del fallo va al registro, no a la respuesta |
 | `GET /people` | `200` con todas las personas (`slug`, nombre e `isDemo`), por nombre |
-| `GET /people/{slug}` | `200` con la ficha: cargos y pertenencias con sus periodos y fuentes, y solo las declaraciones publicadas, cada una con su fuente y con el grupo y el partido de esa fecha. `404` (Problem Details) si no existe o el slug no es válido |
+| `GET /people/{slug}` | `200` con la ficha: cargos y pertenencias con sus periodos y fuentes, y solo las declaraciones publicadas, cada una con su fuente, el grupo y el partido de esa fecha y sus temas. `404` (Problem Details) si no existe o el slug no es válido |
 | `GET /parties` | `200` con todos los partidos (`slug`, nombre, siglas e `isDemo`), por nombre |
 | `GET /parties/{slug}` | `200` con el partido y las personas cuya pertenencia a él consta, cada una con sus periodos y sus fuentes. `404` (Problem Details) si no existe o el slug no es válido |
+| `GET /topics` | `200` con el catálogo de temas (`slug` y nombre), por nombre |
+| `GET /statements` | `200` con las declaraciones publicadas que cumplen todos los filtros (`q`, `person`, `party` de la fecha, `topic`, `from`, `to`), de la más reciente a la más antigua, hasta 100, y su `total`. `400` (Problem Details) si un filtro está mal escrito |
 
 El contrato completo (cuerpos, campos, errores y códigos) está en `docs/api.md`.
 - Las rutas públicas viven en `ArchivoMunin.Api/Public/`, una clase estática por recurso con su `Map…` y sus `record` de respuesta. Las respuestas son proyecciones (`Select`) a esos `record`, nunca entidades: así no se escapan campos internos.
@@ -58,6 +60,8 @@ dotnet ef database update --project api/ArchivoMunin.Api
 - El proveedor usa `UseMySQL` (con «SQL» en mayúsculas).
 - Una clave única sobre `varchar(2048)` no cabe en un índice de MySQL con utf8mb4: las URL de las fuentes no son únicas en la base, y la carga de demo las busca en código.
 - MySQL no hace transaccional el DDL: si una migración falla a medias, revisa la base antes de reintentar.
+- El proveedor no sabe crear un índice `FULLTEXT` (genera un índice normal, que MySQL rechaza sobre `text`) ni traducir `EF.Functions.Match` con EF Core 10. El índice se crea con SQL en la migración y la búsqueda usa `FromSql` con `MATCH … AGAINST` y el patrón como parámetro (D-20).
+- Al cambiar una columna existente, la migración que genera el proveedor no escribe su intercalación (`UseCollation`): sale un `MODIFY` sin `COLLATE` y la columna no cambia. Revisa el SQL y, si hace falta, escribe el `ALTER TABLE … MODIFY … COLLATE` a mano, en `Up` y en `Down` (`TemasYBusqueda`).
 - `cargar-demo` corta los argumentos antes de pasarlos al host: añade otros comandos de la misma forma, no como `--opciones`.
 
 ## Pruebas
