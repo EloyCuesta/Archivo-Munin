@@ -5,17 +5,17 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Término | Qué es en Archivo Munin | En el código |
 | --- | --- | --- |
 | Partido | Organización política que concurre a elecciones con sus siglas | `Party`, tabla `parties` |
-| Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | Llega con T04 |
-| Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | Llega con T04 |
+| Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | Aún sin modelar: se decidirá cuando una fuente la necesite («Pendiente» en `docs/decisiones.md`) |
+| Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | `ParliamentaryGroup`, tabla `parliamentary_groups` |
 | Persona | Alguien con un cargo público que la web documenta | `Person`, tabla `people` |
-| Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | Llega con T04 |
-| Institución | Órgano donde se ejerce el cargo: Congreso, más adelante un parlamento autonómico | Llega con T04 |
-| Legislatura | Periodo entre dos elecciones de una cámara | Llega con T04 |
-| Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas; una persona puede tener varias a lo largo del tiempo | Llega con T04 |
-| Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe) | — |
+| Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | `Position`, tabla `positions` |
+| Institución | Órgano donde se ejerce el cargo: Congreso, más adelante un parlamento autonómico | `Institution`, tabla `institutions` |
+| Legislatura | Periodo entre dos elecciones de una cámara | `Legislature`, tabla `legislatures` |
+| Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas, tal como consta en la fuente oficial del cargo (no la afiliación privada); una persona puede tener varias a lo largo del tiempo | `Membership`, tabla `memberships` |
+| Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe). Una fecha que no consta queda vacía | `StartsOn` y `EndsOn` |
 | Fuente | Documento original del que sale un dato, con su URL | `Source`, tabla `sources` |
-| Referencia | Lugar exacto dentro de la fuente: página, minuto o sección | `Statement.Reference` |
-| Fecha del hecho | Cuándo ocurrió lo que se documenta | `Statement.StatedOn` |
+| Referencia | Lugar exacto dentro de la fuente: página, minuto o sección | `Statement.Reference`, `Position.Reference`, `Membership.Reference` |
+| Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |
 | Fecha de consulta | Cuándo se abrió la fuente para comprobarlo | `Source.AccessedOn` |
 | Evidencia | Cualquier dato verificable que respalda algo: una declaración, un voto, un programa | — |
 | Declaración | Una cita literal de una persona, con fecha y fuente. No confundir con la declaración de bienes | `Statement`, tabla `statements` |

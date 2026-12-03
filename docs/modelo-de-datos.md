@@ -50,10 +50,83 @@ El esquema de MySQL tal como lo crean las migraciones de `api/ArchivoMunin.Api/M
 Índices: (`PersonId`, `StatedOn`) para la ficha de una persona y `SourceId`.
 Restricción `ck_statements_published_has_source`: `Status <> 'Published' OR SourceId IS NOT NULL`.
 
+### `institutions` — instituciones
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `Slug` | varchar(120) | Único. Identificador estable para URL y filtros |
+| `Name` | varchar(200) | |
+| `ShortName` | varchar(40), nulo | Nombre corto |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+### `legislatures` — legislaturas
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `InstitutionId` | int | Foránea a `institutions`, `RESTRICT` |
+| `Name` | varchar(100) | «XV legislatura». Único dentro de su institución |
+| `StartsOn` | date | Inicio |
+| `EndsOn` | date, nulo | Fin; nulo mientras sigue abierta |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Restricción `ck_legislatures_dates`: el fin no es anterior al inicio.
+
+### `parliamentary_groups` — grupos parlamentarios
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `LegislatureId` | int | Foránea a `legislatures`, `RESTRICT`. Un grupo es de una legislatura |
+| `Name` | varchar(200) | Único dentro de su legislatura |
+| `ShortName` | varchar(40), nulo | Siglas o nombre corto |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+### `positions` — cargos
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `PersonId` | int | Foránea a `people`, `RESTRICT` |
+| `LegislatureId` | int | Foránea a `legislatures`, `RESTRICT`. La institución es la de la legislatura |
+| `Title` | varchar(120) | El cargo como lo nombra la fuente: «Diputada» |
+| `StartsOn` | date, nulo | Inicio; nulo si no consta en la fuente |
+| `EndsOn` | date, nulo | Fin; nulo si la fuente no da fecha de fin |
+| `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
+| `Reference` | varchar(200), nulo | Página, sección o registro dentro de la fuente |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: (`PersonId`, `StartsOn`), `LegislatureId` y `SourceId`. Restricción `ck_positions_dates`: el fin no es anterior al inicio.
+
+### `memberships` — pertenencias a un partido o a un grupo
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `PersonId` | int | Foránea a `people`, `RESTRICT` |
+| `PartyId` | int, nulo | Foránea a `parties`, `RESTRICT` |
+| `ParliamentaryGroupId` | int, nulo | Foránea a `parliamentary_groups`, `RESTRICT` |
+| `StartsOn` | date, nulo | Inicio; nulo si no consta (entonces no se atribuye a ningún acto) |
+| `EndsOn` | date, nulo | Fin; nulo si la fuente no da fecha de fin (entonces cubre solo hasta la fecha de consulta de la fuente) |
+| `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
+| `Reference` | varchar(200), nulo | Página, sección o registro dentro de la fuente |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: (`PersonId`, `StartsOn`), `PartyId`, `ParliamentaryGroupId` y `SourceId`.
+Restricciones:
+- `ck_memberships_party_or_group`: exactamente uno de `PartyId` y `ParliamentaryGroupId`.
+- `ck_memberships_dates`: el fin no es anterior al inicio.
+
+El partido y el grupo de una fecha no se guardan en cada acto: se calculan con estos periodos, según la regla de D-18 (`docs/decisiones.md`).
+
 ## Relaciones
 ```
 people 1 ──< statements >── 0..1 sources
-parties (aún sin relación: la pertenencia con fechas llega en T04)
+people 1 ──< positions >── 1 legislatures >── 1 institutions
+people 1 ──< memberships >── 0..1 parties
+             memberships >── 0..1 parliamentary_groups >── 1 legislatures
+positions, memberships >── 1 sources
 ```
 
 ## Reglas del esquema
@@ -67,10 +140,10 @@ parties (aún sin relación: la pertenencia con fechas llega en T04)
 ## Lo que llega después
 | Tarea | Cambio previsto |
 | --- | --- |
-| T04 | Instituciones, legislaturas, cargos y pertenencias a partido o grupo con intervalos de fechas |
 | T06 | Temas de las declaraciones e índice de texto completo |
-| T07 a T09 | Cuentas internas, autor, retirada e historial de correcciones |
-| T10 y T11 | Identificador y URL de origen de los datos importados, lotes de importación |
+| T07 a T09 | Cuentas internas, autor, retirada e historial de correcciones. Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y periodos fuera de la legislatura, y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas |
+| T10 y T11 | Identificador y URL de origen de los datos importados, lotes de importación. Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente») |
+| CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |
 | T14 y T15 | Programas y posiciones por tema |
 | T16 a T18 | Conceptos económicos con importe decimal, moneda, periodo y naturaleza |

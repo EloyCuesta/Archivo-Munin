@@ -14,10 +14,12 @@ Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para 
 | --- | --- | --- |
 | URL | El documento original, no una página que lo cite | Diario de Sesiones en congreso.es |
 | Fecha del hecho | Cuándo se dijo, se votó o se declaró | `StatedOn` de una declaración |
-| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo | `AccessedOn` de una fuente |
+| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo. Es de la fuente: cambiarla significa que se ha vuelto a comprobar todo lo que la cita | `AccessedOn` de una fuente |
 | Referencia | Página, minuto o sección dentro de la fuente, cuando existe | «Página 12», «Minuto 01:23:45» |
 
 La fuente es un registro propio (`sources`) que varias evidencias pueden compartir. La referencia va en cada evidencia, porque dos citas del mismo diario están en páginas distintas.
+
+Los cargos y las pertenencias a un partido o grupo también guardan su fuente, obligatoria, y su referencia. Su fecha del hecho es su periodo (inicio y fin). Una fecha que no consta en la fuente queda vacía, no se deduce. La pertenencia a un partido es la que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
 
 ## Tipos de evidencia
 Son distintos y no se mezclan, ni en los datos ni en la pantalla:
@@ -37,7 +39,7 @@ Una posición por tema nunca es una evidencia por sí misma: es un resumen que e
 - Literales: el texto tal como figura en la fuente. Si se recorta, el corte se marca con […] y no cambia el sentido.
 - Breves y con contexto: lo justo para entender qué se dijo y en qué debate.
 - Contrastadas con el texto original antes de publicar. Si la fuente solo da metadatos de una intervención, se abre el Diario de Sesiones para sacar la cita.
-- Atribuidas a la persona que habla, con el grupo o partido que le correspondía en esa fecha (T04), no el actual.
+- Atribuidas a la persona que habla, con el grupo y el partido que le correspondían en esa fecha, no los actuales. El grupo y el partido llevan al lado el periodo y la fuente de la pertenencia que los acredita, distinta de la fuente de la cita. Si no consta ninguna pertenencia, se muestra «Sin dato publicado»; si constan varias a la vez que se contradicen, «Pendiente de revisar». La regla de qué pertenencia acredita una fecha está en D-18 (`docs/decisiones.md`).
 
 ## Estados de un dato
 | Estado | Se ve en la web | Cuándo |
@@ -51,8 +53,8 @@ Las correcciones se registran (T09) y las rectificaciones que pide alguien se tr
 ## Textos fijos para lo que falta
 | Texto | Cuándo se usa |
 | --- | --- |
-| «Sin dato publicado» | La fuente oficial no publica ese dato (por ejemplo, un importe que no consta) |
-| «Pendiente de revisar» | Hay un dato, pero aún no se ha contrastado con su fuente |
+| «Sin dato publicado» | La fuente oficial no publica ese dato (por ejemplo, un importe que no consta), o aún no está documentado en la web (por ejemplo, el grupo en la fecha de una cita cuando no consta ninguna pertenencia que la cubra) |
+| «Pendiente de revisar» | Hay un dato, pero aún no se ha contrastado con su fuente, o hay varios que se contradicen (por ejemplo, dos grupos a la vez) |
 | «Sin posición documentada» | No hay evidencias que respalden una posición sobre ese tema |
 
 Se usan siempre con estas mismas palabras.

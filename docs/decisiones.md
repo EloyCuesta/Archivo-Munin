@@ -115,7 +115,33 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - `scripts/check-docs.mjs` comprueba que cada skill tenga sus dos SKILL.md, iguales, y que enlacen su procedimiento.
 - **Consecuencias.** Un cambio de pasos se hace en un solo archivo. Un SKILL.md no puede tener nada propio de un agente; si algún día hace falta, habrá que relajar esa comprobación.
 
+## D-18 · Cargos y pertenencias con periodo y fuente; el grupo de cada acto se calcula
+*3 dic 2026 · T04*
+- **Contexto.** T04 pide que una persona pueda tener varios cargos y que, tras un cambio de grupo, cada acto anterior conserve el grupo que le correspondía. Las fechas solo se guardan si constan en la fuente.
+- **Decisión.**
+  - Un cargo (`positions`) es de una legislatura, y la legislatura, de una institución. Una pertenencia (`memberships`) es a un partido o a un grupo parlamentario, exactamente uno (restricción `ck_memberships_party_or_group`). Un grupo es de una legislatura.
+  - Cargos y pertenencias tienen la fuente obligatoria y referencia opcional. Los catálogos (institución, legislatura, grupo) no tienen fuente, igual que `parties`. Su origen llegará con T08 y T10.
+  - Las fechas que no constan quedan nulas. Un periodo no puede acabar antes de empezar (restricciones `ck_*_dates`).
+  - Una pertenencia a un partido es el partido que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
+  - El grupo y el partido de un acto no se guardan en el acto: la API los calcula con los periodos. Una pertenencia acredita una fecha si se cumplen las tres condiciones:
+    1. empezó ese día o antes (sin fecha de inicio no acredita ninguna);
+    2. no había terminado; sin fecha de fin, solo hasta el día en que se consultó su fuente, porque no se sabe qué pasó después;
+    3. si es a un grupo, la fecha cae dentro de la legislatura del grupo.
+  - Si la acredita una, la API la devuelve con el acto (`documented`) y la ficha muestra el grupo o el partido con el periodo y la fuente de esa pertenencia, no con la de la cita. Si no la acredita ninguna (`missing`), la ficha muestra «Sin dato publicado». Si la acreditan varias del mismo tipo con el mismo grupo o partido, vale la que empezó más tarde. Si señalan grupos o partidos distintos (`conflict`), no se elige uno y la ficha muestra «Pendiente de revisar».
+- **Consecuencias.**
+  - Corregir un periodo corrige a la vez todas las citas, y más adelante los votos, que caen en él. Por eso el historial de correcciones (T09) debe registrar también los cambios de periodo, porque cambian lo que muestran citas ya publicadas.
+  - Una pertenencia sin fecha de inicio no se atribuye a ninguna cita, aunque esté registrada: la API la devuelve en `memberships`, y la ficha mostrará cargos y pertenencias con T05.
+  - Cargos y pertenencias no tienen estado de borrador: como las personas y los partidos, se ven en cuanto existen. Hoy solo los carga `cargar-demo`. La revisión antes de publicar llega con el panel (T08) y los lotes de importación (T11).
+  - La base no impide pertenencias solapadas ni una pertenencia a un grupo fuera de las fechas de su legislatura: lo validarán el panel (T08) y el importador (T10). Mientras tanto, un solape deja la cita «Pendiente de revisar», no con un grupo equivocado.
+  - Una persona con grupo en dos cámaras a la vez (CAN01 y CAN02) tendría sus citas en conflicto. Para evitarlo, CAN01 tendrá que vincular cada acto a su institución y elegir solo entre los grupos de esa institución.
+  - Una cita posterior a la consulta de la fuente de una pertenencia abierta sale «Sin dato publicado» hasta que se vuelva a consultar la fuente. Es el precio de no suponer que nada cambió.
+  - La fecha de consulta es de la fuente, y varias pertenencias pueden compartirla, como pasa ya con las citas. Actualizarla significa que se ha vuelto a comprobar todo lo que cita esa fuente. Si no, se alargarían sin comprobar las pertenencias abiertas de otras personas. El panel (T08) y los lotes (T11) tendrán que exigirlo. Si eso no basta, la alternativa es una fecha de comprobación en cada pertenencia («Pendiente»).
+  - El cálculo se hace en la API, con las pertenencias de la persona en memoria, y no en SQL.
+
 ## Pendiente
+- Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
+- Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
+- Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado» (antes de T10).
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
 - Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
 - Dónde se despliega la preproducción y la beta (T23).

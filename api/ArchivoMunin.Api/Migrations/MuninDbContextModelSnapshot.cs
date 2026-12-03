@@ -19,6 +19,173 @@ namespace ArchivoMunin.Api.Migrations
                 .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ShortName")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("institutions", (string)null);
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("InstitutionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("legislatures", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_legislatures_dates", "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`");
+                        });
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Membership", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("ParliamentaryGroupId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParliamentaryGroupId");
+
+                    b.HasIndex("PartyId");
+
+                    b.HasIndex("SourceId");
+
+                    b.HasIndex("PersonId", "StartsOn");
+
+                    b.ToTable("memberships", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_memberships_dates", "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`");
+
+                            t.HasCheckConstraint("ck_memberships_party_or_group", "(`PartyId` IS NULL) <> (`ParliamentaryGroupId` IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ParliamentaryGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("LegislatureId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ShortName")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LegislatureId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("parliamentary_groups", (string)null);
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Party", b =>
                 {
                     b.Property<int>("Id")
@@ -87,6 +254,59 @@ namespace ArchivoMunin.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("people", (string)null);
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Position", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("LegislatureId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LegislatureId");
+
+                    b.HasIndex("SourceId");
+
+                    b.HasIndex("PersonId", "StartsOn");
+
+                    b.ToTable("positions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_positions_dates", "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`");
+                        });
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Source", b =>
@@ -178,6 +398,88 @@ namespace ArchivoMunin.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Institution", "Institution")
+                        .WithMany("Legislatures")
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Institution");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Membership", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.ParliamentaryGroup", "ParliamentaryGroup")
+                        .WithMany()
+                        .HasForeignKey("ParliamentaryGroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Party", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
+                        .WithMany("Memberships")
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ParliamentaryGroup");
+
+                    b.Navigation("Party");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ParliamentaryGroup", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Legislature", "Legislature")
+                        .WithMany()
+                        .HasForeignKey("LegislatureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Legislature");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Position", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Legislature", "Legislature")
+                        .WithMany()
+                        .HasForeignKey("LegislatureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
+                        .WithMany("Positions")
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Legislature");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Source");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Statement", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
@@ -196,8 +498,17 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Source");
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
+                {
+                    b.Navigation("Legislatures");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Person", b =>
                 {
+                    b.Navigation("Memberships");
+
+                    b.Navigation("Positions");
+
                     b.Navigation("Statements");
                 });
 #pragma warning restore 612, 618

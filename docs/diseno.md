@@ -50,7 +50,9 @@ Cada color tiene versión clara y oscura con `light-dark()`. Al añadir uno, com
 | Tarjeta | `web/app/roadmap/roadmap.module.css` (`.week`) | `--color-surface`, borde y `--radius-lg` |
 | Insignia de estado | `web/app/roadmap/roadmap.module.css` (`.badge`) | Texto siempre visible: el color acompaña, no sustituye |
 | Selector de roadmaps | `web/app/roadmap/roadmap.module.css` (`.switch`) | Enlaces en un `nav` con forma de píldora. El actual lleva `aria-current`, borde doble y negrita, no solo otro color |
-| Cita con su fuente | `web/app/politicos/[slug]/page.tsx` (`StatementItem`) | Tarjeta con la cita en `blockquote` (filete `--color-progress`) y debajo una `dl` con fecha, fuente enlazada, referencia (si existe) y fecha de consulta. Es el patrón para cualquier evidencia |
+| Cita con su fuente | `web/app/politicos/[slug]/page.tsx` (`StatementItem`) | Tarjeta con la cita en `blockquote` (filete `--color-progress`) y debajo una `dl` con fecha, fuente enlazada, referencia (si existe) y fecha de consulta. Después, el grupo parlamentario y el partido de esa fecha. Es el patrón para cualquier evidencia |
+| Origen de un dato | `web/app/politicos/[slug]/person.module.css` (`.detail`) | Línea en `--color-text-muted` bajo un dato que no sale de la fuente principal de la tarjeta (el grupo y el partido de una cita), con su periodo, su fuente enlazada, su referencia y su fecha de consulta |
+| Dato que falta | `web/app/politicos/[slug]/person.module.css` (`.missing`) | El texto fijo («Sin dato publicado» o «Pendiente de revisar») en `--color-text-muted`, en el lugar del dato |
 | Aviso de demostración | `web/app/politicos/[slug]/person.module.css` (`.notice`) | Caja discreta con `role="note"` bajo el título de una ficha ficticia |
 | Enlace a una fuente externa | `web/app/politicos/[slug]/page.tsx` | Flecha «↗» oculta a lectores de pantalla y el texto «(web externa)» solo para ellos, con la clase global `visually-hidden` |
 | Página de error o 404 | `web/app/not-found.tsx`, `web/app/politicos/[slug]/error.tsx` | Etiqueta pequeña, título que dice qué pasa y una salida: «Volver a la portada» o «Reintentar» |
@@ -62,7 +64,7 @@ Antes de crear un componente nuevo, mira si uno de estos sirve. Si se repite en 
 - **Mayúsculas:** solo al principio de la frase y en nombres propios («Avance de la beta», no «Avance De La Beta»).
 - **Formatos:** fechas con `Intl` en `es-ES` («15 ene 2026»), porcentajes con espacio («8 %»), importes con su moneda («1.234,56 €»). Detalle en `docs/convenciones.md`.
 - **Estados vacíos y errores:** dicen qué pasa y, si se puede, qué hacer («La API no responde en http://localhost:5080/health.»). Una lista vacía lo dice con una frase completa («Aún no hay declaraciones publicadas de esta persona.»); no es lo mismo que un dato que falta.
-- **Datos ficticios:** una ficha de demostración lo avisa bajo su título («Ficha de demostración: la persona, sus citas y sus fuentes son ficticias.»).
+- **Datos ficticios:** una ficha de demostración lo avisa bajo su título («Ficha de demostración: la persona y todos sus datos (citas, grupos, partidos y fuentes) son ficticios.»).
 - **Textos fijos:** «Sin dato publicado», «Pendiente de revisar» y «Sin posición documentada» se escriben siempre igual.
 
 ## Accesibilidad

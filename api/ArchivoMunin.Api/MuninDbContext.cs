@@ -19,6 +19,14 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<Person> People => Set<Person>();
     public DbSet<Source> Sources => Set<Source>();
     public DbSet<Statement> Statements => Set<Statement>();
+    public DbSet<Institution> Institutions => Set<Institution>();
+    public DbSet<Legislature> Legislatures => Set<Legislature>();
+    public DbSet<ParliamentaryGroup> ParliamentaryGroups => Set<ParliamentaryGroup>();
+    public DbSet<Position> Positions => Set<Position>();
+    public DbSet<Membership> Memberships => Set<Membership>();
+
+    /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
+    private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -74,6 +82,99 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             statement.HasOne(s => s.Source)
                 .WithMany()
                 .HasForeignKey(s => s.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Institution>(institution =>
+        {
+            institution.ToTable("institutions");
+            institution.Property(i => i.Slug).HasMaxLength(120);
+            institution.HasIndex(i => i.Slug).IsUnique();
+            institution.Property(i => i.Name).HasMaxLength(200);
+            institution.Property(i => i.ShortName).HasMaxLength(40);
+        });
+
+        modelBuilder.Entity<Legislature>(legislature =>
+        {
+            legislature.ToTable("legislatures", table =>
+                table.HasCheckConstraint("ck_legislatures_dates", DatesInOrder));
+            legislature.Property(l => l.Name).HasMaxLength(100);
+            legislature.HasIndex(l => new { l.InstitutionId, l.Name }).IsUnique();
+
+            legislature.HasOne(l => l.Institution)
+                .WithMany(i => i.Legislatures)
+                .HasForeignKey(l => l.InstitutionId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ParliamentaryGroup>(group =>
+        {
+            group.ToTable("parliamentary_groups");
+            group.Property(g => g.Name).HasMaxLength(200);
+            group.Property(g => g.ShortName).HasMaxLength(40);
+            group.HasIndex(g => new { g.LegislatureId, g.Name }).IsUnique();
+
+            group.HasOne(g => g.Legislature)
+                .WithMany()
+                .HasForeignKey(g => g.LegislatureId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Position>(position =>
+        {
+            position.ToTable("positions", table =>
+                table.HasCheckConstraint("ck_positions_dates", DatesInOrder));
+            position.Property(p => p.Title).HasMaxLength(120);
+            position.Property(p => p.Reference).HasMaxLength(200);
+            position.HasIndex(p => new { p.PersonId, p.StartsOn });
+
+            position.HasOne(p => p.Person)
+                .WithMany(p => p.Positions)
+                .HasForeignKey(p => p.PersonId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            position.HasOne(p => p.Legislature)
+                .WithMany()
+                .HasForeignKey(p => p.LegislatureId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            position.HasOne(p => p.Source)
+                .WithMany()
+                .HasForeignKey(p => p.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Membership>(membership =>
+        {
+            membership.ToTable("memberships", table =>
+            {
+                // Una pertenencia es a un partido o a un grupo parlamentario: exactamente uno.
+                table.HasCheckConstraint(
+                    "ck_memberships_party_or_group",
+                    "(`PartyId` IS NULL) <> (`ParliamentaryGroupId` IS NULL)");
+                table.HasCheckConstraint("ck_memberships_dates", DatesInOrder);
+            });
+            membership.Property(m => m.Reference).HasMaxLength(200);
+            membership.HasIndex(m => new { m.PersonId, m.StartsOn });
+
+            membership.HasOne(m => m.Person)
+                .WithMany(p => p.Memberships)
+                .HasForeignKey(m => m.PersonId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            membership.HasOne(m => m.Party)
+                .WithMany()
+                .HasForeignKey(m => m.PartyId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            membership.HasOne(m => m.ParliamentaryGroup)
+                .WithMany()
+                .HasForeignKey(m => m.ParliamentaryGroupId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            membership.HasOne(m => m.Source)
+                .WithMany()
+                .HasForeignKey(m => m.SourceId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

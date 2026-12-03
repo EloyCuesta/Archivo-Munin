@@ -71,12 +71,13 @@
 
 .meta div {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--space-3);
 }
 
 .meta dt {
   color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
 }
 
 .meta dd {
@@ -86,6 +87,22 @@
 
 .publisher {
   color: var(--color-text-muted);
+}
+
+/* Un dato que no consta: el texto fijo, discreto, en el lugar del dato. */
+.missing {
+  color: var(--color-text-muted);
+}
+
+/* Debajo de un dato, de dónde sale: periodo, fuente enlazada, referencia y consulta. */
+.detail {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+/* «15 ene 2026» se lee de una vez: no se parte entre dos líneas. */
+.date {
+  white-space: nowrap;
 }
 
 .button {

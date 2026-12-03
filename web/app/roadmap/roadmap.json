@@ -37,8 +37,8 @@
         {
           "id": "T04",
           "title": "Registrar el historial de cargos y grupos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-03"
         },
         {
           "id": "T05",

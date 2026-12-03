@@ -11,6 +11,7 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `ArchivoMunin.Api/DatabaseConnection.cs` | Compone la conexión desde `MYSQL_*` o usa `ConnectionStrings__Default`; `Describe` la resume sin la contraseña |
 | `ArchivoMunin.Api/MuninDbContext.cs` | El contexto: tablas, índices, restricciones, fechas de alta y cambio, y el conversor de `DateOnly` |
 | `ArchivoMunin.Api/Model/Entities.cs` | Las entidades: `Party`, `Person`, `Source`, `Statement` |
+| `ArchivoMunin.Api/Model/Cargos.cs` | Cargos y pertenencias: `Institution`, `Legislature`, `ParliamentaryGroup`, `Position`, `Membership` |
 | `ArchivoMunin.Api/Migrations/` | El esquema, generado por `dotnet ef` |
 | `ArchivoMunin.Api/DemoData.cs` | Los datos ficticios de `cargar-demo` y el recuento de filas |
 | `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas (`PeopleEndpoints.cs`: `GET /people/{slug}`) |
@@ -24,7 +25,7 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | Método y ruta | Respuesta |
 | --- | --- |
 | `GET /health` | `200 {"status":"ok","database":"ok"}` si llega a MySQL; `503 {"status":"degraded","database":"unreachable"}` si no. El motivo del fallo va al registro, no a la respuesta |
-| `GET /people/{slug}` | `200` con la ficha y solo sus declaraciones publicadas, cada una con su fuente; `404` (Problem Details) si no existe o el slug no es válido |
+| `GET /people/{slug}` | `200` con la ficha: cargos y pertenencias con sus periodos y fuentes, y solo las declaraciones publicadas, cada una con su fuente y con el grupo y el partido de esa fecha. `404` (Problem Details) si no existe o el slug no es válido |
 
 El contrato completo (cuerpos, campos, errores y códigos) está en `docs/api.md`.
 - Las rutas públicas viven en `ArchivoMunin.Api/Public/`, una clase estática por recurso con su `Map…` y sus `record` de respuesta. Las respuestas son proyecciones (`Select`) a esos `record`, nunca entidades: así no se escapan campos internos.

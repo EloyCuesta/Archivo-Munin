@@ -8,8 +8,8 @@ public interface ITimestamped
 }
 
 /// <summary>
-/// Un partido político. La pertenencia de cada persona a un partido o grupo,
-/// con sus fechas, llega en T04.
+/// Un partido político. La pertenencia de cada persona, con sus fechas, está en
+/// <see cref="Membership"/>.
 /// </summary>
 public sealed class Party : ITimestamped
 {
@@ -30,7 +30,10 @@ public sealed class Party : ITimestamped
     public DateTime UpdatedAt { get; set; }
 }
 
-/// <summary>Una persona con cargo público. Sus cargos y partidos, con fechas, llegan en T04.</summary>
+/// <summary>
+/// Una persona con cargo público. Sus cargos están en <see cref="Position"/> y sus
+/// partidos y grupos, en <see cref="Membership"/>, cada uno con su periodo.
+/// </summary>
 public sealed class Person : ITimestamped
 {
     public int Id { get; set; }
@@ -44,6 +47,10 @@ public sealed class Person : ITimestamped
     public bool IsDemo { get; set; }
 
     public List<Statement> Statements { get; } = [];
+
+    public List<Position> Positions { get; } = [];
+
+    public List<Membership> Memberships { get; } = [];
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

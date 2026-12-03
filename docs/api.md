@@ -37,16 +37,70 @@ Comprueba que la API responde y llega a MySQL.
 | 503 | `{"status":"degraded","database":"unreachable"}`. El motivo va al registro de la API |
 
 ### `GET /people/{slug}`
-La ficha pública de una persona con sus declaraciones publicadas, de la más reciente a la más antigua, cada una con su fuente.
+La ficha pública de una persona con:
+- sus cargos;
+- sus pertenencias a partidos y grupos;
+- sus declaraciones publicadas, de la más reciente a la más antigua, cada una con su fuente y con el grupo y el partido que tenía la persona ese día.
+
+Cargos y pertenencias van del inicio más reciente al más antiguo; los que no tienen fecha de inicio, al final.
 
 - `slug`: minúsculas, dígitos y guiones, hasta 120 caracteres. Otro formato responde 404 sin consultar la base.
 - Las declaraciones en borrador no aparecen. Una publicada siempre tiene fuente (lo garantiza la base).
+- El grupo y el partido de una declaración se calculan con los periodos de `memberships`, según la regla de D-18 (`docs/decisiones.md`). Llegan con su estado:
+  - `documented` y la pertenencia que los acredita;
+  - `missing` si no consta ninguna;
+  - `conflict` si constan varias del mismo tipo a la vez con grupos o partidos distintos. Si coinciden, es `documented` con la que empezó más tarde.
+
+Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres y una declaración de las dos publicadas.
 
 ```json
 {
   "slug": "persona-demo",
   "fullName": "Persona Demo (ficticia)",
   "isDemo": true,
+  "positions": [
+    {
+      "title": "Diputada (demo)",
+      "institution": "Asamblea Demo (ficticia)",
+      "legislature": "II legislatura (demo)",
+      "startsOn": "2026-01-10",
+      "endsOn": null,
+      "reference": "Sección II (referencia de ejemplo)",
+      "isDemo": true,
+      "source": {
+        "url": "https://example.org/demo/registro-de-diputados-ficticio",
+        "title": "Registro de diputados de ejemplo (demo, documento ficticio)",
+        "publisher": "Asamblea Demo (ficticia)",
+        "publishedOn": null,
+        "accessedOn": "2026-12-03",
+        "isDemo": true
+      }
+    }
+  ],
+  "memberships": [
+    {
+      "kind": "group",
+      "party": null,
+      "parliamentaryGroup": {
+        "name": "Grupo Demo Uno (ficticio)",
+        "shortName": "GDU (demo)",
+        "legislature": "II legislatura (demo)",
+        "isDemo": true
+      },
+      "startsOn": "2026-01-10",
+      "endsOn": "2026-02-28",
+      "reference": "Grupos, alta y baja (referencia de ejemplo)",
+      "isDemo": true,
+      "source": {
+        "url": "https://example.org/demo/registro-de-diputados-ficticio",
+        "title": "Registro de diputados de ejemplo (demo, documento ficticio)",
+        "publisher": "Asamblea Demo (ficticia)",
+        "publishedOn": null,
+        "accessedOn": "2026-12-03",
+        "isDemo": true
+      }
+    }
+  ],
   "statements": [
     {
       "id": 1,
@@ -61,19 +115,38 @@ La ficha pública de una persona con sus declaraciones publicadas, de la más re
         "publishedOn": "2026-01-15",
         "accessedOn": "2026-12-02",
         "isDemo": true
+      },
+      "parliamentaryGroup": {
+        "status": "documented",
+        "membership": { "kind": "group", "parliamentaryGroup": { "name": "Grupo Demo Uno (ficticio)" } }
+      },
+      "party": {
+        "status": "documented",
+        "membership": { "kind": "party", "party": { "name": "Partido Demo (ficticio)" } }
       }
     }
   ]
 }
 ```
 
+En el ejemplo, las dos `membership` de la declaración están recortadas: llegan completas, igual que en `memberships[]`, con su periodo, su referencia y su fuente.
+
 | Campo | Tipo | Notas |
 | --- | --- | --- |
+| `positions[].title` | texto | El cargo como lo nombra la fuente |
+| `positions[].institution`, `positions[].legislature` | texto | Dónde y en qué legislatura |
+| `positions[].startsOn`, `positions[].endsOn` | fecha o `null` | Periodo; `null` si no consta en la fuente |
+| `memberships[].kind` | `"party"` o `"group"` | Llega `party` o `parliamentaryGroup`; el otro es `null` |
+| `memberships[].startsOn`, `memberships[].endsOn` | fecha o `null` | Periodo; `null` si no consta en la fuente |
+| `parliamentaryGroup.legislature` | texto | La legislatura del grupo |
 | `statements[].statedOn` | fecha | Fecha del hecho |
-| `statements[].reference` | texto o `null` | Página, minuto o sección |
-| `statements[].source.publisher` | texto o `null` | Quién publica el documento |
-| `statements[].source.publishedOn` | fecha o `null` | Fecha del documento |
-| `statements[].source.accessedOn` | fecha | Fecha de consulta |
+| `statements[].parliamentaryGroup`, `statements[].party` | objeto | El grupo y el partido de esa fecha. Nunca `null` |
+| `….status` | `"documented"`, `"missing"` o `"conflict"` | Acreditado, no consta ninguna pertenencia o constan varias a la vez |
+| `….membership` | pertenencia o `null` | Con `documented`, la pertenencia que lo acredita (como en `memberships[]`); si no, `null` |
+| `…reference` | texto o `null` | Página, minuto o sección dentro de la fuente |
+| `…source.publisher` | texto o `null` | Quién publica el documento |
+| `…source.publishedOn` | fecha o `null` | Fecha del documento |
+| `…source.accessedOn` | fecha | Fecha de consulta |
 
 | Código | Cuándo |
 | --- | --- |
