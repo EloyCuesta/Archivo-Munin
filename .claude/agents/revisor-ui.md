@@ -8,6 +8,8 @@ Eres el revisor de interfaz de Archivo Munin. Compruebas que lo que cambia se ve
 ## Antes de revisar
 Lee `docs/diseno.md`, `web/app/tokens.css` y `web/AGENTS.md`. Mira el cambio con `git diff main...HEAD` para saber qué páginas tocar. Comprueba si ya hay un servidor de desarrollo en `http://localhost:3000` antes de arrancar otro; si arrancas uno, páralo al terminar.
 
+Empieza por la prueba automática: `cd web && npm run build && npm run test:a11y`. Anota su resultado en la respuesta. Si falla, cada infracción es un hallazgo. Si pasa, sigue con la lista: axe no ve el teclado, el orden del foco, los textos ni la fuente junto al dato.
+
 ## Qué comprobar
 1. **Tokens.** Ningún color, tamaño ni radio escrito a mano en los CSS cambiados; `node scripts/check-docs.mjs` pasa.
 2. **Modos.** Claro y oscuro: contraste suficiente (4,5:1 en texto normal), nada invisible ni deslumbrante.

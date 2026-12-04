@@ -36,6 +36,8 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `lib/statements.ts` | `searchStatements()`: la búsqueda, sin caché. Devuelve el resultado o el motivo de un 400 |
 | `lib/parties.ts` | Los tipos de los partidos, `listParties()` (etiqueta `partidos`) y `getParty()` (etiqueta `partido:{slug}`), con caché |
 | `lib/format.ts` | `formatDate()`: fechas de la API en `es-ES` («15 ene 2026») |
+| `playwright.config.ts` | Las pruebas contra la web compilada (`next start` en el 3100), en escritorio y móvil, claro y oscuro |
+| `e2e/accesibilidad.spec.ts` | La prueba de accesibilidad: la lista de páginas y, en cada una, axe (WCAG 2.2 A y AA), un solo `h1` y ningún desborde horizontal (D-21) |
 
 ## Datos
 - Los componentes de servidor piden los datos a la API con `apiUrl()`. Nada de URL de la API escritas a mano.
@@ -59,7 +61,12 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 npm run lint
 npm run typecheck   # genera los tipos de las rutas (next typegen) y pasa tsc
 npm run build
+npm run test:a11y   # accesibilidad con axe sobre la compilación de arriba
 ```
+`npm run test:a11y` arranca `next start` en el puerto 3100 y abre cada página de `e2e/accesibilidad.spec.ts` en escritorio y móvil (360 px), en claro y en oscuro. Falla si axe encuentra una infracción de WCAG 2.2 A o AA, si no hay exactamente un `h1` o si la página desborda en horizontal. El mensaje lista cada regla y los elementos afectados. Sin la API, prueba los estados de error; con ella, también los datos (D-21 en `docs/decisiones.md`). Una página nueva se añade a su lista.
+
+La primera vez, instala el navegador de Playwright con `npx playwright install chromium`. En un entorno que ya tenga un Chromium de otra versión (por ejemplo, una sesión en la nube), usa ese: `CHROMIUM_PATH=/ruta/al/chrome npm run test:a11y`.
+
 Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscuro, con la API encendida y apagada. Los códigos HTTP de las páginas dinámicas se comprueban también en producción (`npm run build` y `npx next start -p 3100`): en desarrollo, Next.js no sirve la estructura previa y un 404 puede parecer correcto aunque en producción no lo sea.
 
 ## Trampas
@@ -72,9 +79,10 @@ Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscu
 - Tipos como `LayoutProps` o `PageProps` los genera Next.js en la carpeta .next/types, que no está en Git. Por eso la comprobación de tipos es `npm run typecheck` y no `tsc` a secas: en un clon limpio, `tsc` solo falla.
 - `web/.gitignore` ignora `.env*`: la configuración local de la web va en `web/.env.local`, que no se sube.
 - `/roadmap` y `/roadmap/cantabria` se generan al compilar: en producción muestran el JSON del commit desplegado.
+- `npm run test:a11y` prueba la última compilación: tras un cambio, `npm run build` antes. En local reutiliza un servidor que ya esté en el puerto 3100, aunque sea de una compilación anterior; páralo si no es el tuyo.
 - Si `next dev` dice «Another next dev server is already running», hay otro servidor de esta carpeta en marcha (quizá de otra sesión): úsalo o páralo, pero no lances un segundo.
 
 ## Si cambias esta zona
 - Un color, tamaño o componente visible: `app/tokens.css` y `docs/diseno.md`.
 - Un texto visible: revisa que siga el tono de `docs/diseno.md` y que no rompa los textos fijados en `docs/fuentes-y-evidencias.md`.
-- Una ruta nueva: el mapa de `AGENTS.md` de la raíz si cambia la estructura.
+- Una ruta nueva: el mapa de `AGENTS.md` de la raíz si cambia la estructura, y la lista de páginas de `e2e/accesibilidad.spec.ts`.

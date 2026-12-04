@@ -12,5 +12,5 @@ paths:
 - Textos en español con el tono de `docs/diseno.md`; fechas e importes con `Intl` en `es-ES`.
 - Un `h1` por página, encabezados en orden, `nav` con `aria-label` y nada que dependa solo del color.
 - Estilos en CSS Modules con tokens (`.claude/rules/estilos.md`).
-- Comprueba con `npm run lint`, `npm run typecheck` y `npm run build`, y revisa en el navegador: móvil y escritorio, claro y oscuro.
+- Comprueba con `npm run lint`, `npm run typecheck`, `npm run build` y `npm run test:a11y`, y revisa en el navegador: móvil y escritorio, claro y oscuro.
 - Detalle: `web/AGENTS.md` y `docs/diseno.md`.
