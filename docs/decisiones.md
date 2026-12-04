@@ -69,12 +69,13 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Contexto.** Se quiere que el trabajo con IA sea consistente y de calidad, no improvisado en cada sesión.
 - **Decisión.** Un AGENTS.md por zona (con su CLAUDE.md que lo importa), documentos transversales en `docs/`, reglas por tipo de archivo en `.claude/rules/`, skills para los flujos repetidos, agentes revisores y `scripts/check-docs.mjs` en la integración continua.
 - **Consecuencias.** Cada cambio actualiza la documentación que le toca (tabla de `AGENTS.md`). Los documentos que aún no hacen falta se escriben cuando llegue su tarea: `docs/api.md` llegó con T03; docs/pruebas.md y docs/infraestructura.md siguen pendientes.
+- **Ajuste del 4 dic 2026.** La guía de raíz indica qué leer según el cambio. Las reglas por ruta enlazan a las guías de cada zona y [Verificación local](verificacion.md) recoge los comandos y cuándo reutilizar resultados en la revisión.
 
 ## D-12 · Tokens de diseño en CSS, sin librerías
 *2 dic 2026*
 - **Contexto.** La portada y el roadmap usaban paletas distintas y colores escritos a mano.
 - **Decisión.** `web/app/tokens.css` con variables CSS y `light-dark()` para claro y oscuro. Los módulos CSS solo usan tokens.
-- **Consecuencias.** Sin Tailwind ni librerías de componentes por ahora. Un color nuevo se añade como token y se documenta en `docs/diseno.md`.
+- **Consecuencias.** Sin Tailwind ni librerías de componentes por ahora. Un color nuevo se añade como token y se documenta en `docs/diseno.md`. Matizada por D-22: una librería sin estilos para las piezas interactivas del panel.
 
 ## D-13 · Roadmap propio para el piloto de Cantabria
 *2 dic 2026*
@@ -177,6 +178,42 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El filtro por partido carga en memoria las citas candidatas y las pertenencias de sus personas. Con la muestra de la beta, unos cientos de citas, es inmediato; si el archivo crece mucho, habrá que guardar el partido de cada cita o calcularlo en SQL.
   - Filtrar por grupo parlamentario no entra: el calendario no lo pide. Usaría la misma regla.
 
+## D-21 · Pruebas de accesibilidad automáticas con Playwright y axe
+*4 dic 2026*
+- **Contexto.** La accesibilidad solo la revisaba a mano el agente `revisor-ui`, y la integración continua no probaba nada de lo que se ve: un cambio de un token podía dejar texto sin contraste suficiente sin que nada fallara.
+- **Decisión.**
+  - Dos dependencias de desarrollo con versión exacta: `@playwright/test` (navegador y ejecutor de pruebas) y `@axe-core/playwright` (las reglas de axe-core).
+  - `web/e2e/accesibilidad.spec.ts` abre cada página pública contra la web compilada (`next start` en el puerto 3100) y exige:
+    - ninguna infracción de las reglas de WCAG 2.2 de nivel A y AA;
+    - un solo `h1`;
+    - ningún desborde horizontal.
+  - `web/playwright.config.ts` repite cada página en los cuatro casos de `docs/diseno.md`: escritorio y móvil (360 px), en claro y en oscuro.
+  - En la CI corre sin API, como el resto del trabajo de la web: los listados, la búsqueda y las fichas se prueban en sus estados de error. En local, con la API encendida, se prueban también con datos.
+  - Se ejecuta con `npm run test:a11y`, después de `npm run build`. La variable opcional `CHROMIUM_PATH` usa un Chromium ya instalado, de otra versión que la de Playwright.
+- **Consecuencias.**
+  - La CI tarda uno o dos minutos más: instala Chromium y abre cada página de la lista en 4 casos.
+  - axe encuentra solo una parte de los problemas (contraste, nombres, etiquetas, estructura). El teclado, el orden del foco, los textos y la fuente junto al dato los sigue revisando `revisor-ui`.
+  - Sin API, la búsqueda no carga sus desplegables y muestra «La API no responde» en lugar del formulario: en la CI no se prueban el formulario, los resultados, el error de fechas ni las fichas con citas («Pendiente»).
+  - Una página nueva se añade a la lista de la prueba.
+
+## D-22 · React Aria Components para el panel y patrones de GOV.UK como referencia
+*4 dic 2026*
+- **Contexto.** El panel (T07 a T09, T11 y T21) necesitará formularios con validación, fechas en español, desplegables con búsqueda, diálogos de confirmación y tablas. Hacerlos accesibles a mano es lo más costoso de la interfaz, y D-12 descartaba las librerías de componentes porque imponen su diseño.
+- **Decisión.**
+  - `react-aria-components` (Adobe, Apache-2.0) para esas piezas. No trae estilos: se le dan con CSS Modules y tokens, mediante sus atributos de estado (`[data-invalid]`, `[data-focus-visible]`, `[data-selected]`). Trae de serie el idioma `es-ES` en fechas, números y textos para lectores de pantalla.
+  - Solo en componentes de cliente del panel. Las páginas públicas siguen siendo de servidor y funcionan sin JavaScript.
+  - Se instala al empezar T08, con versión exacta, cuando haya un formulario que la use.
+  - Los patrones del GOV.UK Design System como referencia, sin instalar su paquete: resumen de errores de un formulario, lista de resumen, comprobar respuestas antes de enviar y aviso destacado. Se reescriben con tokens y se documentan en `docs/diseno.md` cuando existan.
+  - Los gráficos (votaciones en T13, importes en T17) empiezan con SVG o HTML propio. Solo si no basta se valora Observable Plot, que puede generar el SVG en el servidor.
+- **Alternativas.**
+  - Base UI: estable y muy activa, pero con menos idioma de serie.
+  - Radix Primitives: se mantiene, pero avanza despacio y acumula incidencias.
+  - Ariakit: sigue en versiones 0.x.
+  - Kits con estilos (MUI, shadcn/ui, Tailwind): imponen su diseño, contra D-12.
+- **Consecuencias.**
+  - El panel carga el JavaScript de las piezas que use; la web pública no carga ninguno.
+  - Una dependencia más que actualizar.
+
 ## D-23 · Panel con cuentas internas y API cerrada por defecto
 *3 dic 2026 · T07*
 - **Contexto.** T07 protege el panel: una petición directa sin credenciales no puede crear, modificar ni publicar datos. Aún no hay rutas que escriban datos; llegan con T08 y T09 y tienen que nacer protegidas.
@@ -238,3 +275,5 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Si los registros de demostración se bloquean en el panel o se les exige conservar «(ficticio)» en el nombre (D-24). Con los roles del panel, antes de T09.
 - Cómo se registra un cambio de denominación de un partido, o de nombre de una persona, para que las citas y pertenencias anteriores conserven el nombre de entonces (D-24). Hoy el panel solo corrige. Antes de T10, cuando lleguen los datos reales.
 - Si el historial de correcciones de T09 abarca también partidos y personas, como da por hecho `docs/modelo-de-datos.md`: la fila de T09 en el calendario solo habla de declaraciones (D-24). Al planificar T09.
+- Pruebas de accesibilidad en la CI con MySQL, la API y `cargar-demo` (D-21), para cubrir las fichas con citas, el formulario, los resultados y el error de fechas de la búsqueda, y las páginas del panel con sesión. Antes de T22.
+- Al planificar T08, instalar `react-aria-components` según D-22.

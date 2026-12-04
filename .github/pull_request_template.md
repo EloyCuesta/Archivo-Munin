@@ -10,7 +10,7 @@
 
 ## Lista de comprobación
 - [ ] El criterio de aceptación de la tarea se cumple y está descrito arriba.
-- [ ] Pasan la compilación de la API, lint, tipos y build de la web, `roadmap.mjs check`, las pruebas de `roadmap.test.mjs` y `check-docs.mjs` (la integración continua lo confirma).
+- [ ] Pasan la compilación de la API, lint, tipos, build y pruebas de accesibilidad de la web, `roadmap.mjs check`, las pruebas de `roadmap.test.mjs` y `check-docs.mjs` (la integración continua lo confirma).
 - [ ] Si cambia el modelo: hay migración, se ha probado contra la base y `docs/modelo-de-datos.md` está al día.
 - [ ] Cada dato publicable guarda y muestra su fuente, fecha del hecho, fecha de consulta y referencia (`docs/fuentes-y-evidencias.md`).
 - [ ] Si cambia algo visible: revisado en móvil y escritorio, en claro y en oscuro, solo con tokens de diseño.

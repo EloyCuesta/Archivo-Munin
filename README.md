@@ -11,8 +11,6 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 
-> El calendario se escribió pensando en PostgreSQL. Este proyecto usa MySQL: donde el calendario diga PostgreSQL, se aplica a MySQL.
-
 ## Requisitos
 
 - Node.js 20.9 o posterior (probado con 24).
@@ -47,9 +45,11 @@ Ejecuta los comandos desde la raíz del repositorio y cada servicio en su propia
 
    ```bash
    cd web
-   npm install
+   npm ci
    npm run dev
    ```
+
+   En la misma copia de trabajo, reutiliza las dependencias instaladas mientras el manifiesto y el lockfile sigan iguales.
 
 ## Comprobar que funciona
 
@@ -148,7 +148,9 @@ Hay dos roadmaps. Cada uno muestra el porcentaje global, el de cada semana y el 
 El estado se consulta y se cambia desde la raíz con el script. El identificador indica qué roadmap cambia:
 
 ```bash
-node scripts/roadmap.mjs show T04       # estado, dependencias y criterio de aceptación
+node scripts/roadmap.mjs next beta      # recomienda qué retomar o planificar, sin cambiar el estado
+node scripts/roadmap.mjs next cantabria # lo mismo para el piloto regional
+node scripts/roadmap.mjs show T07       # entregable, dependencias, exclusiones y criterio de cierre
 node scripts/roadmap.mjs start T04      # en curso, si sus dependencias están terminadas
 node scripts/roadmap.mjs complete T04   # terminada, con la fecha de hoy, si estaba en curso
 node scripts/roadmap.mjs reopen T04     # de nuevo pendiente
@@ -164,23 +166,24 @@ En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuan
 
 | Para saber… | Lee |
 | --- | --- |
-| Cómo se trabaja: reglas, mapa del repositorio, comandos y qué significa «terminado» | [AGENTS.md](AGENTS.md) |
+| Qué leer para un cambio y cómo trabajar en el repositorio | [AGENTS.md](AGENTS.md) |
 | Qué se publica, de dónde sale y cómo se cita | [docs/fuentes-y-evidencias.md](docs/fuentes-y-evidencias.md) |
 | Qué significa cada término | [docs/glosario.md](docs/glosario.md) |
 | Cómo encajan la web, la API y la base | [docs/arquitectura.md](docs/arquitectura.md) |
 | Qué tablas hay y sus reglas | [docs/modelo-de-datos.md](docs/modelo-de-datos.md) |
 | Colores, tipografía, textos y accesibilidad | [docs/diseno.md](docs/diseno.md) |
 | Cómo se escribe el código y se usa Git | [docs/convenciones.md](docs/convenciones.md) |
+| Qué comprobar durante la implementación y al cerrar | [docs/verificacion.md](docs/verificacion.md) |
 | Por qué se decidió cada cosa | [docs/decisiones.md](docs/decisiones.md) |
 | Cómo se hace una tarea del calendario o una migración | [docs/procedimientos/](docs/procedimientos/) |
 
 El repositorio está preparado para Claude Code y para Codex:
-- **Instrucciones.** Codex lee `AGENTS.md` directamente. Claude Code lo lee a través de `CLAUDE.md` y añade las reglas por tipo de archivo de `.claude/rules/`.
+- **Instrucciones.** Codex lee `AGENTS.md` directamente. Claude Code lo importa desde `CLAUDE.md` y carga las reglas de `.claude/rules/` al trabajar con los archivos pertinentes. `/memory` muestra qué instrucciones ha cargado y `/context` permite ver el espacio que ocupan. [Documentación de Claude Code](https://code.claude.com/docs/en/memory)
 - **Órdenes.** «Planifica T04», «Implementa T04» y «Continúa T04» (sección «Órdenes de trabajo» de `AGENTS.md`).
 - **Skills.** `tarea-del-calendario` y `nueva-migracion` están en `.claude/skills/` y en `.agents/skills/`, con un procedimiento común en `docs/procedimientos/`.
 - **Revisores.** `revisor-editorial` y `revisor-ui` están en `.claude/agents/`. En Codex se aplican sus listas.
 
-En cada subida, GitHub Actions comprueba la API, la web, el roadmap con las pruebas de su script y la documentación (`.github/workflows/ci.yml`). En local se comprueba lo mismo con los comandos de «Terminado significa» de `AGENTS.md`.
+Las [comprobaciones de cierre](docs/verificacion.md#al-cerrar) reproducen los bloques de GitHub Actions en local.
 
 ## Con Docker
 

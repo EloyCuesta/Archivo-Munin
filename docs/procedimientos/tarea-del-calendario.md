@@ -1,83 +1,74 @@
 # Tarea del calendario
 
-El procedimiento común, para Claude Code y para Codex, de una tarea del calendario: TXX de la beta (`Calendario_Claude_Code_Transparencia.md`) o CANXX del piloto de Cantabria (`Calendario_Cantabria.md`). Lo cargan las skills `tarea-del-calendario` de `.claude/skills/` y `.agents/skills/`. Las órdenes («Planifica ID», «Implementa ID», «Continúa ID») y las reglas permanentes están en `AGENTS.md`. Si la persona da una orden de trabajo propia, esa orden define el encargo.
-
-Sigue los pasos en orden. Si uno falla, para, explica qué falla y no avances a un paso que dependa de él.
-
 | Orden | Pasos |
 | --- | --- |
-| Planifica ID | 1 y 2. No cambia archivos ni estados |
+| Planifica ID | 1 y 2, en solo lectura |
 | Implementa ID | 1 a 6, y el 7 cuando la persona lo autorice |
-| Continúa ID | 1 (con «Retomar») y desde la primera comprobación pendiente |
+| Continúa ID | 1 en la copia de la tarea y desde el primer paso pendiente |
 
-## 1. Situarte (solo lectura)
-- `node scripts/roadmap.mjs show ID`: estado, dependencias con su estado, qué pedir y criterio de aceptación («Se puede cerrar cuando»). Ese criterio es lo que comprobarás al final. La fuente es la fila de la tarea en su calendario.
-- Git: rama, `git status`, `git log --oneline -5` y el diff que afecte a la tarea. No toques los cambios de otra persona o de otra sesión. Si la copia tiene cambios de otra tarea, trabaja en un directorio aislado con `git worktree add`.
-- Lee `AGENTS.md`, el AGENTS.md de cada zona que vas a tocar y lo que indique su tabla «Si vas a tocar… lee…». Lee las decisiones de `docs/decisiones.md` que apliquen; por ejemplo, D-01: MySQL donde el calendario dice PostgreSQL. Si la tarea publica datos, lee `docs/fuentes-y-evidencias.md`.
-- **Retomar («Continúa ID»).** La tarea debe estar en curso. En su rama, revisa `git log main..HEAD`, `git status` y `git diff`. Mira también la evidencia ya registrada (commits, PR o el último resumen) y compárala con el plan y el criterio. Sigue desde la primera comprobación pendiente del paso 5 y rehaz las que dependan de código cambiado después.
+La orden de la persona define el encargo. Si un paso falla, identifica el bloqueo y sigue con las comprobaciones independientes.
+
+## 1. Situarte
+- Si te preguntan qué sigue sin indicar un ID, usa `node scripts/roadmap.mjs next`, con `beta` o `cantabria` si la pregunta se limita a ese plan. Prioriza retomar una tarea en curso. Para empezar, espera una orden de implementación.
+- Para «Continúa ID», localiza primero la rama y su copia de trabajo con `git worktree list` y `git branch --list`. Si la rama no está activa, recupérala en una copia limpia o aislada.
+- Ejecuta `node scripts/roadmap.mjs show ID` y `git status --short --branch` en paralelo, desde la copia de la tarea al retomar. La ficha reúne estado, dependencias, entregable, exclusiones y aceptación. Consulta la fila del calendario solo si necesitas más contexto.
+- Usa las lecturas por zona de `AGENTS.md` y las decisiones aplicables en `docs/decisiones.md`. Conserva los cambios ajenos.
+- Para retomar, comprueba que la tarea esté en curso y sus dependencias terminadas. Revisa `git log main..HEAD` y los cambios locales. Contrasta el plan con la evidencia de commits, PR o último resumen. Retoma el primer paso pendiente y repite las verificaciones afectadas por cambios posteriores.
 
 ## 2. Plan
-Antes de abrir una rama o ejecutar `start`, presenta:
-- **Tarea y alcance:** el ID, lo que entra y lo que queda fuera.
-- **Dependencias:** las de `show`, con su estado. Si falta alguna, la tarea está bloqueada. Di qué falta y sigue solo con lo que no cambia estados ni archivos, como revisar el diseño o el código existente.
-- **Pasos:** tres como máximo. Haz el cambio más pequeño que cumpla el criterio.
-- **Prueba de aceptación:** concreta. Indica qué harás (navegador, API o base) y qué deberías ver.
-- **Decisiones:** resuelve las rutinarias con lo que ya hace el código. Pregunta antes si el cambio amplía el alcance, añade una dependencia o fija un criterio editorial que el calendario no fija.
+Antes de abrir la rama o ejecutar `start`, presenta el ID, el entregable y las exclusiones, las dependencias con su estado, hasta tres pasos y la prueba de aceptación con su resultado esperado. Si una dependencia sigue pendiente o en curso, explica cuál y limita el trabajo a solo lectura.
 
-«Planifica ID» termina aquí.
+Si la tarea requiere varias sesiones, conserva el ID y divide el trabajo en entregas que se puedan probar. Registra las verificaciones pendientes al terminar cada sesión.
+
+Aplica las convenciones del código. Pregunta si hay que ampliar el alcance, añadir una dependencia o fijar un criterio editorial que el calendario deja abierto.
+
+«Planifica ID» termina aquí. Para «Implementa ID», pasa al paso 3 si la tarea está pendiente y puede empezar. Si ya está en curso, recupera su rama con el flujo de «Continúa ID». Si ya terminó, informa del estado.
 
 ## 3. Empezar
+
+Usa estos comandos desde una copia limpia donde puedas cambiar a `main`.
+
 ```bash
 git switch main && git pull --ff-only
 git switch -c tNN-descripcion-corta      # canNN-descripcion-corta en Cantabria
 node scripts/roadmap.mjs start ID        # se niega si falta una dependencia
 ```
-Si `start` se niega, no edites el JSON: vuelve al plan con lo que falta.
+
+Si la copia tiene cambios ajenos o `main` está en otro worktree, prepara la rama en una carpeta libre con `git fetch origin main` y `git worktree add -b tNN-descripcion-corta RUTA_AISLADA FETCH_HEAD`. Ejecuta `start ID` desde la raíz de esa carpeta. Usa el prefijo `canNN` para Cantabria.
+
+En Claude Code, abre la sesión en ese worktree o mueve la sesión con `/cd` para cargar sus reglas por ruta. [Documentación de Claude Code](https://code.claude.com/docs/en/memory#path-specific-rules)
+
+Si `start` se niega, vuelve al plan con lo que falta. El estado lo cambia el script.
 
 ## 4. Implementar
-- Sigue las reglas de `AGENTS.md`, las del AGENTS.md de cada zona y, en Claude Code, las de `.claude/rules/`.
-- Si cambias el modelo, sigue la skill `nueva-migracion` (`docs/procedimientos/nueva-migracion.md`) y prueba el esquema en el MySQL de desarrollo.
-- Prueba con los datos de demo (`cargar-demo`). Los ejemplos nuevos son ficticios, llevan `IsDemo` y dicen «demo» en el texto. Si faltan datos reales, muestra «Sin dato publicado» o «Pendiente de revisar».
-- Configuración: `.env.example` dice qué variables existen. El `.env` no se lee ni se muestra.
-- Actualiza en el mismo cambio la documentación que indica la tabla «Mantener la documentación» de `AGENTS.md`.
+- Para cambios de esquema sigue `nueva-migracion` (`docs/procedimientos/nueva-migracion.md`). En pruebas con datos usa `cargar-demo` y aplica `docs/fuentes-y-evidencias.md` a los ejemplos y a los datos que faltan.
+- Consulta las variables en `.env.example`. Actualiza en el mismo cambio la documentación que indica `AGENTS.md`.
 
 ## 5. Comprobar
-Anota cada comprobación con quién o qué la hizo y su resultado (paso 6).
-- **El criterio de aceptación, de verdad:** la prueba del plan, en el navegador, con la API o contra la base. Si pide probar estados, como un 404 o un borrador oculto, pruébalos todos.
-- **«Terminado significa» y la integración continua:**
-  ```bash
-  dotnet build api/ArchivoMunin.slnx
-  dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api
-  cd web && npm run lint && npm run typecheck && npm run build && cd ..
-  node scripts/roadmap.mjs check
-  node --test scripts/roadmap.test.mjs
-  node scripts/check-docs.mjs
-  ```
-- **Si cambia algo visible:** aplica la lista «Qué comprobar» de `.claude/agents/revisor-ui.md`. En Claude Code, pide la revisión al agente `revisor-ui`. En Codex, recórrela tú.
-- **Si publica o muestra datos:** aplica la lista de `.claude/agents/revisor-editorial.md`. En Claude Code, pide la revisión al agente `revisor-editorial`. En Codex, recórrela tú.
-- **Revisión del código:** `/code-review` en Claude Code o `/review` en Codex. En T07 y en todo lo que toque permisos, añade una revisión de seguridad (`/security-review` en Claude Code).
-- Antes de arrancar un servidor, mira si ya hay uno en marcha, porque otra sesión puede tenerlo. Al terminar, para los tuyos.
+- Ejecuta la prueba de aceptación en navegador, API o base. Incluye el caso esperado y los negativos de la ficha. Antes de arrancar un servidor, comprueba si otra sesión ya lo usa. Al terminar, para los servidores que hayas iniciado.
+- Ejecuta las comprobaciones de cierre de `docs/verificacion.md`. Reutiliza el resultado de cada prueba sobre la misma revisión si los archivos de los que depende siguen iguales.
+- Pasa a cada revisor el ID, la ficha, los archivos concretos y las pruebas del cambio.
+- Si cambia algo visible, aplica `.claude/agents/revisor-ui.md`. En Claude Code, pide la revisión a `revisor-ui` y pásale el resultado y quién ejecutó el build web y axe, o indica que ya los estás ejecutando.
+- Si publica o muestra datos, o cambia textos visibles, aplica `.claude/agents/revisor-editorial.md`. En Claude Code, pide la revisión a `revisor-editorial`. En Codex, aplica directamente las listas de los revisores que correspondan.
+- Revisa el código antes de cerrar. En T07 y en cualquier cambio de permisos, añade la revisión de seguridad. En Claude Code, usa `/code-review` y `/security-review` respectivamente. En Codex, usa `/review` para la revisión de código.
 
 ## 6. Cerrar
-- Si todo pasa, ejecuta `node scripts/roadmap.mjs complete ID`. Se niega si la tarea no está en curso o le falta una dependencia. Si falta una comprobación, la tarea se queda en curso y dices cuál.
-- **Evidencia.** Va en el cuerpo del commit y en la PR, con este formato:
+- Ejecuta `node scripts/roadmap.mjs complete ID` cuando hayan pasado la aceptación y las comprobaciones de cierre, y estén resueltos los hallazgos de las revisiones aplicables. Si queda algo pendiente, deja la tarea en curso e indica qué falta.
+- Para el resumen, el commit y la PR, registra cada comprobación, quién o qué la hizo y su resultado. Usa una tabla si hay varias:
 
   | Comprobación | Quién o qué | Resultado |
   | --- | --- | --- |
   | Criterio: un identificador inexistente da 404 | Claude Code, con `curl` contra `next start` | 404 |
-  | `npm run build` | Codex en local, y la CI en la PR | Pasa |
-  | Revisión editorial | Agente `revisor-editorial` | Sin hallazgos |
+  | `npm run build` | Codex en local | Pasa |
 
-  «Quién o qué» puede ser la persona, el agente (Claude Code o Codex), un revisor, la CI o un comando concreto. Lo que no se pudo comprobar va aparte, con el motivo.
-- Revisa lo que entra en el commit. No puede llevar el `.env`, claves, datos personales ni documentos que no se puedan redistribuir: el repositorio es público.
-- Resume a la persona qué cambió, la evidencia, los fallos encontrados y lo pendiente. Pregunta si hace el commit, abre la PR, fusiona y sube los cambios.
+- Resume los cambios, la evidencia, los fallos y lo pendiente con su motivo. Pasa al paso 7 con la autorización que corresponda.
 
 ## 7. Commit y fusión (cuando la persona lo autorice)
 ```bash
 git add ruta/del/cambio otra/ruta web/app/roadmap/roadmap.json   # rutas explícitas; nunca -A ni .
 git status                                                        # solo lo de la tarea
 git commit        # "ID: resumen"; cuerpo con qué cambia y la evidencia; línea Co-Authored-By
-git switch main && git merge --ff-only tNN-descripcion-corta
-git push origin main && git push -u origin tNN-descripcion-corta
 ```
-En Cantabria, el JSON es `web/app/roadmap/cantabria/roadmap.json`. Si se revisa en GitHub, la PR sigue `.github/pull_request_template.md`. Si `main` avanzó y no se puede fusionar con `--ff-only`, trae primero los cambios a la rama de la tarea y vuelve a comprobar.
+Para una tarea de Cantabria, sustituye la ruta del JSON del ejemplo por `web/app/roadmap/cantabria/roadmap.json`. Antes del commit, revisa que el diff preparado cumpla las reglas del repositorio público de `AGENTS.md`.
+
+La PR sigue `.github/pull_request_template.md`. Para una fusión local autorizada, usa `git merge --ff-only` desde `main`. Si `main` avanzó, actualiza la rama de la tarea y vuelve a comprobar. Sube únicamente las ramas autorizadas.

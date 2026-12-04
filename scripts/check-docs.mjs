@@ -14,10 +14,6 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-// Documentos cuyas rutas no se comprueban: el calendario de la beta conserva el texto
-// original de sus tareas, que cita rutas previstas.
-const EXTERNAL_DOCS = new Set(["Calendario_Claude_Code_Transparencia.md"]);
-
 // Archivos locales que no se suben a Git, pero que la documentación nombra a propósito.
 const LOCAL_ONLY = new Set(["web/.env.local"]);
 
@@ -50,7 +46,6 @@ function exists(fromFile, target) {
 // 1. Rutas y enlaces en Markdown.
 for (const file of files.filter((f) => f.endsWith(".md"))) {
   const rel = file;
-  if (EXTERNAL_DOCS.has(rel)) continue;
 
   let inFence = false;
   readFileSync(join(root, file), "utf8").split(/\r?\n/).forEach((line, index) => {

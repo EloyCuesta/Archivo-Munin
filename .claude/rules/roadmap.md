@@ -8,12 +8,9 @@ paths:
   - "Calendario_Cantabria.md"
 ---
 # Roadmap
-- Los `roadmap.json` no se editan a mano: se cambian con `node scripts/roadmap.mjs start|complete|reopen ID`, que valida los dos planes y pone la fecha. El prefijo decide el roadmap: TXX es la beta y CANXX, el piloto de Cantabria.
-- Las dependencias y el criterio de aceptación se editan en la fila de la tarea en su calendario: columnas «Depende de» (`—` o `T03 (lo que aporta), T04 (…)`) y «Se puede cerrar cuando». No se copian en el JSON.
-- `show ID` antes de planificar. `start` y `complete` se niegan si falta una dependencia. `complete` se niega si la tarea está pendiente y no cambia nada si ya está terminada.
-- `complete` solo cuando el criterio de aceptación de la tarea se ha comprobado de verdad. Si falta algo, la tarea se queda en curso.
-- El cambio del JSON va en el mismo commit que la tarea.
-- Se mantienen las 25 tareas de la beta: no se añaden, quitan ni renombran. Las ampliaciones van en su propio roadmap, como el de Cantabria (`Calendario_Cantabria.md`). El trabajo que no es de un calendario no cambia el estado de ningún roadmap.
-- Las pruebas de `scripts/roadmap.test.mjs` trabajan en copias temporales (el script, los dos calendarios y los dos JSON) con un estado fijado por cada prueba. Si cambias una orden del script, añade o ajusta su caso. Para probar a mano, haz lo mismo: el script busca los archivos junto a sí mismo.
-- Tras cambiar un calendario o el script: `node scripts/roadmap.mjs check` y `node --test scripts/roadmap.test.mjs`.
-- Detalle: sección «Roadmap» de `AGENTS.md`.
+- Usa `node scripts/roadmap.mjs next` para proponer qué retomar o planificar y `node scripts/roadmap.mjs show ID` para leer la ficha elegida. Ambos son de solo lectura.
+- Cambia los estados con `node scripts/roadmap.mjs start|complete|reopen ID`. Sigue «Roadmap» en `AGENTS.md`.
+- Edita «Entregable», «Depende de» (`—` o `T03 (lo que aporta), T04 (…)`), «Se puede cerrar cuando» y «Fuera de alcance» en el calendario. Conserva los 25 IDs de la beta.
+- Si cambia una orden, ajusta su prueba en `scripts/roadmap.test.mjs`. Para probar mutaciones a mano, copia el script, los calendarios y los JSON a una carpeta temporal con la misma estructura.
+- Tras cambiar un calendario o el script, ejecuta `node scripts/roadmap.mjs check` y `node --test scripts/roadmap.test.mjs`.
+- Para otra comunidad, añade un plan con las mismas columnas, una página y su JSON en `web/app/roadmap/`, su registro en `scripts/roadmap.mjs` y su enlace en el selector de `web/app/roadmap/roadmap-view.tsx`.

@@ -91,3 +91,5 @@ Antes de crear un componente nuevo, mira si uno de estos sirve. Si se repite en 
 
 ## Cómo revisar un cambio visual
 En el navegador: escritorio y móvil (desde 360 px), claro y oscuro, con datos y sin datos, con la API encendida y apagada. El agente `revisor-ui` (`.claude/agents/revisor-ui.md`) hace esta revisión.
+
+`npm run test:a11y` pasa axe en esos cuatro casos y comprueba que haya un solo `h1` y ningún desborde horizontal (D-21 en `docs/decisiones.md`). Encuentra el contraste insuficiente o un campo sin nombre, pero no sustituye a la revisión en el navegador: el teclado, el foco, los textos y la fuente junto al dato se miran a mano.
