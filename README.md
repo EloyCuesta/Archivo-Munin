@@ -72,6 +72,21 @@ La ficha de ejemplo de una persona está en `http://localhost:3000/politicos/per
 
 La búsqueda está en `http://localhost:3000/buscar`, también enlazada desde la cabecera. Filtra las declaraciones publicadas por texto, persona, partido, tema y fechas, y los filtros se combinan. El partido es el que tenía la persona el día de la cita. La dirección guarda la búsqueda, así que se puede compartir: por ejemplo, `http://localhost:3000/buscar?tema=vivienda&partido=partido-demo` da solo la cita de la Persona Demo con el tema Vivienda. Y `http://localhost:3000/buscar?persona=otra-persona-demo&partido=partido-demo` da solo la cita de la Otra Persona Demo posterior a su cambio de partido: la anterior era de otro partido. Si nada coincide, la página lo dice y ofrece quitar los filtros. Funciona también sin JavaScript.
 
+### El panel
+
+El panel es la parte privada de la web, donde se prepararán y revisarán los datos. Por ahora solo tiene la entrada, la sesión y la salida; los formularios llegan con T08 y T09. No se enlaza desde la web pública.
+
+1. Crea una cuenta. El comando pide la contraseña dos veces, sin mostrarla, y guarda solo su hash:
+
+   ```bash
+   dotnet run --project api/ArchivoMunin.Api -- crear-cuenta tu-nombre
+   ```
+
+   Pide al menos 12 caracteres. Si la cuenta ya existe, cambia su contraseña, la desbloquea y cierra sus sesiones abiertas. La contraseña no va en el `.env` ni en ningún archivo.
+2. Entra en `http://localhost:3000/panel`. Sin sesión, la web te lleva a «Entrar». La sesión dura 8 horas; «Cerrar sesión» la anula antes.
+
+Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea 15 minutos. Fuera de las lecturas públicas, la API rechaza con 401 cualquier petición sin sesión: por ejemplo, `curl -i -X POST http://localhost:5080/people`. Los detalles están en [docs/api.md](docs/api.md#autenticación).
+
 ## Configuración
 
 | Variable | Dónde | Para qué |
@@ -94,15 +109,17 @@ dotnet tool restore
 | --- | --- |
 | Crear o poner al día las tablas | `dotnet ef database update --project api/ArchivoMunin.Api` |
 | Lo mismo y, además, cargar la demo | `dotnet run --project api/ArchivoMunin.Api -- cargar-demo` |
+| Lo mismo y, además, crear una cuenta del panel o cambiar su contraseña | `dotnet run --project api/ArchivoMunin.Api -- crear-cuenta tu-nombre` |
 | Ver qué migraciones están aplicadas | `dotnet ef migrations list --project api/ArchivoMunin.Api` |
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
 
-Hay once tablas:
+Hay trece tablas:
 - `parties` (partidos), `people` (personas), `sources` (fuentes, con su URL y la fecha de consulta) y `statements` (declaraciones, con la fecha del hecho y la referencia a página, minuto o sección);
 - `topics` (temas) y `statement_topics` (los temas de cada declaración). La migración crea tres temas: vivienda, sanidad e impuestos;
 - `institutions`, `legislatures` y `parliamentary_groups`;
-- `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente.
+- `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente;
+- `accounts` (cuentas del panel, con el hash de la contraseña) y `account_sessions` (sus sesiones, con el hash del token).
 
 Una declaración puede estar en borrador o publicada, y la base impide publicarla sin fuente. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 

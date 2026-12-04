@@ -1,0 +1,56 @@
+/* El panel: el formulario de entrada y «Cerrar sesión». Solo tokens de tokens.css (docs/diseno.md). */
+
+.form {
+  box-sizing: border-box; /* --width-form es el ancho de la tarjeta entera, con relleno y borde. */
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--width-form);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field label {
+  font-weight: var(--weight-semibold);
+}
+
+/* El borde distingue el campo del fondo: necesita 3:1 de contraste (docs/diseno.md). */
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* El aviso de «Entrar», sobre el formulario. */
+.status {
+  margin: 0 0 var(--space-4);
+}
+
+/* La fecha y la hora de caducidad no se parten entre líneas (docs/diseno.md). */
+.instant {
+  white-space: nowrap;
+}
+
+.logout {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 44rem) {
+  .form {
+    padding: var(--space-4);
+  }
+}

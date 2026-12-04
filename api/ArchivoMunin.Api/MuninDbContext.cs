@@ -26,6 +26,8 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<ParliamentaryGroup> ParliamentaryGroups => Set<ParliamentaryGroup>();
     public DbSet<Position> Positions => Set<Position>();
     public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -213,6 +215,27 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             membership.HasOne(m => m.Source)
                 .WithMany()
                 .HasForeignKey(m => m.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Las cuentas internas del panel y sus sesiones (D-21). No son datos publicables.
+        modelBuilder.Entity<Account>(account =>
+        {
+            account.ToTable("accounts");
+            account.Property(a => a.Username).HasMaxLength(64);
+            account.HasIndex(a => a.Username).IsUnique();
+            account.Property(a => a.PasswordHash).HasMaxLength(255);
+        });
+
+        modelBuilder.Entity<AccountSession>(session =>
+        {
+            session.ToTable("account_sessions");
+            session.Property(s => s.TokenHash).HasColumnType("char(64)");
+            session.HasIndex(s => s.TokenHash).IsUnique();
+
+            session.HasOne(s => s.Account)
+                .WithMany(a => a.Sessions)
+                .HasForeignKey(s => s.AccountId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

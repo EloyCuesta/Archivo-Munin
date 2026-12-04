@@ -9,6 +9,13 @@ El contrato de la API: rutas, cuerpos, errores y códigos. La implementación es
 - **Nulos.** Un dato que falta llega como `null`, nunca como cadena vacía ni como 0 (`docs/fuentes-y-evidencias.md`).
 - **Solo lo publicado.** Las rutas públicas no devuelven borradores, datos retirados ni campos internos.
 - **Demo.** Cada objeto con datos lleva `isDemo`; la web lo usa para avisar de que es ficticio.
+- **Sesión.** Las rutas públicas (`/health`, `/people`, `/parties`, `/topics` y `/statements`) se leen sin sesión. Las demás exigen la de una cuenta del panel, también las que aún no existen: la API está cerrada por defecto (D-21). Ver «Autenticación».
+
+## Autenticación
+- **Entrar.** `POST /auth/login` con el usuario y la contraseña devuelve un token. Se crea una cuenta con `crear-cuenta` (`api/AGENTS.md`).
+- **Usar la sesión.** Cada petición lleva el token en la cabecera `Authorization: Bearer <token>`. La web lo hace desde el servidor; el navegador nunca llama a la API.
+- **Caducidad.** Una sesión dura 8 horas desde que se abre. `POST /auth/logout` la anula antes; también la anulan cambiar la contraseña de la cuenta o desactivarla.
+- **Sin sesión.** Una ruta que la exige responde 401 con `WWW-Authenticate: Bearer`. Sin token, el `title` es «Hace falta una sesión»; con uno que no vale, o que ha caducado o se ha cerrado, es «La sesión no vale» y la cabecera añade `error="invalid_token"`.
 
 ## Errores
 Siguen el estándar Problem Details (RFC 9457) con `Content-Type: application/problem+json` y el texto en español:
@@ -25,7 +32,10 @@ Siguen el estándar Problem Details (RFC 9457) con `Content-Type: application/pr
 | Código | Cuándo |
 | --- | --- |
 | 400 | Una búsqueda con un filtro mal escrito (`GET /statements`). El `detail` dice cuál y cómo escribirlo |
+| 401 | Falta la sesión o no vale (ver «Autenticación»), o `POST /auth/login` no ha podido abrirla. Sin sesión, también una ruta o un método que no existen: la API no dice qué existe a quien no ha entrado |
 | 404 | El recurso no existe o el identificador no tiene un formato válido |
+| 405 | Con sesión, un método que la ruta no admite |
+| 413 | `POST /auth/login` con un cuerpo de más de 4 KB |
 | 503 | `/health` no llega a la base de datos |
 
 ## Rutas
@@ -275,7 +285,28 @@ En el ejemplo, `statement` está recortado: llega completo, como en `statements[
 | 200 | La búsqueda es válida, coincida algo o no. Un `slug` que no existe, o con un formato imposible, da `total` 0 |
 | 400 | `from` o `to` no son una fecha `AAAA-MM-DD`, `from` es posterior a `to`, `q` pasa de 200 caracteres o no le queda ninguna palabra que buscar. El `detail` nombra el parámetro (`«from» no es una fecha válida…`) |
 
+### `POST /auth/login`
+Abre una sesión. Es la única ruta que escribe sin sesión. El nombre no distingue mayúsculas ni espacios a los lados.
+
+```json
+{ "username": "editora", "password": "…" }
+```
+
+| Respuesta | Cuerpo |
+| --- | --- |
+| 200 | `{"token":"…","expiresAt":"2026-12-04T00:42:22Z","username":"editora"}`, con `Cache-Control: no-store`. El token (43 caracteres base64url) solo se ve aquí: la base guarda su SHA-256. `expiresAt`, en ISO 8601 y UTC |
+| 401 | `title` «No se ha podido entrar». La misma respuesta si la cuenta no existe, la contraseña no coincide, la cuenta está desactivada o bloqueada, o falta un campo. Tras 5 fallos seguidos, la cuenta se bloquea 15 minutos, también para la contraseña buena |
+| 400 | El cuerpo no es JSON válido |
+
+### `GET /auth/session`
+Exige sesión. Devuelve la de la petición: `{"username":"editora","expiresAt":"2026-12-04T00:42:22Z"}`.
+
+### `POST /auth/logout`
+Exige sesión. Anula la de la petición y responde 204 sin cuerpo. Su token deja de valer al momento.
+
 ## Cómo se usa desde la web
 `web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar. Cuando existan las escrituras (T09), publicar, retirar o corregir un dato invalidará sus etiquetas.
 
 La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación de filtros se pide en la visita (D-20). Traduce los nombres de la URL de la web (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`) a los de la API. Antes revisa las fechas, para avisar con el nombre del campo («Desde», «Hasta») sin preguntar a la API. Un 400 de la API, que entonces solo puede deberse al texto, se muestra con su `detail` junto al formulario, con el campo «Texto» marcado.
+
+El panel (`web/lib/session.ts`) guarda el token en la cookie `munin_sesion` y llama a las rutas de `/auth` sin caché, con el token en `Authorization: Bearer` (D-21). Un 401 de `GET /auth/session` se muestra como sesión caducada o cerrada; cualquier otro error, como API que no responde.

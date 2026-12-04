@@ -35,6 +35,8 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Rectificación | Petición externa para corregir un dato, tramitada en el panel | Llega con T21 |
 | Demo | Dato ficticio de demostración, marcado y visible como tal | `IsDemo` |
 | Slug | Identificador estable de una persona, un partido o un tema en su URL pública | `Slug` |
-| Panel | La parte privada de la web donde se crean, revisan y publican datos | Llega con T07 |
+| Panel | La parte privada de la web donde se crean, revisan y publican datos. Hoy solo se entra y se sale; los formularios llegan con T08 y T09 | `web/app/panel/` |
+| Cuenta interna | La de una persona del equipo que entra en el panel. No es un dato publicable | `Account`, tabla `accounts`; se crea con `crear-cuenta` |
+| Sesión | El acceso abierto al entrar en el panel: dura 8 horas o hasta que se cierra | `AccountSession`, tabla `account_sessions`; cookie `munin_sesion` |
 | Roadmap | La vista con el avance de un plan: `/roadmap` para las 25 tareas de la beta y `/roadmap/cantabria` para las 12 del piloto de Cantabria | `web/app/roadmap/` |
 | Piloto de Cantabria | La ampliación de la web al Parlamento de Cantabria, con su propio plan (`Calendario_Cantabria.md`) y su propio roadmap | Tareas CANXX |

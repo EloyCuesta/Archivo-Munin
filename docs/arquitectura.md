@@ -20,10 +20,19 @@ Navegador ──► web (Next.js, :3000) ──► API (ASP.NET Core, :5080) ─
 3. La API consulta MySQL con EF Core, filtra lo que no es público y responde JSON.
 4. La web pinta el resultado o un estado claro si falta el dato o la API no responde.
 
-El navegador nunca llama directamente a la API pública por ahora: todo pasa por los componentes de servidor. Si en el futuro hace falta (por ejemplo, para el panel), se documentará aquí con su política de CORS y autenticación.
+El navegador nunca llama directamente a la API: todo pasa por el servidor de la web. Por eso la API no tiene CORS.
+
+## Sesión del panel
+```
+Navegador ──cookie munin_sesion──► web (/panel) ──Authorization: Bearer──► API (/auth/…) ──► account_sessions
+```
+- **Entre el navegador y la web:** la cookie `munin_sesion`, `httpOnly`, `SameSite=Lax` y solo para `/panel`. El JavaScript de la página no la ve, y no viaja a las páginas públicas.
+- **Entre la web y la API:** el mismo token en `Authorization: Bearer`, desde el servidor de la web (`web/lib/session.ts`). La API no usa cookies.
+- **Quién decide:** la API, en cada petición, sin caché. `web/proxy.ts` solo manda a «Entrar» a quien no tiene la cookie, para que el 307 funcione sin JavaScript.
+- **Escrituras:** toda ruta de la API exige sesión salvo las públicas, abiertas una a una, y la API no arranca si queda abierta una que escribe (D-21).
 
 ## API por dentro
-Hoy es una sola capa: `Program.cs` declara las rutas y usa `MuninDbContext` directamente. Es suficiente mientras las rutas solo leen. Cuando llegue la lógica de escritura (T08 y T09: validación, publicación, historial), se separará en casos de uso para que las reglas no queden repartidas entre rutas; la decisión se anotará en `docs/decisiones.md`.
+Hoy es una sola capa: `Program.cs` declara las rutas y usa `MuninDbContext` directamente. Es suficiente mientras las rutas solo leen o, como las de la sesión (`api/ArchivoMunin.Api/Panel/`), solo tocan las cuentas. Cuando llegue la lógica de escritura (T08 y T09: validación, publicación, historial), se separará en casos de uso para que las reglas no queden repartidas entre rutas; la decisión se anotará en `docs/decisiones.md`.
 
 ## Configuración por entorno
 | Entorno | Web | API | Base |

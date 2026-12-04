@@ -29,13 +29,17 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `app/partidos/page.tsx` | El listado de partidos, pedido en cada visita |
 | `app/partidos/[slug]/` | La ficha de un partido (`page.tsx`), con las personas cuya pertenencia consta, y su pantalla de error (`error.tsx`) |
 | `app/buscar/` | La búsqueda de declaraciones (`page.tsx`, con `search.module.css`): el formulario GET y los resultados, pedidos en cada visita. `results-heading.tsx` lleva la vista y el foco a «Resultados» cuando cambia la búsqueda sin recargar |
+| `app/panel/` | El panel privado (D-21): `app/panel/entrar/page.tsx` con su Server Action (`app/panel/entrar/actions.ts`), `page.tsx` con la sesión y «Cerrar sesión» (`actions.ts`), `layout.tsx` (sin indexar) y `panel.module.css`. No se enlaza desde la navegación pública |
+| `proxy.ts` | Lleva a `/panel/entrar`, con un 307, a quien abre el panel sin la cookie de sesión. Solo mira la cookie: si la sesión vale lo decide la API |
 | `app/not-found.tsx` | La página 404 de toda la web |
 | `lib/api.ts` | `apiUrl()`: la URL de la API, configurable con `API_URL` |
 | `lib/people.ts` | Los tipos de las personas, `listPeople()` (etiqueta `personas`) y `getPerson()` (etiqueta `persona:{slug}`), con caché |
 | `lib/topics.ts` | El tipo de los temas y `listTopics()` (etiqueta `temas`), con caché |
 | `lib/statements.ts` | `searchStatements()`: la búsqueda, sin caché. Devuelve el resultado o el motivo de un 400 |
 | `lib/parties.ts` | Los tipos de los partidos, `listParties()` (etiqueta `partidos`) y `getParty()` (etiqueta `partido:{slug}`), con caché |
-| `lib/format.ts` | `formatDate()`: fechas de la API en `es-ES` («15 ene 2026») |
+| `lib/format.ts` | `formatDate()`: fechas de la API en `es-ES` («15 ene 2026»); `formatDateTime()`: un instante en hora peninsular («4 dic 2026 a las 20:25») |
+| `lib/session.ts` | La sesión del panel, solo en el servidor (`server-only`): `readSession()`, `logIn()` y `logOut()`. Llama a `/auth` sin caché con `Authorization: Bearer` y guarda el token en la cookie |
+| `lib/session-cookie.ts` | El nombre de la cookie, aparte para que `proxy.ts` no cargue `lib/session.ts` |
 
 ## Datos
 - Los componentes de servidor piden los datos a la API con `apiUrl()`. Nada de URL de la API escritas a mano.
@@ -43,6 +47,11 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 - **Páginas que deben dar 404 de verdad** (como la ficha): con Cache Components, un `notFound()` dentro de `<Suspense>` llega cuando la respuesta ya empezó y sale con código 200. Para que sea un 404 real, la página lee `params` y sus datos fuera de `<Suspense>`, los datos van con `"use cache"` (vida de al menos cinco minutos, como el perfil `minutes`), exporta `generateStaticParams` con al menos un valor (un marcador que nunca es válido, para no llamar a la API al compilar), `ensureStatic = "navigation"` (la primera visita espera a la página completa) e `instant = false` (navegar a ella espera, en lugar de mostrar un esqueleto). Si los datos no existen, `notFound()` también en `generateMetadata`. Ejemplo: `app/politicos/[slug]/page.tsx`.
 - Una petición fallida se muestra como un estado claro («La API no responde…»), nunca como una página rota. En las páginas con caché, el error se lanza (no se guarda en caché) y lo recoge su `error.tsx`, que en esta versión recibe `retry`. En un listado, el componente que lo pide lo captura y muestra `ApiUnavailable` en su lugar.
 - Lo que no llega de la API no se inventa: se muestran «Sin dato publicado» o «Pendiente de revisar», según `docs/fuentes-y-evidencias.md`.
+
+## Panel
+- La sesión se comprueba con la API en cada visita, sin caché (`readSession()`), en una página que llama a `connection()` e `instant = false`, como los listados. Nada que dependa de la sesión va con `"use cache"`: una sesión cerrada tiene que dejar de valer en la petición siguiente.
+- El token solo lo leen y escriben `lib/session.ts` (en el servidor) y el navegador como cookie `httpOnly`. Nunca va a un componente de cliente, a la URL ni al registro.
+- Lo que escribe (entrar, salir y, desde T08, los formularios) es una Server Action que vuelve a leer la sesión: no se fía de lo que haya comprobado la página. La API exige la sesión de todos modos (D-21).
 
 ## Estilos
 - Solo tokens de `app/tokens.css`: ningún color, tamaño ni radio escrito a mano en un módulo CSS. Si falta un token, se añade allí y en `docs/diseno.md`.
@@ -68,8 +77,12 @@ Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscu
 - Chromium da `box-sizing: content-box` a los campos de fecha: con `width: 100%` y relleno, desbordan. Los campos de un formulario llevan `box-sizing: border-box`.
 - El componente Form de Next.js sube al principio de la página en cada envío (`scroll` vale `true` por defecto). En la búsqueda va con `scroll={false}`.
 - Con Cache Components, un `redirect()` en una página como `/buscar` no sale como 307: la respuesta ya ha empezado, llega con código 200 y la redirección la hace el JavaScript del navegador. Sin JavaScript, la página queda vacía. Si una redirección tiene que funcionar sin JavaScript, no va en la página.
+- Con Cache Components, `useActionState` no sirve sin JavaScript: tras el envío, la página que llega no trae el estado de la acción (solo va en los datos de React) y el aviso no se ve. Una Server Action que tiene que avisar redirige a la página con el motivo en la URL, y la página lo pinta con un texto fijo de una lista, sin copiar lo que trae la URL (`app/panel/entrar/`). Un `redirect()` dentro de una Server Action sí funciona sin JavaScript (303).
+- Tras una redirección, Next.js vuelve a crear la página: un aviso que llega así va con `role="alert"`, que se anuncia al aparecer, aunque no sea un error (`app/panel/entrar/page.tsx`).
+- Los avisos que elige un parámetro de la URL se buscan en un `Map`, no en un objeto: con un objeto, `?error=constructor` encuentra una propiedad heredada (`app/panel/entrar/page.tsx`).
 - Un aviso con `role="status"` solo se anuncia bien si es el mismo nodo y cambia su texto. Un componente de servidor que unas veces devuelve un elemento suelto y otras un fragmento cambia la estructura y React lo vuelve a crear: el aviso va fuera de esas ramas, siempre en el mismo sitio (`app/buscar/page.tsx`).
 - Tipos como `LayoutProps` o `PageProps` los genera Next.js en la carpeta .next/types, que no está en Git. Por eso la comprobación de tipos es `npm run typecheck` y no `tsc` a secas: en un clon limpio, `tsc` solo falla.
+- En producción (`npm run build` y `next start`), la cookie del panel es `Secure`: el navegador la acepta por HTTPS y en `http://localhost`, pero no por HTTP desde otra dirección (una IP de la red, un nombre de Docker). Ahí, entrar vuelve a «Entrar» sin aviso. Prueba el panel en `localhost` o con HTTPS.
 - `web/.gitignore` ignora `.env*`: la configuración local de la web va en `web/.env.local`, que no se sube.
 - `/roadmap` y `/roadmap/cantabria` se generan al compilar: en producción muestran el JSON del commit desplegado.
 - Si `next dev` dice «Another next dev server is already running», hay otro servidor de esta carpeta en marcha (quizá de otra sesión): úsalo o páralo, pero no lances un segundo.

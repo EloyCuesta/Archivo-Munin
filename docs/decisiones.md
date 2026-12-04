@@ -177,6 +177,24 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El filtro por partido carga en memoria las citas candidatas y las pertenencias de sus personas. Con la muestra de la beta, unos cientos de citas, es inmediato; si el archivo crece mucho, habrá que guardar el partido de cada cita o calcularlo en SQL.
   - Filtrar por grupo parlamentario no entra: el calendario no lo pide. Usaría la misma regla.
 
+## D-21 · Panel con cuentas internas y API cerrada por defecto
+*3 dic 2026 · T07*
+- **Contexto.** T07 protege el panel: una petición directa sin credenciales no puede crear, modificar ni publicar datos. Aún no hay rutas que escriban datos; llegan con T08 y T09 y tienen que nacer protegidas.
+- **Decisión.**
+  - **Cuentas.** Tabla `accounts`: nombre en minúsculas (`[a-z0-9._-]`, de 3 a 64) y el hash de la contraseña. El hash es PBKDF2 con `PasswordHasher` de ASP.NET Core Identity, que ya trae el framework: no hay dependencia nueva. Una sola clase de cuenta, sin roles («Pendiente»).
+  - **`crear-cuenta`.** La cuenta se crea, y su contraseña se cambia, con `dotnet run --project api/ArchivoMunin.Api -- crear-cuenta nombre`. Pide la contraseña dos veces por el terminal sin mostrarla, exige al menos 12 caracteres y guarda solo el hash. Ninguna contraseña pasa por el `.env`, los argumentos, Git ni el registro. Sobre una cuenta que existe, cambia la contraseña, la desbloquea, la deja activa y cierra sus sesiones.
+  - **Sesiones.** `POST /auth/login` devuelve un token aleatorio de 32 bytes; la base guarda solo su SHA-256 (`account_sessions`). Una sesión dura 8 horas desde que se abre, se use o no, y `POST /auth/logout` la anula. Una cuenta desactivada pierde sus sesiones abiertas.
+  - **Intentos fallidos.** Cualquier fallo da la misma respuesta (401), y sin cuenta que comprobar se verifica un hash ficticio para tardar lo mismo: no se revela qué cuentas existen. Tras 5 fallos seguidos, la cuenta se bloquea 15 minutos. Cada intento se cuenta como fallo antes de comprobar la contraseña, en una transacción corta (`SELECT … FOR UPDATE`), y se descuenta si acierta: peticiones en paralelo no pasan de 5, y la comprobación, que es lo que tarda, se hace sin bloquear la fila. Si los intentos sobre una cuenta esperasen a los anteriores, dos peticiones a la vez revelarían que existe. Un intento que se corta a medias cuenta como fallo.
+  - **Cerrado por defecto.** La política por defecto de ASP.NET Core exige una sesión válida en toda ruta. Las públicas se abren expresamente con `AllowAnonymous`, en un grupo de `Program.cs`. Al arrancar, `EndpointGuard` comprueba que ninguna ruta que no sea GET o HEAD quede abierta; si la hay, la API no arranca. La única excepción marcada es entrar (`AllowAnonymousWrite`). Las rutas de T08 y T09 nacen protegidas sin hacer nada.
+  - **Web.** La web guarda el token en la cookie `munin_sesion`: `httpOnly`, `SameSite=Lax`, solo para `/panel` y, en producción, solo por HTTPS. Caduca con la sesión. Lo envía a la API en `Authorization: Bearer` desde el servidor, nunca desde el navegador, así que la API no necesita CORS ni cookies propias. `proxy.ts` manda a `/panel/entrar` a quien no tiene la cookie (307, funciona sin JavaScript); si la sesión vale, lo decide la API en cada petición, sin caché. Entrar y salir son Server Actions, con la comprobación de origen de Next.js contra CSRF.
+- **Consecuencias.**
+  - Sin sesión, una ruta que no existe, o un método que la ruta no admite, responde 401 y no 404 o 405: la API no dice qué existe a quien no ha entrado.
+  - Una comprobación de autorización por ruta de escritura sigue haciendo falta: la política por defecto exige una sesión, no un permiso concreto. Si llegan roles, cada ruta pedirá el suyo.
+  - Con la API caída, salir borra la cookie pero no anula la sesión, que vale hasta que caduca. La web lo avisa.
+  - Las sesiones caducadas y cerradas se quedan en la tabla («Pendiente»).
+  - El bloqueo permite a cualquiera bloquear una cuenta durante 15 minutos si sabe su nombre. Es el precio de frenar las pruebas de contraseñas.
+  - Con una contraseña mala, una cuenta que existe tarda unos milisegundos más que una que no existe, porque se guarda el intento. Se acepta: medirlo exige muchas peticiones, y cada cinco bloquean la cuenta.
+
 ## Pendiente
 - Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
@@ -189,3 +207,6 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
 - Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Antes de T12; la fila de T09 no lo incluye (`docs/fuentes-y-evidencias.md`).
 - Cómo se buscan las siglas de dos letras (D-20): bajar `innodb_ft_min_token_size` a 2 y reconstruir el índice, o buscar los términos cortos de otra forma. Antes de T12, con los textos reales.
+- Roles en el panel (quién prepara, quién revisa y quién publica) y si cada ruta de escritura exige uno (D-21). Antes de T09, que separa la revisión de la publicación.
+- Cómo se desactiva una cuenta sin tocar la base, y si se limpian las sesiones caducadas y cerradas (D-21).
+- Cómo se sirve el panel en producción: HTTPS obligatorio para la cookie, la API en modo `Production` (en `Development` responde a un JSON roto con la traza del error) y si la API queda accesible solo desde la web (D-21). En T23.

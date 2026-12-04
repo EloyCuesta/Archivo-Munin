@@ -1,4 +1,5 @@
 using ArchivoMunin.Api;
+using ArchivoMunin.Api.Panel;
 using ArchivoMunin.Api.Public;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,14 +7,30 @@ using Microsoft.EntityFrameworkCore;
 // Las variables de entorno que ya existan tienen prioridad sobre el archivo.
 var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.BaseDirectory);
 
-// «cargar-demo» aplica las migraciones pendientes, carga la demo y termina sin servir la API.
+// Dos comandos que aplican las migraciones pendientes, hacen su trabajo y terminan sin servir
+// la API: «cargar-demo» carga la demo y «crear-cuenta nombre» crea una cuenta del panel o
+// cambia su contraseña. Cada uno se queda con sus argumentos y pasa el resto al host.
 const string LoadDemoCommand = "cargar-demo";
-var loadDemo = args.Length > 0 && args[0] == LoadDemoCommand;
+var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name ? args[0] : null;
+if (command == CreateAccountCommand.Name && args.Length < 2)
+{
+    Console.Error.WriteLine(CreateAccountCommand.Usage);
+    Environment.ExitCode = 1;
+    return;
+}
 
-var builder = WebApplication.CreateBuilder(loadDemo ? args[1..] : args);
+var builder = WebApplication.CreateBuilder(command switch
+{
+    LoadDemoCommand => args[1..],
+    CreateAccountCommand.Name => args[2..],
+    _ => args,
+});
 
 builder.Services.AddDbContext<MuninDbContext>(options =>
     options.UseMySQL(DatabaseConnection.FromConfiguration(builder.Configuration)));
+
+// Cerrada por defecto: toda ruta exige una sesión del panel salvo las que se abren abajo (D-21).
+builder.Services.AddPanelSecurity();
 
 var app = builder.Build();
 
@@ -34,7 +51,7 @@ else
 
 app.Logger.LogInformation("Base de datos: {Destino}.", DatabaseConnection.Describe(builder.Configuration));
 
-if (loadDemo)
+if (command == LoadDemoCommand)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
@@ -50,9 +67,23 @@ if (loadDemo)
     return;
 }
 
+if (command == CreateAccountCommand.Name)
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
+    Environment.ExitCode = await CreateAccountCommand.RunAsync(db, args[1]);
+    return;
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Las rutas públicas, que se leen sin sesión. Solo de lectura: EndpointGuard lo comprueba.
+var publicRoutes = app.MapGroup("").AllowAnonymous();
+
 // Responde 200 si la API llega a MySQL y 503 si no puede conectarse.
 // El motivo de un fallo va al registro de la API, no a la respuesta.
-app.MapGet("/health", async (MuninDbContext db, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
+publicRoutes.MapGet("/health", async (MuninDbContext db, ILoggerFactory loggerFactory, CancellationToken cancellationToken) =>
 {
     var databaseReachable = false;
     try
@@ -76,10 +107,24 @@ app.MapGet("/health", async (MuninDbContext db, ILoggerFactory loggerFactory, Ca
         : Results.Json(body, statusCode: StatusCodes.Status503ServiceUnavailable);
 });
 
-app.MapPublicPeople();
-app.MapPublicParties();
-app.MapPublicTopics();
-app.MapPublicStatements();
+publicRoutes.MapPublicPeople();
+publicRoutes.MapPublicParties();
+publicRoutes.MapPublicTopics();
+publicRoutes.MapPublicStatements();
+
+// Las del panel: entrar, la sesión y salir.
+app.MapAuth();
+
+// Si una ruta que escribe ha quedado abierta sin sesión, la API no arranca.
+var openWrites = EndpointGuard.OpenWrites(app);
+if (openWrites.Count > 0)
+{
+    app.Logger.LogCritical(
+        "La API no arranca: estas rutas escriben y no piden sesión: {Rutas}. Quita su AllowAnonymous o, si de verdad deben ser públicas, márcalas con AllowAnonymousWrite y explica por qué (D-21).",
+        string.Join("; ", openWrites));
+    Environment.ExitCode = 1;
+    return;
+}
 
 app.Run();
 
