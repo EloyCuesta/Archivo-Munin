@@ -6,7 +6,7 @@ namespace ArchivoMunin.Api.Panel;
 
 /// <summary>
 /// Los tokens de sesión: 32 bytes aleatorios en base64url (43 caracteres). La base guarda solo
-/// su SHA-256, así que quien lea la base no puede usar las sesiones abiertas (D-21).
+/// su SHA-256, así que quien lea la base no puede usar las sesiones abiertas (D-23).
 /// </summary>
 public static class SessionTokens
 {

@@ -1,7 +1,7 @@
 namespace ArchivoMunin.Api.Model;
 
 /// <summary>
-/// Una cuenta interna del panel (D-21). No es un dato publicable: no tiene fuente ni
+/// Una cuenta interna del panel (D-23). No es un dato publicable: no tiene fuente ni
 /// <c>IsDemo</c>, y ninguna ruta pública la devuelve. Se crea y se cambia su contraseña con el
 /// comando <c>crear-cuenta</c>.
 /// </summary>

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ArchivoMunin.Api.Panel;
 
 /// <summary>
-/// <c>crear-cuenta nombre</c>: crea una cuenta del panel o cambia su contraseña (D-21). La
+/// <c>crear-cuenta nombre</c>: crea una cuenta del panel o cambia su contraseña (D-23). La
 /// contraseña se pide por el terminal, sin mostrarla, y solo se guarda su hash: no pasa por el
 /// <c>.env</c>, los argumentos ni el registro.
 /// </summary>

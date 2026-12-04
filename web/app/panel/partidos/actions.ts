@@ -8,7 +8,7 @@ import { leaveOnFailure, readId, readSource, text } from "../_lib/actions";
 import { partyApiFields, sourceFieldNames } from "../_lib/fields";
 
 /*
- * Las acciones de los formularios de partidos (D-22). Como «Entrar», avisan con un código en
+ * Las acciones de los formularios de partidos (D-24). Como «Entrar», avisan con un código en
  * la URL y no con useActionState, para que funcionen también sin JavaScript (web/AGENTS.md).
  * La API exige la sesión en cada llamada: si ya no vale, se vuelve a «Entrar».
  */

@@ -90,7 +90,7 @@ export type PublicPerson = {
   slug: string;
   fullName: string;
   isDemo: boolean;
-  /** La fuente que acredita el nombre (D-22), con su referencia. */
+  /** La fuente que acredita el nombre (D-24), con su referencia. */
   source: PublicSource | null;
   reference: string | null;
   positions: PublicPosition[];

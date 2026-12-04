@@ -16,7 +16,7 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `ArchivoMunin.Api/Migrations/` | El esquema, generado por `dotnet ef` |
 | `ArchivoMunin.Api/DemoData.cs` | Los datos ficticios de `cargar-demo` y el recuento de filas |
 | `ArchivoMunin.Api/Texts.cs` | `WithoutAccents`: un texto sin tildes, para la búsqueda y para generar enlaces |
-| `ArchivoMunin.Api/Panel/` | El panel (D-21): `SessionAuthentication.cs` (el esquema `Sesion`, que lee el token de `Authorization: Bearer`, y la política que exige sesión en toda ruta), `EndpointGuard.cs` (la comprobación de arranque y `AllowAnonymousWrite`), `AuthEndpoints.cs` (entrar, la sesión y salir, con el bloqueo por intentos), `Accounts.cs` (nombre, contraseña y hash), `SessionTokens.cs` (crear un token y su SHA-256) y `CreateAccountCommand.cs` (el comando `crear-cuenta`). Desde T08 (D-22), las rutas que editan el directorio: `PartiesPanelEndpoints.cs` (partidos), `PeoplePanelEndpoints.cs` (personas) y `DirectoryEditing.cs` (sus reglas comunes: textos, fuente, enlace y los errores por campo) |
+| `ArchivoMunin.Api/Panel/` | El panel (D-23): `SessionAuthentication.cs` (el esquema `Sesion`, que lee el token de `Authorization: Bearer`, y la política que exige sesión en toda ruta), `EndpointGuard.cs` (la comprobación de arranque y `AllowAnonymousWrite`), `AuthEndpoints.cs` (entrar, la sesión y salir, con el bloqueo por intentos), `Accounts.cs` (nombre, contraseña y hash), `SessionTokens.cs` (crear un token y su SHA-256) y `CreateAccountCommand.cs` (el comando `crear-cuenta`). Desde T08 (D-24), las rutas que editan el directorio: `PartiesPanelEndpoints.cs` (partidos), `PeoplePanelEndpoints.cs` (personas) y `DirectoryEditing.cs` (sus reglas comunes: textos, fuente, enlace y los errores por campo) |
 | `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas: `PeopleEndpoints.cs` (personas), `PartiesEndpoints.cs` (partidos), `TopicsEndpoints.cs` (temas), `StatementsEndpoints.cs` (la búsqueda de declaraciones y la lectura de las publicadas, que comparte con la ficha), `Affiliations.cs` (el grupo y el partido de una fecha, D-18), `Slugs.cs` (el formato válido de un identificador y cómo se genera del nombre) y `Ordering.cs` (el orden alfabético español de los listados) |
 
 ## Configuración
@@ -43,7 +43,7 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `PUT /panel/parties/{id}` y `PUT /panel/people/{id}` | Con sesión. Guarda los cambios: `200`, o `400` por campo. Un enlace publicado no cambia y la fuente no se puede quitar. `409` si otra petición lo ha cambiado mientras tanto |
 | `POST /panel/parties/{id}/publish` y `POST /panel/people/{id}/publish` | Con sesión. Publica: `200`, `400` si no tiene fuente, o `409` como el anterior |
 
-Las rutas de la tabla hasta `/statements` son públicas; el resto exige sesión. Sin ella, la API responde 401 a cualquier otra ruta, exista o no (D-21).
+Las rutas de la tabla hasta `/statements` son públicas; el resto exige sesión. Sin ella, la API responde 401 a cualquier otra ruta, exista o no (D-23).
 
 El contrato completo (cuerpos, campos, errores y códigos) está en `docs/api.md`.
 - Las rutas públicas viven en `ArchivoMunin.Api/Public/`, una clase estática por recurso con su `Map…` y sus `record` de respuesta. Las respuestas son proyecciones (`Select`) a esos `record`, nunca entidades: así no se escapan campos internos.
@@ -63,12 +63,12 @@ dotnet ef database update --project api/ArchivoMunin.Api
 
 ## Reglas que no se rompen
 - **Origen de cada dato.** Todo lo que se publica conserva su fuente: URL, fecha del hecho, fecha de consulta y referencia (`docs/fuentes-y-evidencias.md`).
-- **Publicar exige fuente.** Las restricciones `ck_statements_published_has_source`, `ck_parties_published_has_source` y `ck_people_published_has_source` lo impiden en la base. La API lo comprueba en partidos y personas (D-22) y lo comprobará en las citas (T09). No las quites.
-- **Borradores privados.** Una ruta pública nunca devuelve borradores ni datos retirados, ni lo que depende de una persona o un partido en borrador: sus citas, sus pertenencias (D-22).
+- **Publicar exige fuente.** Las restricciones `ck_statements_published_has_source`, `ck_parties_published_has_source` y `ck_people_published_has_source` lo impiden en la base. La API lo comprueba en partidos y personas (D-24) y lo comprobará en las citas (T09). No las quites.
+- **Borradores privados.** Una ruta pública nunca devuelve borradores ni datos retirados, ni lo que depende de una persona o un partido en borrador: sus citas, sus pertenencias (D-24).
 - **Esquema.** Solo con migraciones nuevas; una migración que ya está en `main` no se edita. Tablas en minúsculas con `ToTable` y longitudes explícitas en los textos indexados (`docs/modelo-de-datos.md`).
 - **Fechas.** Las de calendario son `DateOnly` (columna `date`); las de alta y cambio, `DateTime` en UTC, y las pone `MuninDbContext` al guardar.
 - **Demo.** Los datos ficticios solo entran con `cargar-demo`, llevan `IsDemo` y la carga es repetible sin duplicar.
-- **Escrituras.** Toda escritura exige una sesión del panel, también las peticiones directas. La API está cerrada por defecto y no arranca si una ruta que no es GET o HEAD queda abierta (`EndpointGuard`). No uses `AllowAnonymous` fuera del grupo de rutas públicas; `AllowAnonymousWrite` es solo para entrar (D-21).
+- **Escrituras.** Toda escritura exige una sesión del panel, también las peticiones directas. La API está cerrada por defecto y no arranca si una ruta que no es GET o HEAD queda abierta (`EndpointGuard`). No uses `AllowAnonymous` fuera del grupo de rutas públicas; `AllowAnonymousWrite` es solo para entrar (D-23).
 - **Secretos.** El registro lleva el id de la cuenta, nunca el nombre que se escribió al entrar, la contraseña, su hash ni el token. Las contraseñas solo entran por `crear-cuenta` y por `POST /auth/login`.
 
 ## Trampas y decisiones
@@ -80,9 +80,9 @@ dotnet ef database update --project api/ArchivoMunin.Api
 - Al cambiar una columna existente, la migración que genera el proveedor no escribe su intercalación (`UseCollation`): sale un `MODIFY` sin `COLLATE` y la columna no cambia. Revisa el SQL y, si hace falta, escribe el `ALTER TABLE … MODIFY … COLLATE` a mano, en `Up` y en `Down` (`TemasYBusqueda`).
 - `cargar-demo` y `crear-cuenta` cortan sus argumentos antes de pasarlos al host: añade otros comandos de la misma forma, no como `--opciones`.
 - Sin `AllowAnonymous`, la política por defecto también se aplica a lo que no casa con ninguna ruta: sin sesión, una ruta inexistente, un método no admitido o un `Content-Type` que la ruta no acepta dan 401, no 404, 405 o 415.
-- El panel nunca cambia una fuente que ya existe: si los datos del formulario no coinciden con la actual, crea otra (`DirectoryEditing.Resolve`). Puede citarla otra fila, y su fecha de consulta vale para todo lo que la cita (D-18, D-22).
+- El panel nunca cambia una fuente que ya existe: si los datos del formulario no coinciden con la actual, crea otra (`DirectoryEditing.Resolve`). Puede citarla otra fila, y su fecha de consulta vale para todo lo que la cita (D-18, D-24).
 - `ExecuteUpdateAsync` no pasa por `SaveChanges`, así que `MuninDbContext` no pone `UpdatedAt`: ponlo en la misma orden (`AuthEndpoints.LogOut`).
-- En `parties` y `people`, `UpdatedAt` es el control de concurrencia: un guardado que leyó la fila antes de que otra petición la cambiara no la pisa (`DbUpdateConcurrencyException`, 409). Un cambio por SQL en esas tablas también debe cambiar `UpdatedAt`, o un guardado del panel que ya la había leído lo pisará sin avisar (D-22).
+- En `parties` y `people`, `UpdatedAt` es el control de concurrencia: un guardado que leyó la fila antes de que otra petición la cambiara no la pisa (`DbUpdateConcurrencyException`, 409). Un cambio por SQL en esas tablas también debe cambiar `UpdatedAt`, o un guardado del panel que ya la había leído lo pisará sin avisar (D-24).
 - Un choque con un índice único llega como `DbUpdateException` con un `MySqlException` 1062 dentro, cuyo mensaje nombra el índice: `DirectoryEditing.Duplicate` lo traduce al campo. Cualquier otro error de la base se deja subir, en lugar de presentarlo como un dato que corregir.
 - `PasswordHasher` y la autenticación vienen con el framework de ASP.NET Core (`Microsoft.AspNetCore.App`): no hace falta ningún paquete NuGet.
 

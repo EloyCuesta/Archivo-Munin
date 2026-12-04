@@ -42,7 +42,7 @@ internal sealed class FormErrors
 /// <summary>Una fuente leída del formulario y ya comprobada.</summary>
 internal sealed record SourceData(string Url, string Title, string? Publisher, DateOnly? PublishedOn, DateOnly AccessedOn);
 
-/// <summary>Las reglas comunes de los formularios de partidos y personas (D-22).</summary>
+/// <summary>Las reglas comunes de los formularios de partidos y personas (D-24).</summary>
 internal static class DirectoryEditing
 {
     public const int MaxReferenceLength = 200;
@@ -65,7 +65,7 @@ internal static class DirectoryEditing
 
     /// <summary>
     /// La respuesta cuando otra petición ha cambiado el registro desde que esta lo leyó (por
-    /// ejemplo, lo ha publicado): no se guarda nada (D-22).
+    /// ejemplo, lo ha publicado): no se guarda nada (D-24).
     /// </summary>
     public static IResult Conflict(string record) => Results.Problem(
         statusCode: StatusCodes.Status409Conflict,
@@ -171,7 +171,7 @@ internal static class DirectoryEditing
     /// <summary>
     /// Si el formulario trae una fuente distinta de la actual, su fecha de consulta no puede ser
     /// anterior a la de la actual: lo que se consultó antes no puede sustituir a lo comprobado
-    /// después, y el formulario trae rellena la fecha de la fuente actual (D-22).
+    /// después, y el formulario trae rellena la fecha de la fuente actual (D-24).
     /// </summary>
     public static void CheckReplacement(FormErrors errors, Source? current, SourceData? data)
     {

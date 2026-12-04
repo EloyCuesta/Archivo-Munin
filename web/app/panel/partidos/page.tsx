@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // Como el resto del panel: se pide a la API en cada visita, sin caché, y la página espera a
-// tenerlo (D-21 y D-22).
+// tenerlo (D-23 y D-24).
 export const instant = false;
 
 export default async function PanelPartiesPage() {

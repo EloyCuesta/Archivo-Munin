@@ -24,7 +24,7 @@ namespace ArchivoMunin.Api.Migrations
                 nullable: true);
 
             // Escrito a mano: las filas que ya existen pasan a borrador, porque no tienen la
-            // fuente que exige publicar (D-22). cargar-demo publica las de demostración.
+            // fuente que exige publicar (D-24). cargar-demo publica las de demostración.
             migrationBuilder.AddColumn<string>(
                 name: "Status",
                 table: "people",
@@ -47,7 +47,7 @@ namespace ArchivoMunin.Api.Migrations
                 nullable: true);
 
             // Escrito a mano: las filas que ya existen pasan a borrador, porque no tienen la
-            // fuente que exige publicar (D-22). cargar-demo publica las de demostración.
+            // fuente que exige publicar (D-24). cargar-demo publica las de demostración.
             migrationBuilder.AddColumn<string>(
                 name: "Status",
                 table: "parties",

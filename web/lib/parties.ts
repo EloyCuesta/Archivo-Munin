@@ -23,7 +23,7 @@ export type PublicPartyPerson = {
 
 /**
  * La ficha pública de un partido, como la devuelve GET /parties/{slug} (docs/api.md).
- * `source` y `reference` acreditan el nombre y las siglas (D-22).
+ * `source` y `reference` acreditan el nombre y las siglas (D-24).
  */
 export type PublicPartyDetail = PublicParty & {
   source: PublicSource | null;

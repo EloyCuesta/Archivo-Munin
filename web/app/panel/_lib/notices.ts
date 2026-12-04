@@ -1,7 +1,7 @@
 import { fieldOrder, limits, sourceFieldNames } from "./fields";
 
 /**
- * Los avisos de los formularios de partidos y personas (D-22). Las acciones redirigen con un
+ * Los avisos de los formularios de partidos y personas (D-24). Las acciones redirigen con un
  * código (`?error=` o `?guardado=`) y la página busca su texto aquí: lo que traiga la URL nunca
  * se copia en la página. Son `Map` para que «constructor» no encuentre nada heredado
  * (web/AGENTS.md, «Trampas»).

@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 namespace ArchivoMunin.Api.Panel;
 
 /// <summary>
-/// La autenticación del panel (D-21): la web envía el token de la sesión en
+/// La autenticación del panel (D-23): la web envía el token de la sesión en
 /// <c>Authorization: Bearer</c> y la API lo busca en <c>account_sessions</c>. Toda ruta exige
 /// sesión salvo las que se abren con <c>AllowAnonymous</c>: la API está cerrada por defecto.
 /// </summary>

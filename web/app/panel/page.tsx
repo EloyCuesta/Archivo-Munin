@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // La sesión se comprueba con la API en cada visita, sin caché: la página espera a saberlo
-// en lugar de mostrar antes un texto de espera (D-19 y D-21).
+// en lugar de mostrar antes un texto de espera (D-19 y D-23).
 export const instant = false;
 
 export default async function PanelPage() {

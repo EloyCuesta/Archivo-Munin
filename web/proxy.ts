@@ -4,7 +4,7 @@ import { SESSION_COOKIE } from "@/lib/session-cookie";
 /**
  * Quien abre el panel sin la cookie de sesión va a «Entrar», con un 307 que funciona también
  * sin JavaScript. Solo mira si la cookie está: si la sesión vale lo decide la API en cada
- * petición (D-21).
+ * petición (D-23).
  */
 export function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === "/panel/entrar" || request.cookies.has(SESSION_COOKIE)) {

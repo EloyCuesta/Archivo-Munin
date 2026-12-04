@@ -3,7 +3,7 @@ import { apiUrl } from "./api";
 import { readSessionToken } from "./session";
 
 /**
- * Las llamadas del panel a las rutas privadas de la API (`/panel/*`, D-22), con el token de la
+ * Las llamadas del panel a las rutas privadas de la API (`/panel/*`, D-24), con el token de la
  * cookie en `Authorization: Bearer` y sin caché: lo que se edita se lee siempre de la base.
  */
 

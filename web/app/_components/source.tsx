@@ -88,7 +88,7 @@ export function Origin({
 
 /**
  * Bajo el título de una ficha, de dónde salen el nombre (y las siglas) de la persona o el
- * partido (D-22): la fuente enlazada, la referencia y la fecha de consulta. Algo publicado
+ * partido (D-24): la fuente enlazada, la referencia y la fecha de consulta. Algo publicado
  * siempre tiene esta fuente (lo garantiza la base); si no llegara, el nombre que se ve está sin
  * contrastar, y se dice con el texto fijo.
  */

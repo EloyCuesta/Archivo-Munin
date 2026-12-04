@@ -20,7 +20,7 @@ Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para 
 La fuente es un registro propio (`sources`) que varias evidencias pueden compartir. La referencia va en cada evidencia, porque dos citas del mismo diario están en páginas distintas.
 
 ## Nombres de personas y partidos
-El nombre de una persona, y el nombre y las siglas de un partido, también son datos publicados: llevan su fuente, y su referencia cuando existe, y sin fuente no se publican (D-22). Valen estas fuentes:
+El nombre de una persona, y el nombre y las siglas de un partido, también son datos publicados: llevan su fuente, y su referencia cuando existe, y sin fuente no se publican (D-24). Valen estas fuentes:
 
 | Dato | Fuente |
 | --- | --- |

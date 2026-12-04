@@ -44,7 +44,7 @@ internal static class Affiliations
     /// <summary>
     /// Las pertenencias de la consulta, con su partido o su grupo, su periodo y su fuente,
     /// del inicio más reciente al más antiguo. Una pertenencia a un partido sin publicar no se
-    /// muestra ni acredita ninguna fecha (D-22).
+    /// muestra ni acredita ninguna fecha (D-24).
     /// </summary>
     public static async Task<List<CoveredPeriod>> LoadAsync(IQueryable<Membership> memberships, CancellationToken cancellationToken)
     {

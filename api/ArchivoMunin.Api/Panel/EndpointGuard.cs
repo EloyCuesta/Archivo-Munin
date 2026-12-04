@@ -6,7 +6,7 @@ namespace ArchivoMunin.Api.Panel;
 public sealed class AnonymousWriteMetadata;
 
 /// <summary>
-/// La comprobación de arranque del cerrado por defecto (D-21): si una ruta que no es de
+/// La comprobación de arranque del cerrado por defecto (D-23): si una ruta que no es de
 /// lectura (GET o HEAD) queda abierta sin sesión, la API no arranca.
 /// </summary>
 public static class EndpointGuard

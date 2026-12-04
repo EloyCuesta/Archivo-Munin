@@ -29,7 +29,7 @@ var builder = WebApplication.CreateBuilder(command switch
 builder.Services.AddDbContext<MuninDbContext>(options =>
     options.UseMySQL(DatabaseConnection.FromConfiguration(builder.Configuration)));
 
-// Cerrada por defecto: toda ruta exige una sesión del panel salvo las que se abren abajo (D-21).
+// Cerrada por defecto: toda ruta exige una sesión del panel salvo las que se abren abajo (D-23).
 builder.Services.AddPanelSecurity();
 
 var app = builder.Build();
@@ -113,7 +113,7 @@ publicRoutes.MapPublicTopics();
 publicRoutes.MapPublicStatements();
 
 // Las del panel: entrar, la sesión y salir, y editar partidos y personas. Exigen sesión
-// por la política por defecto, salvo entrar (D-21).
+// por la política por defecto, salvo entrar (D-23).
 app.MapAuth();
 app.MapPanelParties();
 app.MapPanelPeople();
@@ -123,7 +123,7 @@ var openWrites = EndpointGuard.OpenWrites(app);
 if (openWrites.Count > 0)
 {
     app.Logger.LogCritical(
-        "La API no arranca: estas rutas escriben y no piden sesión: {Rutas}. Quita su AllowAnonymous o, si de verdad deben ser públicas, márcalas con AllowAnonymousWrite y explica por qué (D-21).",
+        "La API no arranca: estas rutas escriben y no piden sesión: {Rutas}. Quita su AllowAnonymous o, si de verdad deben ser públicas, márcalas con AllowAnonymousWrite y explica por qué (D-23).",
         string.Join("; ", openWrites));
     Environment.ExitCode = 1;
     return;

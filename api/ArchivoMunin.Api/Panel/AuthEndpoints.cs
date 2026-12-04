@@ -16,7 +16,7 @@ public sealed record LoginResponse(string Token, DateTime ExpiresAt, string User
 /// <summary>La sesión con la que llega la petición.</summary>
 public sealed record SessionResponse(string Username, DateTime ExpiresAt);
 
-/// <summary>Entrar, consultar la sesión y salir (D-21).</summary>
+/// <summary>Entrar, consultar la sesión y salir (D-23).</summary>
 public static class AuthEndpoints
 {
     /// <summary>Una sesión dura 8 horas desde que se abre, se use o no.</summary>

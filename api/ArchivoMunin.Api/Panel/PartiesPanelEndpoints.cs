@@ -26,8 +26,8 @@ public sealed record PanelParty(
     DateTime UpdatedAt);
 
 /// <summary>
-/// Las rutas del panel para los partidos (D-22). Como todo lo que no es público, exigen una
-/// sesión (D-21).
+/// Las rutas del panel para los partidos (D-24). Como todo lo que no es público, exigen una
+/// sesión (D-23).
 /// </summary>
 public static class PartiesPanelEndpoints
 {
@@ -80,7 +80,7 @@ public static class PartiesPanelEndpoints
 
     /// <summary>
     /// Guarda el partido. Si ya está publicado, el cambio se ve en la web al guardarlo, con las
-    /// mismas comprobaciones, y su enlace no cambia (D-22).
+    /// mismas comprobaciones, y su enlace no cambia (D-24).
     /// </summary>
     private static async Task<IResult> Update(
         int id, PartyInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)

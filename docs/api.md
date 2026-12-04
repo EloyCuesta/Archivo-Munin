@@ -7,9 +7,9 @@ El contrato de la API: rutas, cuerpos, errores y códigos. La implementación es
 - **Formato.** JSON en UTF-8 con propiedades en camelCase (`fullName`, `statedOn`).
 - **Fechas.** Las de calendario, como texto `AAAA-MM-DD` (`"2026-01-15"`). Las de alta y cambio no salen en las rutas públicas; en las del panel, `updatedAt` va en ISO 8601 y UTC.
 - **Nulos.** Un dato que falta llega como `null`, nunca como cadena vacía ni como 0 (`docs/fuentes-y-evidencias.md`).
-- **Solo lo publicado.** Las rutas públicas no devuelven borradores, datos retirados ni campos internos. Una persona o un partido en borrador no existen para ellas, y tampoco lo que depende de ellos: las citas de esa persona o su pertenencia a ese partido (D-22).
+- **Solo lo publicado.** Las rutas públicas no devuelven borradores, datos retirados ni campos internos. Una persona o un partido en borrador no existen para ellas, y tampoco lo que depende de ellos: las citas de esa persona o su pertenencia a ese partido (D-24).
 - **Demo.** Cada objeto con datos lleva `isDemo`; la web lo usa para avisar de que es ficticio.
-- **Sesión.** Las rutas públicas (`/health`, `/people`, `/parties`, `/topics` y `/statements`) se leen sin sesión. Las demás exigen la de una cuenta del panel, también las que aún no existen: la API está cerrada por defecto (D-21). Ver «Autenticación».
+- **Sesión.** Las rutas públicas (`/health`, `/people`, `/parties`, `/topics` y `/statements`) se leen sin sesión. Las demás exigen la de una cuenta del panel, también las que aún no existen: la API está cerrada por defecto (D-23). Ver «Autenticación».
 
 ## Autenticación
 - **Entrar.** `POST /auth/login` con el usuario y la contraseña devuelve un token. Se crea una cuenta con `crear-cuenta` (`api/AGENTS.md`).
@@ -63,7 +63,7 @@ Todas las personas publicadas, ordenadas por nombre completo en orden alfabétic
 
 ### `GET /people/{slug}`
 La ficha pública de una persona publicada con:
-- la fuente de su nombre (`source`) y su referencia (`reference`), como en las declaraciones (D-22);
+- la fuente de su nombre (`source`) y su referencia (`reference`), como en las declaraciones (D-24);
 - sus cargos;
 - sus pertenencias a partidos y grupos;
 - sus declaraciones publicadas, de la más reciente a la más antigua, cada una con su fuente y con el grupo y el partido que tenía la persona ese día.
@@ -205,7 +205,7 @@ Todos los partidos publicados, ordenados por nombre, en el mismo orden alfabéti
 | 200 | Siempre que llegue a la base. Sin partidos, `[]` |
 
 ### `GET /parties/{slug}`
-La ficha pública de un partido publicado, con la fuente de su nombre y sus siglas (`source` y `reference`, D-22) y las personas publicadas cuya pertenencia a él consta en la fuente oficial de su cargo (D-18 en `docs/decisiones.md`). No es una lista de afiliados. Las personas van por nombre, en el mismo orden alfabético que `GET /people`; los periodos de cada una, del inicio más reciente al más antiguo, y los que no tienen fecha de inicio, al final. El `slug` sigue las mismas reglas que en `GET /people/{slug}`.
+La ficha pública de un partido publicado, con la fuente de su nombre y sus siglas (`source` y `reference`, D-24) y las personas publicadas cuya pertenencia a él consta en la fuente oficial de su cargo (D-18 en `docs/decisiones.md`). No es una lista de afiliados. Las personas van por nombre, en el mismo orden alfabético que `GET /people`; los periodos de cada una, del inicio más reciente al más antiguo, y los que no tienen fecha de inicio, al final. El `slug` sigue las mismas reglas que en `GET /people/{slug}`.
 
 ```json
 {
@@ -327,7 +327,7 @@ Exige sesión. Devuelve la de la petición: `{"username":"editora","expiresAt":"
 Exige sesión. Anula la de la petición y responde 204 sin cuerpo. Su token deja de valer al momento.
 
 ### Panel: partidos y personas
-Las rutas con las que el panel crea, edita y publica partidos y personas (D-22). Todas exigen sesión. Leen y escriben también los borradores.
+Las rutas con las que el panel crea, edita y publica partidos y personas (D-24). Todas exigen sesión. Leen y escriben también los borradores.
 
 | Método y ruta | Qué hace |
 | --- | --- |
@@ -381,7 +381,7 @@ Los textos se recortan y se guardan normalizados (NFC: la «ñ», como un solo c
 | 200 | Leído, guardado o publicado. Devuelve el registro como `GET /panel/…/{id}` |
 | 201 | Creado (`POST /panel/parties` o `POST /panel/people`) |
 | 400 | Datos que no valen: `title` «Hay datos que corregir» y, en `errors`, un mensaje por campo (`name`, `fullName`, `shortName`, `slug`, `source`, `source.url`, `source.title`, `source.publisher`, `source.publishedOn`, `source.accessedOn`, `reference`). No se guarda nada. También el cuerpo que no es JSON, `publish` sin fuente (`errors.source`) y un nombre, unas siglas o un enlace que otra petición ha ocupado a la vez (su campo) |
-| 409 | Otra petición ha cambiado el registro desde que esta lo leyó; por ejemplo, lo ha publicado mientras se guardaba un enlace nuevo. No se guarda nada: hay que volver a leerlo. `UpdatedAt` es el control de concurrencia (D-22) |
+| 409 | Otra petición ha cambiado el registro desde que esta lo leyó; por ejemplo, lo ha publicado mientras se guardaba un enlace nuevo. No se guarda nada: hay que volver a leerlo. `UpdatedAt` es el control de concurrencia (D-24) |
 | 413 | Un cuerpo de más de 64 KB |
 | 401 | Sin sesión (ver «Autenticación») |
 | 404 | No hay ningún registro con ese `id` |
@@ -389,10 +389,10 @@ Los textos se recortan y se guardan normalizados (NFC: la «ñ», como un solo c
 Un registro publicado no puede quedarse sin fuente (`errors.source`). La base también lo impide (`ck_parties_published_has_source` y `ck_people_published_has_source`).
 
 ## Cómo se usa desde la web
-`web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Los de personas y partidos llevan además `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-22). Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar.
+`web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Los de personas y partidos llevan además `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-24). Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar.
 
 La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación de filtros se pide en la visita (D-20). Traduce los nombres de la URL de la web (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`) a los de la API. Antes revisa las fechas, para avisar con el nombre del campo («Desde», «Hasta») sin preguntar a la API. Un 400 de la API, que entonces solo puede deberse al texto, se muestra con su `detail` junto al formulario, con el campo «Texto» marcado.
 
-El panel (`web/lib/session.ts`) guarda el token en la cookie `munin_sesion` y llama a las rutas de `/auth` sin caché, con el token en `Authorization: Bearer` (D-21). Un 401 de `GET /auth/session` se muestra como sesión caducada o cerrada; cualquier otro error, como API que no responde.
+El panel (`web/lib/session.ts`) guarda el token en la cookie `munin_sesion` y llama a las rutas de `/auth` sin caché, con el token en `Authorization: Bearer` (D-23). Un 401 de `GET /auth/session` se muestra como sesión caducada o cerrada; cualquier otro error, como API que no responde.
 
 Las rutas de `/panel` se llaman con `web/lib/panel-api.ts`, igual: sin caché y con el token. Devuelve el resultado o el motivo: `invalid` con las claves de `errors`, `not-found`, `unauthorized` (sin sesión o un 401) o `unavailable` (la API no responde o da otro error). Los formularios traducen cada clave al campo y al aviso que la explica.

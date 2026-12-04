@@ -8,7 +8,7 @@ import { leaveOnFailure, readId, readSource, text } from "../_lib/actions";
 import { personApiFields, sourceFieldNames } from "../_lib/fields";
 
 /*
- * Las acciones de los formularios de personas (D-22), como las de partidos
+ * Las acciones de los formularios de personas (D-24), como las de partidos
  * (`app/panel/partidos/actions.ts`): avisan con un código en la URL, para que funcionen también
  * sin JavaScript, y si la sesión ya no vale se vuelve a «Entrar».
  */

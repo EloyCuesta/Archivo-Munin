@@ -29,8 +29,8 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `app/partidos/page.tsx` | El listado de partidos, pedido en cada visita |
 | `app/partidos/[slug]/` | La ficha de un partido (`page.tsx`), con las personas cuya pertenencia consta, y su pantalla de error (`error.tsx`) |
 | `app/buscar/` | La búsqueda de declaraciones (`page.tsx`, con `search.module.css`): el formulario GET y los resultados, pedidos en cada visita. `results-heading.tsx` lleva la vista y el foco a «Resultados» cuando cambia la búsqueda sin recargar |
-| `app/panel/` | El panel privado (D-21): `app/panel/entrar/page.tsx` con su Server Action (`app/panel/entrar/actions.ts`), `page.tsx` con la sesión, las secciones y «Cerrar sesión» (`actions.ts`), `layout.tsx` (sin indexar) y `panel.module.css`. No se enlaza desde la navegación pública |
-| `app/panel/partidos/` y `app/panel/personas/` | Desde T08 (D-22): la lista (`page.tsx`), el alta (`app/panel/partidos/nuevo/`, `app/panel/personas/nueva/`), la edición (`[id]/page.tsx`) y sus Server Actions (`actions.ts`) |
+| `app/panel/` | El panel privado (D-23): `app/panel/entrar/page.tsx` con su Server Action (`app/panel/entrar/actions.ts`), `page.tsx` con la sesión, las secciones y «Cerrar sesión» (`actions.ts`), `layout.tsx` (sin indexar) y `panel.module.css`. No se enlaza desde la navegación pública |
+| `app/panel/partidos/` y `app/panel/personas/` | Desde T08 (D-24): la lista (`page.tsx`), el alta (`app/panel/partidos/nuevo/`, `app/panel/personas/nueva/`), la edición (`[id]/page.tsx`) y sus Server Actions (`actions.ts`) |
 | `app/panel/_components/` y `app/panel/_lib/` | Lo que comparten esos formularios: los campos y el aviso (`form.tsx`), el formulario de edición (`edit-form.tsx`), el único componente de cliente, que trae a la vista el campo con el foco (`reveal-focus.tsx`), la ruta, el estado y la pantalla de lo que no carga (`panel-page.tsx`); los nombres y límites de los campos (`fields.ts`), los textos de los avisos (`notices.ts`) y la salida de una acción según la API (`actions.ts`) |
 | `proxy.ts` | Lleva a `/panel/entrar`, con un 307, a quien abre el panel sin la cookie de sesión. Solo mira la cookie: si la sesión vale lo decide la API |
 | `app/not-found.tsx` | La página 404 de toda la web |
@@ -39,7 +39,7 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `lib/topics.ts` | El tipo de los temas y `listTopics()` (etiqueta `temas`), con caché |
 | `lib/statements.ts` | `searchStatements()`: la búsqueda, sin caché. Devuelve el resultado o el motivo de un 400 |
 | `lib/parties.ts` | Los tipos de los partidos, `listParties()` (etiqueta `partidos`) y `getParty()` (etiqueta `partido:{slug}`), con caché y la etiqueta `directorio` |
-| `lib/directory-cache.ts` | La etiqueta `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-22) |
+| `lib/directory-cache.ts` | La etiqueta `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-24) |
 | `lib/panel-api.ts` | Las llamadas del panel a `/panel/*`, solo en el servidor: sin caché, con el token, y el resultado o su motivo (`invalid`, `not-found`, `conflict`, `unauthorized`, `unavailable`) |
 | `lib/format.ts` | `formatDate()`: fechas de la API en `es-ES` («15 ene 2026»); `formatDateTime()`: un instante en hora peninsular («4 dic 2026 a las 20:25») |
 | `lib/session.ts` | La sesión del panel, solo en el servidor (`server-only`): `readSession()`, `logIn()`, `logOut()` y `readSessionToken()` (el token para `lib/panel-api.ts`). Llama a `/auth` sin caché con `Authorization: Bearer` y guarda el token en la cookie |
@@ -55,11 +55,11 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 ## Panel
 - La sesión se comprueba con la API en cada visita, sin caché (`readSession()`), en una página que llama a `connection()` e `instant = false`, como los listados. Nada que dependa de la sesión va con `"use cache"`: una sesión cerrada tiene que dejar de valer en la petición siguiente.
 - El token solo lo leen y escriben `lib/session.ts` (en el servidor) y el navegador como cookie `httpOnly`. Nunca va a un componente de cliente, a la URL ni al registro. `lib/panel-api.ts` lo pide a `readSessionToken()`.
-- Lo que escribe (entrar, salir y los formularios) es una Server Action que lleva el token a la API en cada llamada: no se fía de lo que haya comprobado la página. Si la API dice que la sesión ya no vale, la acción lleva a «Entrar» con `?sesion=caducada` (D-21).
+- Lo que escribe (entrar, salir y los formularios) es una Server Action que lleva el token a la API en cada llamada: no se fía de lo que haya comprobado la página. Si la API dice que la sesión ya no vale, la acción lleva a «Entrar» con `?sesion=caducada` (D-23).
 - Los formularios de partidos y personas siguen el patrón de «Entrar»: la acción redirige con un código (`?error=nombre,fuente-url`, `?guardado=publicado`) y la página busca su texto en `app/panel/_lib/notices.ts`. Cada clave de error de la API tiene su campo en `app/panel/_lib/fields.ts`: una clave nueva va en las dos listas.
 - Las páginas del panel pintan ellas mismas la sesión caducada, la API caída y el registro que no existe, sin `redirect()` ni `notFound()` (ver «Trampas»).
 - Si la API responde 409 (otra petición ha cambiado el registro mientras se guardaba), la acción vuelve con `?error=conflicto`. En «Guardar y publicar», lo que falla al publicar ya tiene los cambios guardados, y su aviso lo dice (`api-publicar`, `publicar-conflicto` y, en «Entrar», `sesion=caducada-sin-publicar`).
-- La acción que guarda o publica algo que se ve en la web llama a `updateTag(directoryCacheTag)`: el directorio lo muestra en la siguiente visita (D-22). `updateTag` solo funciona en una Server Action.
+- La acción que guarda o publica algo que se ve en la web llama a `updateTag(directoryCacheTag)`: el directorio lo muestra en la siguiente visita (D-24). `updateTag` solo funciona en una Server Action.
 
 ## Estilos
 - Solo tokens de `app/tokens.css`: ningún color, tamaño ni radio escrito a mano en un módulo CSS. Si falta un token, se añade allí y en `docs/diseno.md`.

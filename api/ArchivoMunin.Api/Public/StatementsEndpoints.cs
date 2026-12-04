@@ -53,7 +53,7 @@ internal static class PublishedStatements
 {
     /// <summary>
     /// Solo las publicadas, que siempre tienen fuente, de personas publicadas. Los borradores
-    /// no salen nunca, ni las citas de una persona en borrador (D-22).
+    /// no salen nunca, ni las citas de una persona en borrador (D-24).
     /// </summary>
     public static IQueryable<Statement> Query(IQueryable<Statement> statements) => statements
         .AsNoTracking()

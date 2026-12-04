@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ArchivoMunin.Api.Panel;
 
-/// <summary>Las reglas de las cuentas internas: nombre, contraseña y hash (D-21).</summary>
+/// <summary>Las reglas de las cuentas internas: nombre, contraseña y hash (D-23).</summary>
 public static partial class Accounts
 {
     public const int MinPasswordLength = 12;

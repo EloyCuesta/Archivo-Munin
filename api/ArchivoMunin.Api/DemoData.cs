@@ -98,7 +98,7 @@ internal static class DemoData
                 null, new DateOnly(2026, 12, 4), cancellationToken),
         };
 
-        // Publicados, con la fuente de su nombre (D-22): el registro de partidos para los
+        // Publicados, con la fuente de su nombre (D-24): el registro de partidos para los
         // partidos y el de diputados para las personas.
         var party = await UpsertPartyAsync(db, PartySlug, "Partido Demo (ficticio)", "DEMO",
             sources[PartyRegistryUrl], "Inscripción 1 (referencia de ejemplo)", cancellationToken);

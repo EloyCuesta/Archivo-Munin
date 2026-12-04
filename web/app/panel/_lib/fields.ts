@@ -1,5 +1,5 @@
 /**
- * Los campos de los formularios de partidos y personas del panel (D-22). El nombre de cada
+ * Los campos de los formularios de partidos y personas del panel (D-24). El nombre de cada
  * campo es también su código de error en la URL (`?error=nombre,fuente-url`), y la página
  * busca el texto del aviso en una lista fija: nunca copia lo que trae la URL.
  */

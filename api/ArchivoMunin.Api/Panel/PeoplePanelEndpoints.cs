@@ -24,8 +24,8 @@ public sealed record PanelPerson(
     DateTime UpdatedAt);
 
 /// <summary>
-/// Las rutas del panel para las personas (D-22). Como todo lo que no es público, exigen una
-/// sesión (D-21). Dos personas pueden llamarse igual: su enlace las distingue.
+/// Las rutas del panel para las personas (D-24). Como todo lo que no es público, exigen una
+/// sesión (D-23). Dos personas pueden llamarse igual: su enlace las distingue.
 /// </summary>
 public static class PeoplePanelEndpoints
 {
@@ -75,7 +75,7 @@ public static class PeoplePanelEndpoints
 
     /// <summary>
     /// Guarda la persona. Si ya está publicada, el cambio se ve en la web al guardarlo, con las
-    /// mismas comprobaciones, y su enlace no cambia (D-22).
+    /// mismas comprobaciones, y su enlace no cambia (D-24).
     /// </summary>
     private static async Task<IResult> Update(
         int id, PersonInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)

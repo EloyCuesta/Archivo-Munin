@@ -19,7 +19,7 @@ type EditableRecord = {
 type Action = (formData: FormData) => Promise<void>;
 
 /**
- * El formulario de edición de un partido o una persona (D-22): los campos propios (`children`),
+ * El formulario de edición de un partido o una persona (D-24): los campos propios (`children`),
  * el enlace, la fuente del nombre y los botones. En un borrador, «Guardar borrador» y «Guardar y
  * publicar»; en un registro publicado, «Guardar cambios», que se ven en la web al guardarlos.
  */

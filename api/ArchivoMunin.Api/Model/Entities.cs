@@ -7,7 +7,7 @@ public interface ITimestamped
     DateTime UpdatedAt { get; set; }
 }
 
-/// <summary>Si un partido o una persona se ven en la web pública (D-22).</summary>
+/// <summary>Si un partido o una persona se ven en la web pública (D-24).</summary>
 public enum PublicationStatus
 {
     /// <summary>Privado: solo se ve en el panel.</summary>

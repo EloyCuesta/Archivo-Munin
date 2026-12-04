@@ -4,7 +4,7 @@ import { apiUrl } from "./api";
 import { SESSION_COOKIE } from "./session-cookie";
 
 /**
- * La sesión del panel (D-21). El navegador guarda el token en una cookie `httpOnly` que solo
+ * La sesión del panel (D-23). El navegador guarda el token en una cookie `httpOnly` que solo
  * viaja a /panel; la web lo envía a la API en `Authorization: Bearer` y la API decide si vale.
  * Nada de esto tiene caché: una sesión cerrada deja de valer en la petición siguiente.
  */

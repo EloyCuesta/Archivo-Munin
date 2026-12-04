@@ -22,7 +22,7 @@ public sealed record PublicPartyPerson(
 /// <summary>
 /// La ficha pública de un partido: las personas publicadas cuya pertenencia a él consta en la
 /// fuente oficial de su cargo (D-18). <c>source</c> y <c>reference</c> acreditan su nombre y
-/// sus siglas (D-22).
+/// sus siglas (D-24).
 /// </summary>
 public sealed record PublicPartyDetail(
     string Slug,

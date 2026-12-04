@@ -43,7 +43,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Un partido o una persona publicados tienen siempre la fuente de su nombre (D-22).
+        // Un partido o una persona publicados tienen siempre la fuente de su nombre (D-24).
         modelBuilder.Entity<Party>(party =>
         {
             party.ToTable("parties", table => table.HasCheckConstraint(
@@ -56,13 +56,13 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
             // Dos partidos no se llaman igual ni comparten siglas, sin distinguir tildes ni
             // mayúsculas: lo dice la intercalación de la columna (utf8mb4_0900_ai_ci). Una fila sin
-            // siglas (NULL) no choca con otra (D-22).
+            // siglas (NULL) no choca con otra (D-24).
             party.HasIndex(p => p.Name).IsUnique();
             party.HasIndex(p => p.ShortName).IsUnique();
             party.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
 
             // Un guardado que leyó la fila antes de que otro la cambiara (publicarla, por ejemplo)
-            // no la pisa: la API responde 409 (D-22).
+            // no la pisa: la API responde 409 (D-24).
             party.Property(p => p.UpdatedAt).IsConcurrencyToken();
             party.Property(p => p.Reference).HasMaxLength(200);
             party.HasOne(p => p.Source)
@@ -246,7 +246,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // Las cuentas internas del panel y sus sesiones (D-21). No son datos publicables.
+        // Las cuentas internas del panel y sus sesiones (D-23). No son datos publicables.
         modelBuilder.Entity<Account>(account =>
         {
             account.ToTable("accounts");

@@ -19,10 +19,10 @@ export async function generateMetadata({ params }: PageProps<"/panel/partidos/[i
   };
 }
 
-// Lo que se edita se lee siempre de la API, sin caché, y la página espera a tenerlo (D-22).
+// Lo que se edita se lee siempre de la API, sin caché, y la página espera a tenerlo (D-24).
 export const instant = false;
 
-/** En algo publicado, el nombre solo se corrige: los cambios de denominación aún no tienen historial (D-22). */
+/** En algo publicado, el nombre solo se corrige: los cambios de denominación aún no tienen historial (D-24). */
 const nameCorrectionHint =
   "Para corregirlo tal como figura en la fuente. Un cambio de denominación aún no se registra como tal: el nombre nuevo se vería también en las citas y pertenencias anteriores.";
 

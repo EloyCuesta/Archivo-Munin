@@ -84,7 +84,7 @@ public sealed record PublicPersonSummary(
 
 /// <summary>
 /// La ficha pública de una persona. Solo incluye lo publicado. <c>source</c> y
-/// <c>reference</c> acreditan su nombre (D-22).
+/// <c>reference</c> acreditan su nombre (D-24).
 /// </summary>
 public sealed record PublicPerson(
     string Slug,

@@ -6,7 +6,7 @@ import type { PageNotices } from "../_lib/notices";
 import styles from "../panel.module.css";
 import { RevealFocus } from "./reveal-focus";
 
-// Las piezas de los formularios de partidos y personas del panel (D-22).
+// Las piezas de los formularios de partidos y personas del panel (D-24).
 
 /** Id del aviso de la página, al que remiten los campos con un problema. */
 function noticeId(notices: PageNotices): string {
