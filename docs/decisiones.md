@@ -69,6 +69,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Contexto.** Se quiere que el trabajo con IA sea consistente y de calidad, no improvisado en cada sesión.
 - **Decisión.** Un AGENTS.md por zona (con su CLAUDE.md que lo importa), documentos transversales en `docs/`, reglas por tipo de archivo en `.claude/rules/`, skills para los flujos repetidos, agentes revisores y `scripts/check-docs.mjs` en la integración continua.
 - **Consecuencias.** Cada cambio actualiza la documentación que le toca (tabla de `AGENTS.md`). Los documentos que aún no hacen falta se escriben cuando llegue su tarea: `docs/api.md` llegó con T03; docs/pruebas.md y docs/infraestructura.md siguen pendientes.
+- **Ajuste del 4 dic 2026.** La guía de raíz indica qué leer según el cambio. Las reglas por ruta enlazan a las guías de cada zona y [Verificación local](verificacion.md) recoge los comandos y cuándo reutilizar resultados en la revisión.
 
 ## D-12 · Tokens de diseño en CSS, sin librerías
 *2 dic 2026*

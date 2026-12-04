@@ -1,44 +1,43 @@
 # Nueva migración
 
-El procedimiento común, para Claude Code y para Codex, de un cambio en el esquema de MySQL: una entidad, una columna, un índice o una relación en `api/ArchivoMunin.Api`. Lo cargan las skills `nueva-migracion` de `.claude/skills/` y `.agents/skills/`. Las reglas permanentes están en `api/AGENTS.md`; el esquema actual, en `docs/modelo-de-datos.md`.
+Consulta `api/AGENTS.md` y las tablas afectadas en `docs/modelo-de-datos.md`. Una migración que ya está en `main` se corrige mediante otra migración.
 
 ## 1. Cambiar el modelo
-- Pon la entidad en `api/ArchivoMunin.Api/Model/Entities.cs`, o en un archivo nuevo de `api/ArchivoMunin.Api/Model/` si crece. Añade comentarios `///` en español sobre lo que no es evidente.
-- Configúrala en `MuninDbContext.OnModelCreating`:
-  - `ToTable` en minúsculas.
-  - `HasMaxLength` en los textos.
-  - Índices.
-  - Relaciones con `DeleteBehavior.Restrict`.
-  - Restricciones `CHECK` si una regla esencial debe cumplirse siempre.
+- Coloca la entidad en `api/ArchivoMunin.Api/Model/` según las convenciones del código. Configura en `MuninDbContext.OnModelCreating` la tabla en minúsculas (`ToTable`), longitudes (`HasMaxLength`), índices, relaciones con `DeleteBehavior.Restrict` y restricciones `CHECK` para invariantes del esquema.
 - Si es un dato publicable, guarda su origen (`docs/fuentes-y-evidencias.md`).
 
 ## 2. Generar
+
+Desde la raíz, usa un nombre PascalCase que describa el cambio.
+
 ```bash
 dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations
 ```
-Usa un nombre en PascalCase que diga qué cambia (`Cargos`, `TemasDeDeclaraciones`).
 
 ## 3. Revisar el SQL
+
+Compila después de generar la migración. Los pasos 3 y 4 usan esa misma compilación del proyecto en `Debug`. Si cambias el código o la configuración, recompila antes de usar `--no-build`.
+
 ```bash
-dotnet ef migrations script UltimaMigracionAnterior --project api/ArchivoMunin.Api
+dotnet build api/ArchivoMunin.slnx -warnaserror
+dotnet ef migrations script UltimaMigracionAnterior NombreDelCambio --project api/ArchivoMunin.Api --no-build
 ```
-No uses `--no-build` justo después de añadir la migración: compilaría la versión anterior y no la vería. Comprueba:
-- Nombres de tabla en minúsculas, longitudes y tipos: `date` para `DateOnly`, `datetime(6)` para fechas y horas.
-- Que no haya un `DROP` o un cambio de tipo que pierda datos sin que lo hayas decidido.
-- Que los índices sobre texto no pasen de 768 caracteres.
+
+Revisa tablas en minúsculas, tipos (`date` para `DateOnly`, `datetime(6)` para fechas y horas), longitudes e índices de texto de hasta 768 caracteres. Comprueba que cada `DROP` o conversión que pueda perder datos corresponda a una decisión explícita.
 
 ## 4. Probar contra la base de desarrollo
+
+Comprueba el destino con el registro de arranque y usa solo la base de desarrollo. Después de cada comando verifica el resultado en el esquema y los datos afectados antes de seguir.
+
 ```bash
-dotnet ef database update --project api/ArchivoMunin.Api
-dotnet run --project api/ArchivoMunin.Api -- cargar-demo
-dotnet ef database update UltimaMigracionAnterior --project api/ArchivoMunin.Api   # la deshace
-dotnet ef database update --project api/ArchivoMunin.Api                           # y la rehace
-dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api
+dotnet ef database update NombreDelCambio --project api/ArchivoMunin.Api --no-build
+dotnet run --project api/ArchivoMunin.Api --no-build -- cargar-demo
+dotnet ef database update UltimaMigracionAnterior --project api/ArchivoMunin.Api --no-build
+dotnet ef database update NombreDelCambio --project api/ArchivoMunin.Api --no-build
+dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api --no-build
 ```
-- Deshacerla y rehacerla prueba también el `Down`.
-- Si la demo necesita los datos nuevos, amplía `DemoData.cs` y comprueba que repetir `cargar-demo` deja el mismo número de filas.
-- La conexión sale del `.env`, que no se lee ni se muestra: las variables están en `.env.example`. Si falla, mira el registro de arranque de la API.
-- Anota cada prueba con quién o qué la hizo y su resultado, como en el paso 6 de `docs/procedimientos/tarea-del-calendario.md`.
+
+Volver a la migración anterior prueba `Down`. Si cambias la demo en `api/ArchivoMunin.Api/DemoData.cs`, comprueba que dos cargas dejan el mismo número de filas. Consulta las variables en `.env.example` y, si falla la conexión, mira el registro de arranque. Anota quién o qué hizo cada prueba y su resultado según `docs/procedimientos/tarea-del-calendario.md`.
 
 ## 5. Documentar
 - En `docs/modelo-de-datos.md`, añade la tabla o las columnas nuevas, con sus índices, restricciones y relaciones. Quita de «Lo que llega después» lo que ya llegó.
@@ -46,6 +45,5 @@ dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api
 - En `docs/decisiones.md`, cualquier decisión que no sea obvia.
 
 ## Si algo sale mal
-- **La migración aún no está en `main`:** ejecuta `dotnet ef database update UltimaMigracionAnterior` y después `dotnet ef migrations remove`. Corrige el modelo y vuelve al paso 2.
-- **Ya está en `main`:** no se toca. Se corrige con otra migración.
-- **Falla a medias:** MySQL no hace transaccional el DDL. Mira qué quedó creado antes de reintentar.
+- **Fallo parcial:** MySQL no hace transaccional el DDL. Inspecciona qué quedó aplicado antes de reintentar.
+- **Migración aún en tu rama:** vuelve a la migración anterior en la base de desarrollo. Ejecuta `dotnet ef migrations remove --project api/ArchivoMunin.Api`, corrige el modelo y vuelve al paso 2.
