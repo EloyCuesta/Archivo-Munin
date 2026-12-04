@@ -202,7 +202,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Decisión.**
   - `react-aria-components` (Adobe, Apache-2.0) para esas piezas. No trae estilos: se le dan con CSS Modules y tokens, mediante sus atributos de estado (`[data-invalid]`, `[data-focus-visible]`, `[data-selected]`). Trae de serie el idioma `es-ES` en fechas, números y textos para lectores de pantalla.
   - Solo en componentes de cliente del panel. Las páginas públicas siguen siendo de servidor y funcionan sin JavaScript.
-  - Se instala al empezar T08, con versión exacta, cuando haya un formulario que la use.
+  - Se instala con versión exacta cuando llegue la primera pieza que la necesite: fechas en español, un desplegable con búsqueda o un diálogo de confirmación.
   - Los patrones del GOV.UK Design System como referencia, sin instalar su paquete: resumen de errores de un formulario, lista de resumen, comprobar respuestas antes de enviar y aviso destacado. Se reescriben con tokens y se documentan en `docs/diseno.md` cuando existan.
   - Los gráficos (votaciones en T13, importes en T17) empiezan con SVG o HTML propio. Solo si no basta se valora Observable Plot, que puede generar el SVG en el servidor.
 - **Alternativas.**
@@ -213,6 +213,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Consecuencias.**
   - El panel carga el JavaScript de las piezas que use; la web pública no carga ninguno.
   - Una dependencia más que actualizar.
+- **Ajuste del 4 dic 2026.** Se decidió instalarla al empezar T08, pero T08 se terminó sin ella: sus formularios solo tienen campos de texto, una URL y una fecha, que el HTML nativo resuelve con la validación en el servidor y sin JavaScript (D-24). Se instalará con la primera pieza que la necesite, probablemente en T09.
 
 ## D-23 · Panel con cuentas internas y API cerrada por defecto
 *3 dic 2026 · T07*
@@ -247,7 +248,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - **Visibilidad.** Lo público solo muestra personas y partidos publicados: listados, fichas y personas de la ficha de un partido. Una pertenencia a un partido sin publicar no se muestra ni atribuye partido a una cita, y tampoco cuenta para detectar un conflicto: si coincide en fechas con otra a un partido publicado, la cita muestra el publicado. Hoy solo puede pasar por SQL, porque el panel no edita pertenencias. Las citas de una persona sin publicar no salen ni en su ficha ni en la búsqueda.
   - **Rutas.** `/panel/parties` y `/panel/people`: listar, leer, crear, guardar y publicar. Exigen sesión por la política por defecto (D-23). Los errores van con `ValidationProblem`, por campo (`docs/api.md`).
   - **Caché.** Las cuatro funciones con caché del directorio (`web/lib/people.ts` y `web/lib/parties.ts`) llevan además la etiqueta `directorio`. La Server Action que guarda o publica algo publicado la invalida con `updateTag`, y el cambio sale en la siguiente visita, también en una ficha que antes daba 404. Es una sola etiqueta porque un nombre aparece en varias páginas: el de una persona, en la ficha de cada partido al que perteneció.
-  - **Web.** Los formularios siguen el patrón de «Entrar» (D-23): Server Actions que redirigen con un código en la URL (`?error=`, `?guardado=`), cuyo texto la página busca en una lista fija. Los atributos HTML (`required`, `maxLength`, `pattern`, `type`) repiten los límites de la API; la URL lleva además un `pattern` que frena `ftp://`, que `type="url"` acepta. Tras un rechazo, cada campo con problema lleva su motivo debajo y el foco va al primero, también a la vista con JavaScript. Un borrador tiene «Guardar borrador» y «Guardar y publicar» (con `formAction`); algo publicado, «Guardar cambios». Funcionan sin JavaScript.
+  - **Web.** Los formularios siguen el patrón de «Entrar» (D-23): Server Actions que redirigen con un código en la URL (`?error=`, `?guardado=`), cuyo texto la página busca en una lista fija. Los atributos HTML (`required`, `maxLength`, `pattern`, `type`) repiten los límites de la API; la URL lleva además un `pattern` que frena `ftp://`, que `type="url"` acepta. Tras un rechazo, cada campo con problema lleva su motivo debajo y el foco va al primero, también a la vista con JavaScript. Un borrador tiene «Guardar borrador» y «Guardar y publicar» (con `formAction`); algo publicado, «Guardar cambios». Funcionan sin JavaScript. No usan React Aria: ninguna de sus piezas hace falta aún (D-22).
 - **Consecuencias.**
   - Si la API rechaza un envío, la página vuelve con lo que había guardado y el aviso, y lo escrito se pierde. Los atributos HTML frenan casi todos los rechazos antes de enviar.
   - Las fuentes que dejan de citarse se quedan en la tabla.
@@ -276,4 +277,4 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Cómo se registra un cambio de denominación de un partido, o de nombre de una persona, para que las citas y pertenencias anteriores conserven el nombre de entonces (D-24). Hoy el panel solo corrige. Antes de T10, cuando lleguen los datos reales.
 - Si el historial de correcciones de T09 abarca también partidos y personas, como da por hecho `docs/modelo-de-datos.md`: la fila de T09 en el calendario solo habla de declaraciones (D-24). Al planificar T09.
 - Pruebas de accesibilidad en la CI con MySQL, la API y `cargar-demo` (D-21), para cubrir las fichas con citas, el formulario, los resultados y el error de fechas de la búsqueda, y las páginas del panel con sesión. Antes de T22.
-- Al planificar T08, instalar `react-aria-components` según D-22.
+- Al planificar T09, decidir si alguna de sus piezas (fechas, desplegables con búsqueda, diálogos de confirmación) trae ya `react-aria-components` (D-22).
