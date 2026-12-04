@@ -29,8 +29,8 @@ Hoy es una sola capa: `Program.cs` declara las rutas y usa `MuninDbContext` dire
 | Entorno | Web | API | Base |
 | --- | --- | --- | --- |
 | Desarrollo | `npm run dev`, `API_URL` por defecto | `dotnet run`, `.env` de la raíz | MySQL local o Docker Compose |
-| Integración continua | `npm run build` sin API | `dotnet build` y comprobación de migraciones, sin base | — |
+| Integración continua | `npm run build` y pruebas de accesibilidad, sin API | `dotnet build` y comprobación de migraciones, sin base | — |
 | Preproducción y beta | Llegan con T23 (docs/infraestructura.md) | | |
 
 ## Comprobaciones automáticas
-`.github/workflows/ci.yml` se ejecuta en cada subida y en cada pull request: compila la API, comprueba que no falte una migración, pasa lint, tipos y build de la web, valida el roadmap, pasa las pruebas de su script y valida la documentación. Es lo mismo que exige «Terminado significa» en `AGENTS.md`.
+`.github/workflows/ci.yml` se ejecuta en cada subida y en cada pull request: compila la API, comprueba que no falte una migración, pasa lint, tipos, build y pruebas de accesibilidad de la web (D-21 en `docs/decisiones.md`), valida el roadmap, pasa las pruebas de su script y valida la documentación. Es lo mismo que exige «Terminado significa» en `AGENTS.md`.

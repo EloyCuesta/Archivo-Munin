@@ -31,6 +31,7 @@ web/                 la web: Next.js 16 (App Router) + TypeScript (web/AGENTS.md
   app/               rutas, estilos y tokens de diseño
   app/roadmap/       los roadmaps: la vista compartida y un JSON por plan (cantabria/)
   lib/               código compartido de la web
+  e2e/               las pruebas de accesibilidad con Playwright y axe
 scripts/             roadmap.mjs, check-docs.mjs y el SQL para crear la base local
 docs/                lo transversal: arquitectura, datos, fuentes, diseño, convenciones, glosario y decisiones
   procedimientos/    los pasos de cada skill, comunes para Claude Code y Codex
@@ -83,6 +84,7 @@ dotnet run --project api/ArchivoMunin.Api -- cargar-demo   # migraciones + datos
 dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api   # ¿falta una migración?
 cd web && npm run dev                                # web en http://localhost:3000
 cd web && npm run lint && npm run typecheck && npm run build
+cd web && npm run test:a11y                         # accesibilidad con axe, tras el build (D-21)
 node scripts/roadmap.mjs show T04                    # estado, dependencias y criterio de una tarea
 node scripts/roadmap.mjs check                       # valida los dos planes y sus JSON
 node --test scripts/roadmap.test.mjs                 # pruebas del script del roadmap, en copias temporales
@@ -127,7 +129,7 @@ El trabajo que no es una tarea de un calendario (como esta estructura de documen
 
 ## Terminado significa
 - El criterio de aceptación de la tarea se ha comprobado de verdad (navegador, API o base), no solo compilado.
-- Pasan `dotnet build`, `npm run lint`, `npm run typecheck`, `npm run build`, `node scripts/roadmap.mjs check`, `node --test scripts/roadmap.test.mjs` y `node scripts/check-docs.mjs`. Es lo mismo que comprueba la integración continua (`.github/workflows/ci.yml`).
+- Pasan `dotnet build`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:a11y`, `node scripts/roadmap.mjs check`, `node --test scripts/roadmap.test.mjs` y `node scripts/check-docs.mjs`. Es lo mismo que comprueba la integración continua (`.github/workflows/ci.yml`).
 - `dotnet ef migrations has-pending-model-changes` no encuentra cambios sin migración.
 - La documentación afectada está al día (tabla de abajo).
 - Un resumen de lo que ha cambiado, lo comprobado (con quién o qué lo hizo), los fallos encontrados y lo que no se ha podido comprobar.

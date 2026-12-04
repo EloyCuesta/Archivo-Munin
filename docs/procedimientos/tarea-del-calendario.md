@@ -48,7 +48,7 @@ Anota cada comprobación con quién o qué la hizo y su resultado (paso 6).
   ```bash
   dotnet build api/ArchivoMunin.slnx
   dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api
-  cd web && npm run lint && npm run typecheck && npm run build && cd ..
+  cd web && npm run lint && npm run typecheck && npm run build && npm run test:a11y && cd ..
   node scripts/roadmap.mjs check
   node --test scripts/roadmap.test.mjs
   node scripts/check-docs.mjs

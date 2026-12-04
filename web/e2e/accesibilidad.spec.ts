@@ -1,0 +1,46 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+// Las páginas públicas en sus estados sin API (en la CI) o con ella (en local, si está
+// encendida). Cada una se prueba en los cuatro proyectos de playwright.config.ts.
+// Sin API, la búsqueda no puede cargar sus desplegables y sus tres variantes muestran el
+// mismo «La API no responde»: el formulario, los resultados y el error de fechas solo se
+// prueban con la API encendida («Pendiente» en docs/decisiones.md).
+const pages = [
+  { path: "/", name: "portada" },
+  { path: "/politicos", name: "listado de personas" },
+  { path: "/partidos", name: "listado de partidos" },
+  { path: "/buscar", name: "búsqueda vacía" },
+  { path: "/buscar?q=vivienda", name: "búsqueda con texto" },
+  { path: "/buscar?desde=2026-02-01&hasta=2026-01-01", name: "búsqueda con fechas que no valen" },
+  { path: "/roadmap", name: "roadmap de la beta" },
+  { path: "/roadmap/cantabria", name: "roadmap de Cantabria" },
+  { path: "/politicos/no-existe", name: "ficha que no existe o no carga" },
+  { path: "/pagina-que-no-existe", name: "página 404" },
+];
+
+// Las reglas de WCAG 2.2 de nivel A y AA (D-21 en docs/decisiones.md).
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+for (const { path, name } of pages) {
+  test(`${name} (${path})`, async ({ page }) => {
+    await page.goto(path);
+    // Por rol, que solo ve lo visible (las trampas de web/AGENTS.md).
+    await expect(page.getByRole("main")).toBeVisible();
+
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const summary = violations.map(
+      (violation) =>
+        `${violation.id}: ${violation.help}\n` +
+        violation.nodes.map((node) => `    ${node.target.join(" ")}`).join("\n"),
+    );
+    expect(summary, "infracciones de accesibilidad (axe)").toEqual([]);
+
+    await expect(page.getByRole("heading", { level: 1 }), "un solo h1 por página").toHaveCount(1);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, "sin desborde horizontal").toBeLessThanOrEqual(0);
+  });
+}

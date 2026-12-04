@@ -74,7 +74,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 *2 dic 2026*
 - **Contexto.** La portada y el roadmap usaban paletas distintas y colores escritos a mano.
 - **Decisión.** `web/app/tokens.css` con variables CSS y `light-dark()` para claro y oscuro. Los módulos CSS solo usan tokens.
-- **Consecuencias.** Sin Tailwind ni librerías de componentes por ahora. Un color nuevo se añade como token y se documenta en `docs/diseno.md`.
+- **Consecuencias.** Sin Tailwind ni librerías de componentes por ahora. Un color nuevo se añade como token y se documenta en `docs/diseno.md`. Matizada por D-22: una librería sin estilos para las piezas interactivas del panel.
 
 ## D-13 · Roadmap propio para el piloto de Cantabria
 *2 dic 2026*
@@ -177,6 +177,42 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El filtro por partido carga en memoria las citas candidatas y las pertenencias de sus personas. Con la muestra de la beta, unos cientos de citas, es inmediato; si el archivo crece mucho, habrá que guardar el partido de cada cita o calcularlo en SQL.
   - Filtrar por grupo parlamentario no entra: el calendario no lo pide. Usaría la misma regla.
 
+## D-21 · Pruebas de accesibilidad automáticas con Playwright y axe
+*4 dic 2026*
+- **Contexto.** La accesibilidad solo la revisaba a mano el agente `revisor-ui`, y la integración continua no probaba nada de lo que se ve: un cambio de un token podía dejar texto sin contraste suficiente sin que nada fallara.
+- **Decisión.**
+  - Dos dependencias de desarrollo con versión exacta: `@playwright/test` (navegador y ejecutor de pruebas) y `@axe-core/playwright` (las reglas de axe-core).
+  - `web/e2e/accesibilidad.spec.ts` abre cada página pública contra la web compilada (`next start` en el puerto 3100) y exige:
+    - ninguna infracción de las reglas de WCAG 2.2 de nivel A y AA;
+    - un solo `h1`;
+    - ningún desborde horizontal.
+  - `web/playwright.config.ts` repite cada página en los cuatro casos de `docs/diseno.md`: escritorio y móvil (360 px), en claro y en oscuro.
+  - En la CI corre sin API, como el resto del trabajo de la web: los listados, la búsqueda y las fichas se prueban en sus estados de error. En local, con la API encendida, se prueban también con datos.
+  - Se ejecuta con `npm run test:a11y`, después de `npm run build`. La variable opcional `CHROMIUM_PATH` usa un Chromium ya instalado, de otra versión que la de Playwright.
+- **Consecuencias.**
+  - La CI tarda uno o dos minutos más: instala Chromium y abre 10 páginas en 4 casos.
+  - axe encuentra solo una parte de los problemas (contraste, nombres, etiquetas, estructura). El teclado, el orden del foco, los textos y la fuente junto al dato los sigue revisando `revisor-ui`.
+  - Sin API, la búsqueda no carga sus desplegables y muestra «La API no responde» en lugar del formulario: en la CI no se prueban el formulario, los resultados, el error de fechas ni las fichas con citas («Pendiente»).
+  - Una página nueva se añade a la lista de la prueba.
+
+## D-22 · React Aria Components para el panel y patrones de GOV.UK como referencia
+*4 dic 2026*
+- **Contexto.** El panel (T07 a T09, T11 y T21) necesitará formularios con validación, fechas en español, desplegables con búsqueda, diálogos de confirmación y tablas. Hacerlos accesibles a mano es lo más costoso de la interfaz, y D-12 descartaba las librerías de componentes porque imponen su diseño.
+- **Decisión.**
+  - `react-aria-components` (Adobe, Apache-2.0) para esas piezas. No trae estilos: se le dan con CSS Modules y tokens, mediante sus atributos de estado (`[data-invalid]`, `[data-focus-visible]`, `[data-selected]`). Trae de serie el idioma `es-ES` en fechas, números y textos para lectores de pantalla.
+  - Solo en componentes de cliente del panel. Las páginas públicas siguen siendo de servidor y funcionan sin JavaScript.
+  - Se instala al empezar T08, con versión exacta, cuando haya un formulario que la use.
+  - Los patrones del GOV.UK Design System como referencia, sin instalar su paquete: resumen de errores de un formulario, lista de resumen, comprobar respuestas antes de enviar y aviso destacado. Se reescriben con tokens y se documentan en `docs/diseno.md` cuando existan.
+  - Los gráficos (votaciones en T13, importes en T17) empiezan con SVG o HTML propio. Solo si no basta se valora Observable Plot, que puede generar el SVG en el servidor.
+- **Alternativas.**
+  - Base UI: estable y muy activa, pero con menos idioma de serie.
+  - Radix Primitives: se mantiene, pero avanza despacio y acumula incidencias.
+  - Ariakit: sigue en versiones 0.x.
+  - Kits con estilos (MUI, shadcn/ui, Tailwind): imponen su diseño, contra D-12.
+- **Consecuencias.**
+  - El panel carga el JavaScript de las piezas que use; la web pública no carga ninguno.
+  - Una dependencia más que actualizar.
+
 ## Pendiente
 - Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
@@ -189,3 +225,5 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
 - Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Antes de T12; la fila de T09 no lo incluye (`docs/fuentes-y-evidencias.md`).
 - Cómo se buscan las siglas de dos letras (D-20): bajar `innodb_ft_min_token_size` a 2 y reconstruir el índice, o buscar los términos cortos de otra forma. Antes de T12, con los textos reales.
+- Pruebas de accesibilidad en la CI con MySQL, la API y `cargar-demo` (D-21), para cubrir las fichas con citas y el formulario, los resultados y el error de fechas de la búsqueda. Antes de T22.
+- Al planificar T08, instalar `react-aria-components` según D-22.
