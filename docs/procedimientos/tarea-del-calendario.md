@@ -11,17 +11,19 @@ Sigue los pasos en orden. Si uno falla, para, explica qué falla y no avances a 
 | Continúa ID | 1 (con «Retomar») y desde la primera comprobación pendiente |
 
 ## 1. Situarte (solo lectura)
-- `node scripts/roadmap.mjs show ID`: estado, dependencias con su estado, qué pedir y criterio de aceptación («Se puede cerrar cuando»). Ese criterio es lo que comprobarás al final. La fuente es la fila de la tarea en su calendario.
+- Si la persona no indica ID, usa `node scripts/roadmap.mjs next` o añade el plan (`beta` o `cantabria`). Retoma antes de abrir otra tarea y no conviertas una recomendación en una orden de ejecución.
+- `node scripts/roadmap.mjs show ID`: estado, dependencias con su estado, entregable, exclusiones y criterio de aceptación («Se puede cerrar cuando»). Ese criterio es lo que comprobarás al final. La fuente es la fila de la tarea en su calendario.
 - Git: rama, `git status`, `git log --oneline -5` y el diff que afecte a la tarea. No toques los cambios de otra persona o de otra sesión. Si la copia tiene cambios de otra tarea, trabaja en un directorio aislado con `git worktree add`.
-- Lee `AGENTS.md`, el AGENTS.md de cada zona que vas a tocar y lo que indique su tabla «Si vas a tocar… lee…». Lee las decisiones de `docs/decisiones.md` que apliquen; por ejemplo, D-01: MySQL donde el calendario dice PostgreSQL. Si la tarea publica datos, lee `docs/fuentes-y-evidencias.md`.
+- Lee `AGENTS.md`, el AGENTS.md de cada zona que vas a tocar y lo que indique su tabla «Si vas a tocar… lee…». Lee las decisiones de `docs/decisiones.md` pertinentes, incluida D-01 si la tarea afecta a MySQL. Si la tarea publica datos, lee `docs/fuentes-y-evidencias.md`.
 - **Retomar («Continúa ID»).** La tarea debe estar en curso. En su rama, revisa `git log main..HEAD`, `git status` y `git diff`. Mira también la evidencia ya registrada (commits, PR o el último resumen) y compárala con el plan y el criterio. Sigue desde la primera comprobación pendiente del paso 5 y rehaz las que dependan de código cambiado después.
 
 ## 2. Plan
 Antes de abrir una rama o ejecutar `start`, presenta:
 - **Tarea y alcance:** el ID, lo que entra y lo que queda fuera.
 - **Dependencias:** las de `show`, con su estado. Si falta alguna, la tarea está bloqueada. Di qué falta y sigue solo con lo que no cambia estados ni archivos, como revisar el diseño o el código existente.
-- **Pasos:** tres como máximo. Haz el cambio más pequeño que cumpla el criterio.
+- **Pasos:** tres como máximo. Haz el cambio más pequeño que cumpla el criterio. Si no cabe en una sesión, conserva el ID y divide por entregas que se puedan probar; deja para la siguiente sesión las verificaciones pendientes, no otra tarea.
 - **Prueba de aceptación:** concreta. Indica qué harás (navegador, API o base) y qué deberías ver.
+- **Pruebas y recorrido:** incluye al menos el caso feliz y los casos negativos que diga la ficha. Para ahorrar contexto, comparte solo el ID, la ficha, los archivos concretos y las pruebas con cualquier revisor. No le pidas que explore todo el repositorio.
 - **Decisiones:** resuelve las rutinarias con lo que ya hace el código. Pregunta antes si el cambio amplía el alcance, añade una dependencia o fija un criterio editorial que el calendario no fija.
 
 «Planifica ID» termina aquí.

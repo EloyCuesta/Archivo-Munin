@@ -11,8 +11,6 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 
-> El calendario se escribió pensando en PostgreSQL. Este proyecto usa MySQL: donde el calendario diga PostgreSQL, se aplica a MySQL.
-
 ## Requisitos
 
 - Node.js 20.9 o posterior (probado con 24).
@@ -128,7 +126,9 @@ Hay dos roadmaps. Cada uno muestra el porcentaje global, el de cada semana y el 
 El estado se consulta y se cambia desde la raíz con el script. El identificador indica qué roadmap cambia:
 
 ```bash
-node scripts/roadmap.mjs show T04       # estado, dependencias y criterio de aceptación
+node scripts/roadmap.mjs next beta      # recomienda qué retomar o planificar, sin cambiar el estado
+node scripts/roadmap.mjs next cantabria # lo mismo para el piloto regional
+node scripts/roadmap.mjs show T07       # entregable, dependencias, exclusiones y criterio de cierre
 node scripts/roadmap.mjs start T04      # en curso, si sus dependencias están terminadas
 node scripts/roadmap.mjs complete T04   # terminada, con la fecha de hoy, si estaba en curso
 node scripts/roadmap.mjs reopen T04     # de nuevo pendiente

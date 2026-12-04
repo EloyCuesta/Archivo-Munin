@@ -94,7 +94,9 @@ describe("show", () => {
         "Estado: pendiente",
         "T02    terminada",
         "conserva el grupo que le correspondía en un acto anterior",
-        "La necesitan: T05, T06, T10, T16, CAN01, CAN02",
+        "La necesitan: T05, T06, T10, T16, CAN01",
+        "Entregable: Añade institución",
+        "Fuera de alcance:",
         "Se puede empezar: node scripts/roadmap.mjs start T04",
       ],
     });
@@ -113,6 +115,41 @@ describe("show", () => {
 
   it("falla con un identificador que no existe", () => {
     expectRun(copy(), ["show", "T99"], { code: 1, includes: ["No existe la tarea T99."] });
+  });
+});
+
+describe("next", () => {
+  it("recomienda la primera tarea lista y separa los planes sin modificar estados", () => {
+    const out = expectRun(copy({ T04: "completed", T05: "completed", T06: "completed" }), ["next", "beta"], {
+      code: 0, changes: false, includes: ["Recomendación: Planifica T07", "T08 espera T07"],
+    });
+    assert.ok(!out.includes("Piloto de Cantabria"), out);
+  });
+
+  it("prioriza retomar una tarea en curso frente a empezar otra", () => {
+    expectRun(copy({ T04: "completed", T10: "in_progress" }), ["next"], {
+      code: 0, changes: false, includes: ["En curso: T10", "Lista: T05", "Recomendación: Continúa T10", "Recomendación: Planifica CAN01"],
+    });
+  });
+
+  it("no recomienda abrir otra tarea si la única activa está bloqueada", () => {
+    const out = expectRun(copy({ T04: "completed", CAN03: "in_progress" }), ["next", "cantabria"], {
+      code: 0, changes: false, includes: ["En curso: CAN03", "faltan CAN02, T05", "resuelve el bloqueo"],
+    });
+    assert.ok(!out.includes("Recomendación: Planifica"), out);
+  });
+
+  it("no sugiere una tarea regional con bloqueos en la beta", () => {
+    expectRun(copy(), ["next", "cantabria"], {
+      code: 0, changes: false, includes: ["CAN01 espera T04", "No hay tareas listas"],
+    });
+  });
+
+  it("rechaza un plan desconocido y calendarios inválidos", () => {
+    const dir = copy();
+    expectRun(dir, ["next", "otro"], { code: 1, changes: false, includes: ["Uso, desde la raíz"] });
+    setDependencies(dir, BETA, "T06", "T99");
+    expectRun(dir, ["next"], { code: 1, changes: false, includes: ["T06 depende de T99"] });
   });
 });
 
@@ -169,6 +206,18 @@ describe("check", () => {
   it("pasa con los calendarios del repositorio", () => {
     const out = expectRun(copy(), ["check"], { code: 0, includes: ["sin referencias rotas ni ciclos"] });
     assert.ok(!out.includes("Aviso"), out);
+  });
+
+  it("exige un entregable y un límite explícitos", () => {
+    const dir = copy();
+    editCalendar(dir, BETA, (text) => text.split("\n").map((line) => {
+      if (!isRow(line, "T07")) return line;
+      const cells = line.split("|");
+      cells[2] = " ";
+      cells[5] = " ";
+      return cells.join("|");
+    }).join("\n"));
+    expectRun(dir, ["check"], { code: 1, includes: ["T07 tiene «Entregable» vacío", "T07 tiene «Fuera de alcance» vacío"] });
   });
 
   it("detecta un ID borrado del calendario", () => {

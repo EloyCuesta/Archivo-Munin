@@ -8,6 +8,7 @@ paths:
   - "Calendario_Cantabria.md"
 ---
 # Roadmap
+- Usa `node scripts/roadmap.mjs next` para consultar qué retomar o planificar y `node scripts/roadmap.mjs show ID` para leer solo la tarea elegida. Ambos son de solo lectura.
 - Los `roadmap.json` no se editan a mano: se cambian con `node scripts/roadmap.mjs start|complete|reopen ID`, que valida los dos planes y pone la fecha. El prefijo decide el roadmap: TXX es la beta y CANXX, el piloto de Cantabria.
 - Las dependencias y el criterio de aceptación se editan en la fila de la tarea en su calendario: columnas «Depende de» (`—` o `T03 (lo que aporta), T04 (…)`) y «Se puede cerrar cuando». No se copian en el JSON.
 - `show ID` antes de planificar. `start` y `complete` se niegan si falta una dependencia. `complete` se niega si la tarea está pendiente y no cambia nada si ya está terminada.

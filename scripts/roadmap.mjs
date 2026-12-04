@@ -1,6 +1,7 @@
 // Los roadmaps de Archivo Munin. Uso, desde la raíz del repositorio:
 //
 //   node scripts/roadmap.mjs check         valida los dos planes y muestra su avance
+//   node scripts/roadmap.mjs next [beta|cantabria] qué retomar y qué puede empezar
 //   node scripts/roadmap.mjs show ID       estado, dependencias y criterio de aceptación de una tarea
 //   node scripts/roadmap.mjs start ID      en curso, si sus dependencias están terminadas
 //   node scripts/roadmap.mjs complete ID   terminada, si estaba en curso y sus dependencias lo están
@@ -24,6 +25,7 @@ const transitions = { start: "in_progress", complete: "completed", reopen: "pend
 const usage = [
   "Uso, desde la raíz:",
   "  node scripts/roadmap.mjs check         valida los dos planes y muestra su avance",
+  "  node scripts/roadmap.mjs next [beta|cantabria] qué retomar y qué puede empezar",
   "  node scripts/roadmap.mjs show ID       estado, dependencias y criterio de aceptación",
   "  node scripts/roadmap.mjs start ID      en curso, si sus dependencias están terminadas",
   "  node scripts/roadmap.mjs complete ID   terminada, si estaba en curso y sus dependencias lo están",
@@ -35,12 +37,14 @@ const usage = [
 // del identificador decide qué JSON se cambia: TXX es la beta y CANXX, Cantabria.
 const roadmaps = [
   {
+    key: "beta",
     name: "Beta del Congreso",
     calendar: "Calendario_Claude_Code_Transparencia.md",
     folder: "roadmap",
     idPattern: /^T\d{2}[A-Z]?$/,
   },
   {
+    key: "cantabria",
     name: "Piloto de Cantabria",
     calendar: "Calendario_Cantabria.md",
     folder: "roadmap/cantabria",
@@ -51,11 +55,12 @@ const roadmaps = [
 // Las columnas de las tablas de tareas de los calendarios.
 const columns = {
   id: "Tarea",
-  request: "Qué pedir a Claude",
+  request: "Entregable",
+  outOfScope: "Fuera de alcance",
   dependsOn: "Depende de",
   criterion: "Se puede cerrar cuando",
 };
-const requiredColumns = ["id", "dependsOn", "criterion"];
+const requiredColumns = Object.keys(columns);
 
 // «Depende de» es «—» o una lista de identificadores separados por comas, cada uno con
 // su motivo entre paréntesis: «T03 (la ficha), T04 (cargos y periodos)».
@@ -247,11 +252,16 @@ async function loadCalendar(config) {
     const criterion = cells[header.criterion];
     if (!criterion) errors.push(`${at}: ${id} no tiene criterio de aceptación («${columns.criterion}»).`);
 
+    for (const key of ["request", "outOfScope"]) {
+      if (!cells[header[key]]) errors.push(`${at}: ${id} tiene «${columns[key]}» vacío.`);
+    }
+
     rows.set(id, {
       id,
       at,
       week,
-      request: header.request === -1 ? null : cells[header.request],
+      request: cells[header.request],
+      outOfScope: cells[header.outOfScope],
       dependsOn: dependencies.list,
       criterion,
     });
@@ -421,6 +431,43 @@ function nextStep(index, entry) {
     : `Se puede empezar: node scripts/roadmap.mjs start ${id}`;
 }
 
+function next(plans, selected) {
+  const { index, errors, warnings } = validate(plans);
+  if (errors.length > 0) throw invalidPlans(errors);
+
+  for (const plan of plans.filter(({ config }) => !selected || config.key === selected)) {
+    const unfinished = [...index.values()].filter((entry) => entry.plan === plan && entry.task.status !== "completed");
+    const statuses = unfinished.map((entry) => ({ entry, blockers: unfinishedDependencies(index, entry.id) }));
+    const active = statuses.filter(({ entry }) => entry.task.status === "in_progress");
+    const ready = statuses.filter(({ entry, blockers }) => entry.task.status === "pending" && blockers.length === 0);
+    const blocked = statuses.filter(({ entry, blockers }) => entry.task.status === "pending" && blockers.length > 0);
+
+    console.log(`${plan.config.name}:`);
+    for (const { entry, blockers } of active) {
+      const detail = blockers.length > 0 ? ` · faltan ${blockers.map(({ id }) => id).join(", ")}` : "";
+      console.log(`  En curso: ${describe(entry, plan)}${detail}`);
+    }
+    for (const { entry } of ready) console.log(`  Lista: ${describe(entry, plan)}`);
+    if (blocked.length > 0) {
+      const first = blocked[0];
+      console.log(`  Pendientes bloqueadas: ${blocked.length}; ${first.entry.id} espera ${first.blockers.map(({ id }) => id).join(", ")}.`);
+    }
+
+    const resumable = active.find(({ blockers }) => blockers.length === 0);
+    const suggested = resumable ?? (active.length === 0 ? ready[0] : null);
+    if (suggested) {
+      console.log(`  Recomendación: ${resumable ? "Continúa" : "Planifica"} ${suggested.entry.id}. Consulta node scripts/roadmap.mjs show ${suggested.entry.id}.`);
+    } else if (active.length > 0) {
+      console.log("  Recomendación: resuelve el bloqueo de la tarea en curso antes de abrir otra.");
+    } else if (unfinished.length === 0) {
+      console.log("  Plan terminado.");
+    } else {
+      console.log("  No hay tareas listas en este plan.");
+    }
+  }
+  for (const warning of warnings) console.log(`Aviso: ${warning}`);
+}
+
 function show(plans, id) {
   const { index, errors } = validate(plans);
   const entry = index.get(id);
@@ -449,7 +496,8 @@ function show(plans, id) {
     }
   }
   lines.push(`La necesitan: ${dependents.length > 0 ? dependents.join(", ") : "ninguna tarea"}`, "");
-  if (row?.request) lines.push(`Qué pedir: ${row.request}`, "");
+  if (row?.request) lines.push(`Entregable: ${row.request}`, "");
+  if (row?.outOfScope) lines.push(`Fuera de alcance: ${row.outOfScope}`, "");
   lines.push(
     `Se puede cerrar cuando: ${row?.criterion ?? "(no consta: falta en el calendario)"}`,
     `Fuente: ${row?.at ?? plan.config.calendar}`,
@@ -558,11 +606,14 @@ async function main(args) {
   const [action, rawId] = args;
   const id = rawId?.toUpperCase();
   const isCheck = action === "check" && args.length === 1;
+  const selected = rawId?.toLowerCase();
+  const isNext = action === "next" && (args.length === 1 || (args.length === 2 && roadmaps.some(({ key }) => key === selected)));
   const isShow = action === "show" && args.length === 2;
   const isUpdate = Object.hasOwn(transitions, action) && args.length === 2;
-  if (!isCheck && !isShow && !isUpdate) throw new Error(usage);
+  if (!isCheck && !isNext && !isShow && !isUpdate) throw new Error(usage);
 
   if (isCheck) return check(await loadPlans());
+  if (isNext) return next(await loadPlans(), selected);
   if (isShow) return show(await loadPlans(), id);
 
   const config = roadmaps.find((candidate) => candidate.idPattern.test(id));

@@ -8,7 +8,7 @@ Una web pública de transparencia política: declaraciones, votos, retribuciones
 2. `docs/convenciones.md`: cómo se escribe el código, las ramas y los commits.
 3. `docs/fuentes-y-evidencias.md`: qué se publica y cómo. Es el núcleo del proyecto.
 4. El AGENTS.md de la zona que vas a tocar y lo que indica la tabla de abajo.
-5. El estado de Git y el de la tarea (`node scripts/roadmap.mjs show ID`, o `check` para los dos planes).
+5. Si no te han dado un ID, usa `node scripts/roadmap.mjs next` para proponer uno, no para empezarlo. Luego revisa el estado de Git y el de la tarea (`node scripts/roadmap.mjs show ID`, o `check` para los dos planes).
 
 Para una tarea del calendario (TXX de la beta o CANXX de Cantabria), sigue la skill `tarea-del-calendario`. Su procedimiento, común para Claude Code y Codex, está en `docs/procedimientos/tarea-del-calendario.md`.
 
@@ -52,7 +52,7 @@ docs/                lo transversal: arquitectura, datos, fuentes, diseño, conv
 | `docs/`, un AGENTS.md, `.claude/` o `.agents/` | la sección «Mantener la documentación» de este archivo |
 
 ## Reglas que no se rompen
-Estas son las del calendario, tal cual:
+Estas aplican a ambos calendarios:
 
 - Trabaja en una tarea del calendario cada vez. Respeta los cambios previos del repositorio y ejecuta una comprobación al terminar.
 - Si ya existe el roadmap, marca la tarea en curso al empezarla. Márcala como terminada con `node scripts/roadmap.mjs complete TXX` después de que supere su criterio de aceptación. Guarda el JSON en el mismo cambio.
@@ -65,7 +65,7 @@ Estas son las del calendario, tal cual:
 
 Y las de este repositorio:
 
-- **Base de datos.** Es MySQL, no PostgreSQL como propone el calendario: donde diga PostgreSQL (por ejemplo, la búsqueda de T06), aplícalo a MySQL. El esquema cambia solo con migraciones nuevas; una migración que ya está en `main` no se edita (`docs/decisiones.md`).
+- **Base de datos.** Usa MySQL como en los calendarios y el README. El esquema cambia solo con migraciones nuevas; una migración que ya está en `main` no se edita (`docs/decisiones.md`).
 - **Credenciales.** El `.env` de la raíz no se lee, no se muestra y no se sube (`.claude/settings.json` lo bloquea). Para saber qué carga la API, mira su registro de arranque: lista los nombres de las variables, nunca sus valores.
 - **Repositorio público.** Antes de cada commit, revisa que no haya claves, datos personales ni documentos que no se puedan redistribuir.
 - **Datos de demostración.** Son ficticios, llevan `IsDemo` y lo dicen en su texto. Se cargan con `cargar-demo`, nunca desde una migración.
@@ -85,7 +85,8 @@ dotnet ef migrations has-pending-model-changes --project api/ArchivoMunin.Api   
 cd web && npm run dev                                # web en http://localhost:3000
 cd web && npm run lint && npm run typecheck && npm run build
 cd web && npm run test:a11y                         # accesibilidad con axe, tras el build (D-21)
-node scripts/roadmap.mjs show T04                    # estado, dependencias y criterio de una tarea
+node scripts/roadmap.mjs next beta                    # recomienda una tarea sin cambiar nada
+node scripts/roadmap.mjs show T04                    # ficha de la tarea: alcance, bloqueos y cierre
 node scripts/roadmap.mjs check                       # valida los dos planes y sus JSON
 node --test scripts/roadmap.test.mjs                 # pruebas del script del roadmap, en copias temporales
 node scripts/check-docs.mjs                          # valida la documentación para agentes
@@ -105,12 +106,14 @@ Cada dato tiene una sola fuente:
 | --- | --- | --- |
 | Estado y fecha de cierre | el JSON del roadmap | solo con el script |
 | Dependencias | la columna «Depende de» de la fila de la tarea en su calendario | a mano. Cada dependencia lleva entre paréntesis lo que aporta; una CANXX puede depender de una TXX |
-| Criterio de aceptación | la columna «Se puede cerrar cuando» de la misma fila | a mano |
+| Entregable, criterio de aceptación y exclusiones | columnas «Entregable», «Se puede cerrar cuando» y «Fuera de alcance» | a mano |
 
 El script se usa desde la raíz. El prefijo del identificador decide qué JSON cambia:
 
 ```bash
-node scripts/roadmap.mjs show TXX       # estado, dependencias con su estado y criterio de aceptación
+node scripts/roadmap.mjs next           # recomendación y tareas disponibles en cada plan, solo lectura
+node scripts/roadmap.mjs next cantabria # limita la consulta a un plan (beta o cantabria)
+node scripts/roadmap.mjs show TXX       # estado, entregable, dependencias, exclusiones y criterio de aceptación
 node scripts/roadmap.mjs start TXX      # al empezar; se niega si falta una dependencia
 node scripts/roadmap.mjs complete TXX   # con el criterio comprobado; se niega si no está en curso o falta una dependencia
 node scripts/roadmap.mjs reopen TXX     # si deja de cumplirlo; avisa de las tareas que dependen de ella

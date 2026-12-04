@@ -1,166 +1,84 @@
-# Calendario para construir la web de transparencia política con Claude Code
+# Roadmap de la beta del Congreso
 
-**8 semanas · 25 tareas · 8–10 horas por semana.** El calendario supone que desarrollas tú solo. Dedica unas dos horas a cada tarea y deja margen para probar, revisar fuentes y resolver imprevistos. La primera semana tiene cuatro tareas porque incluye la vista de roadmap. Las siguientes tienen tres. Si una tarea se atasca, divídela en dos sesiones y conserva su identificador y el orden de las dependencias.
+**25 tareas en ocho hitos.** Las semanas agrupan entregas: no son fechas ni compromisos de duración. El alcance es una legislatura del Congreso, con un directorio respaldado por fuentes oficiales y una muestra revisada de 10–15 perfiles de varios grupos. Estado y fechas viven en el JSON del roadmap; cada cierre verificado suma cuatro puntos. El stack es el del [README](README.md): Next.js, ASP.NET Core, EF Core y MySQL.
 
-El primer hito es abrir una ficha en local y seguir su declaración hasta la fuente. La beta cubrirá una legislatura del Congreso, con un directorio basado en fuentes oficiales y una muestra revisada de 10–15 personas de varios grupos. Usa los mismos criterios de selección y revisión en todos los grupos y haz público qué periodos y perfiles cubres. La cifra de perfiles es un objetivo de trabajo. Cada ficha puede tener distinta cobertura de citas, votos y economía.
+## Por dónde seguir
 
-**Stack de partida.** Next.js con TypeScript para la web y el panel, ASP.NET Core con Entity Framework Core para la API, PostgreSQL para los datos y Docker Compose para el entorno local. Empieza con importaciones manuales o por comando. Añade Quartz.NET cuando tengas un importador repetible y necesites ejecutarlo periódicamente.
+Prioriza un recorrido completo: **edición privada → citas publicadas con fuente → votos y comparación → economía y bienes → beta verificable**. No saltes a un importador generalista, un rediseño ni al piloto regional solo porque tengan tareas disponibles.
 
-## Cómo usar este calendario con Claude
+1. Ejecuta `node scripts/roadmap.mjs next beta` para ver qué retomar y qué tareas están listas. Consulta solo la elegida con `node scripts/roadmap.mjs show ID`.
+2. Usa `Planifica ID` para una sesión de solo lectura, `Implementa ID` para ejecutar una tarea y `Continúa ID` para retomar la primera comprobación pendiente. Aplica el [procedimiento común](docs/procedimientos/tarea-del-calendario.md).
+3. Si no cabe en una sesión, conserva el ID y divide en entregas internas verticales. Cierra solo cuando pase el criterio completo. Si detectas trabajo ajeno, apúntalo aparte; no lo implementes en la misma rama.
 
-Guarda este archivo en la raíz del repositorio. Empieza cada sesión con el identificador de una tarea, su comprobación y el alcance que vas a cubrir. Puedes pegar la fila de la tarea en Claude si estás trabajando desde el chat. En Claude Code puedes pedirle que lea el archivo y trabaje directamente en el repositorio. Si ya hay instrucciones de proyecto, consérvalas y añade solo las reglas que falten.
-
-1. Abre una rama corta para la tarea, por ejemplo `t01-arranque`. Cuando exista el roadmap, marca la tarea en curso con `node scripts/roadmap.mjs start TXX`.
-2. Pide a Claude que revise el estado del repositorio, describa el cambio en pocos pasos y lo implemente.
-3. Comprueba el resultado en el navegador o mediante el comando de la tarea. Revisa el diff, especialmente las migraciones, los permisos y las URLs de origen.
-4. Si pasa la comprobación, ejecuta `node scripts/roadmap.mjs complete TXX` y guarda el cambio de estado junto con la tarea. Si falla, deja la tarea en curso y cierra el fallo antes de empezar una tarea que dependa de esta.
-
-La columna «Depende de» indica qué tareas deben estar terminadas antes y, entre paréntesis, qué aporta cada una. Solo recoge lo que la tarea necesita, no el orden del calendario: si hay varias disponibles, sigue el orden. `node scripts/roadmap.mjs show TXX` muestra el estado de cada dependencia y el criterio de cierre, y `start` no empieza una tarea a la que le falte alguna.
-
-Prompt reutilizable:
-
-```text
-Lee Calendario_Claude_Code_Transparencia.md y las instrucciones del repositorio.
-Trabaja únicamente en la tarea TXX. Revisa las dependencias de la tarea y el
-estado de Git. Describe en tres pasos el cambio y ejecútalo en esta sesión.
-
-Conserva los cambios existentes y haz el cambio más pequeño que cumpla el
-criterio de aceptación. Usa los datos de prueba y las fuentes de la tarea.
-Si faltan datos reales, muestra el estado «Sin dato publicado» o «Pendiente
-de revisar», según corresponda. Los ejemplos inventados van marcados como demo.
-
-Si el roadmap ya existe, marca la tarea en curso con
-`node scripts/roadmap.mjs start TXX`. Ejecuta el criterio de aceptación y
-los tests afectados. Si se cumple el criterio y se han hecho las
-comprobaciones pertinentes, cierra con `node scripts/roadmap.mjs complete TXX`
-y guarda el JSON junto con el cambio. Si falta alguna comprobación, deja
-la tarea en curso e indica qué falta. Dime qué cambió, qué comprobaste y
-cómo puedo reproducir el resultado.
-```
+T10 puede prepararse cuando su dependencia esté terminada, pero por defecto se termina primero el flujo T07–T09. T23 puede prepararse aparte con un entorno de pruebas; T24 es la puerta editorial y técnica de apertura. Los IDs y estados de tareas ya realizadas no se reinician al precisar sus descripciones.
 
 ## Semana 1 · Primera ficha funcionando de extremo a extremo
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T01 | Crea el repositorio con `web/`, `api/` y PostgreSQL en Docker Compose. Añade `.env.example`, instrucciones de arranque y un endpoint de salud. | — | La web abre en local, `GET /health` responde y la API se conecta a PostgreSQL. |
-| T01A | Incorpora `/roadmap` y enlázalo desde la web. Carga las 25 tareas desde el JSON, añade el comando de actualización y deja sus reglas en las instrucciones del repositorio. Haz esta tarea justo después de T01. | T01 (la web en marcha) | La vista muestra el porcentaje global y por semana. Al cerrar una tarea verificada el total sube 4 puntos. Con las 25 terminadas, muestra el 100 %. |
-| T02 | Crea la primera migración con partidos, personas, fuentes y declaraciones. Añade dos declaraciones ficticias identificadas como demo, una pública y otra en borrador. | T01 (la API conectada a la base) | Una base vacía se puede preparar desde cero y repetir la carga de demo conserva el mismo número de registros. |
-| T03 | Muestra una ficha en `/politicos/[slug]` leyendo la API. Incluye una cita de demo, su fecha y su referencia de ejemplo. | T02 (personas, fuentes y declaraciones) | El navegador muestra el dato de la base, omite el borrador y un identificador inexistente devuelve 404. |
-
-Prompt listo para iniciar T01:
-
-```text
-Implementa T01 del calendario. Inspecciona primero el repositorio. Si está
-vacío, crea web/ con Next.js App Router y TypeScript, api/ con ASP.NET Core
-y PostgreSQL para desarrollo mediante Docker Compose. Añade GET /health,
-.env.example y un README con los comandos exactos de arranque.
-
-Limita esta tarea al entorno de desarrollo y a comprobar la conexión de
-la API con PostgreSQL. Arranca los servicios si el entorno lo permite.
-Verifica la web y el endpoint de salud, y dime cómo repetir la prueba.
-Indica cualquier requisito local que hayas encontrado.
-```
-
-## Seguimiento del avance en la propia web
-
-En `/roadmap` se verá el avance de toda la beta y el de cada semana. Cada tarea puede estar pendiente, en curso o terminada. La fecha de cierre aparece al terminarla. El porcentaje global es `tareas terminadas / 25 × 100`. Abrir una tarea cambia su estado. Terminarla después de verificarla suma cuatro puntos porcentuales.
-
-El estado vive en `roadmap.json`, dentro de la ruta de Next.js. El paquete `Roadmap_NextJS.zip` incluye la página, las 25 tareas, sus estilos y el comando de actualización. En T01A, Claude lo integra, enlaza la vista desde la web y copia la regla de actualización del final de este calendario a `CLAUDE.md` o a las instrucciones que ya utilice el repositorio. Registra el cierre de T01 si el arranque ya está comprobado.
-
-```bash
-node scripts/roadmap.mjs show T02
-node scripts/roadmap.mjs start T02
-node scripts/roadmap.mjs complete T02
-node scripts/roadmap.mjs reopen T02
-node scripts/roadmap.mjs check
-```
-
-En desarrollo, el cambio se ve al recargar la vista. En la web pública, se verá cuando se despliegue el commit con el JSON actualizado. Ejecuta `check` en la validación del repositorio. Reabre una tarea si deja de cumplir su criterio de aceptación. Mantén las 25 tareas para medir esta beta y abre otro roadmap para ampliaciones posteriores.
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T01 | Prepara web, API y MySQL 8.4 en Compose como alternativa al MySQL local. Documenta variables, comandos y diagnóstico de salud. | — | Arranca web y API desde una copia limpia. GET /health da 200 con MySQL accesible y 503 si la conexión se interrumpe en un entorno de prueba. | Hosting, datos reales y autenticación. |
+| T01A | Muestra en /roadmap el estado de las 25 tareas y su progreso global y semanal. Enlaza la vista y documenta el comando de actualización. | T01 (web operativa) | En una copia, comprueba 0 %, el incremento de 4 puntos al cerrar una tarea y 100 % al cerrar las 25. Abrir una tarea no suma progreso. | Panel de edición visual y métricas de horas. |
+| T02 | Crea la migración inicial de personas, partidos, fuentes y declaraciones. Añade demo mediante cargar-demo, con una cita publicada y otra en borrador. | T01 (API y MySQL) | Migra una base de pruebas vacía y ejecuta dos veces la carga. Los recuentos se mantienen, las citas se distinguen por estado y todos los datos de la demo se identifican como ficticios. | Importar datos reales o cargar demos desde migraciones. |
+| T03 | Expón desde la API la ficha y muéstrala en /politicos con autor, fecha y referencia a la fuente. | T02 (personas, fuentes y declaraciones) | Abre la ficha en navegador: se ve la cita publicada y su referencia, no se ve el borrador y un identificador inexistente devuelve HTTP 404. | Búsqueda, altas desde panel e importación. |
 
 ## Semana 2 · Directorio, historial y búsqueda
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T04 | Añade institución, legislatura, cargos y pertenencia a partido o grupo parlamentario con intervalos de fechas, si constan en la fuente. | T02 (personas, partidos y declaraciones) | Una persona puede tener varios cargos y un cambio de grupo conserva el grupo que le correspondía en un acto anterior. |
-| T05 | Crea los listados de partidos y políticos y la ficha de partido con enlaces a las personas documentadas. | T03 (la ficha), T04 (los cargos y sus periodos) | Desde el directorio se llega a una ficha en móvil y se ven los cargos y sus periodos. |
-| T06 | Etiqueta las declaraciones con temas como vivienda, sanidad e impuestos. Implementa búsqueda en PostgreSQL y filtros por persona, partido, tema y fechas. | T04 (el partido o grupo de cada fecha) | Se pueden combinar filtros, compartir la URL del resultado y ver un mensaje claro cuando no hay coincidencias. |
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T04 | Añade institución, legislatura, cargos y afiliaciones históricas. Separa partido y grupo, conserva fechas incompletas sin inventarlas y enlaza su fuente. | T02 (personas y partidos) | Una persona puede tener varios cargos; al cambiar de grupo conserva el grupo que le correspondía en un acto anterior. Un periodo sin dato no hereda la afiliación actual. | Deducir la afiliación por el nombre del grupo ni importar aún el Parlamento autonómico. |
+| T05 | Crea listados de partidos y políticos y fichas de partido enlazadas al historial correspondiente. Reutiliza el contrato público de fichas. | T03 (ficha pública), T04 (cargos y periodos) | En móvil navega desde ambos directorios hasta una ficha. Comprueba periodos, referencia y un listado vacío sin romper navegación. | Panel, búsqueda avanzada y paginación si la muestra no la necesita. |
+| T06 | Etiqueta citas con un vocabulario inicial y crea búsqueda en MySQL por texto, persona, partido, tema y fechas. Guarda los filtros en la URL. | T04 (afiliación histórica) | Combina filtros en una URL compartible; la misma persona no aparece vinculada al partido equivocado tras un cambio, el borrador no sale y el estado vacío permite limpiar filtros. | Buscador externo, IA semántica y etiquetado automático. |
 
 ## Semana 3 · Panel privado y flujo editorial
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T07 | Protege el panel y sus operaciones de escritura con una cuenta interna y autorización en la API. | T01 (la web y la API) | Una petición directa sin credenciales tampoco puede crear, modificar o publicar datos. |
-| T08 | Añade formularios privados para crear y editar partidos y personas, con validación, registro de origen y enlaces públicos estables. | T05 (el directorio), T07 (el panel protegido) | Puedes añadir un partido y una persona con sus fuentes desde el panel y encontrarlos en el directorio al publicarlos. |
-| T09 | Crea y edita declaraciones con autor, fecha, fuente y referencia a página, minuto o sección cuando exista. Implementa borrador, publicación, retirada e historial de correcciones. | T06 (el buscador), T08 (los formularios del panel) | La API rechaza una publicación sin fuente. El borrador queda privado y la retirada surte efecto tanto en la ficha como en el buscador. |
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T07 | Protege una ruta privada mínima y las operaciones editoriales de la API con una cuenta interna. Documenta cómo provisionarla sin registrar ni exponer credenciales. Cubre sesión y cierre de sesión. | T01 (web y API) | Prueba acceso anónimo al panel y a la API directamente: no leen contenido privado ni escriben; el usuario autorizado entra, y tras cerrar sesión se vuelve a denegar. Si la sesión usa cookies, comprueba que las escrituras rechazan peticiones de otro origen no autorizado. | Formularios T08, roles avanzados, registro público y SSO. Sin dependencias nuevas sin autorización. |
+| T08 | Añade altas y ediciones privadas de personas y partidos con validación en servidor, fuente y slug persistente. Reutiliza directorio y protección existentes. | T05 (directorio), T07 (autorización) | Crea y publica una pareja persona-partido con fuente; aparece en el directorio, editar el nombre no rompe su enlace y un duplicado o una fuente inválida se rechazan con un error entendible. | Edición masiva, fusión automática de homónimos y flujo de citas. |
+| T09 | Gestiona borrador, publicación, rectificación y retirada de citas. Guarda autor, fecha, fuente, localizador cuando exista y un historial de cambios autorizado. | T06 (buscador), T08 (panel y personas) | Ejecuta el ciclo completo: sin fuente no publica, el borrador no aparece, la publicación se ve, la edición deja rastro y la retirada desaparece de ficha y búsqueda. | Publicación por IA y automatización de importaciones. |
 
 ## Semana 4 · Primera importación desde el Congreso
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T10 | Elige una legislatura según los archivos disponibles. Prepara un importador del listado oficial de diputados en CSV o JSON. Guarda el identificador de origen, la URL y la fecha de consulta. | T04 (legislatura, cargos y grupos) | Puedes procesar una muestra del archivo real y confrontar tres resultados con la fuente. |
-| T11 | Añade una vista previa del lote con altas, coincidencias y errores. Envía los cambios a revisión y registra cada ejecución. | T08 (la edición manual), T10 (el importador) | Ejecutar dos veces el mismo lote deja los mismos registros. Los conflictos quedan pendientes y las correcciones manuales se conservan. |
-| T12 | Incorpora las primeras intervenciones parlamentarias, por importación cuando el formato lo permita o por alta manual con referencia al Diario de Sesiones. | T09 (declaraciones con fuente y revisión), T11 (los diputados revisados) | Cada cita enlaza a su fuente y se ha contrastado con el texto original. El piloto tiene una muestra revisada de varios grupos. |
-
-Como meta editorial inicial, prepara unas **20–30 declaraciones repartidas entre los perfiles piloto**. Si la fuente solo ofrece metadatos de una intervención, abre el Diario de Sesiones para sacar una cita breve con su contexto.
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T10 | Elige una legislatura por disponibilidad oficial. Documenta fichero, formato y columnas; crea un importador por comando con ID institucional, URL y fecha de consulta. Empieza por una muestra guardada de forma reproducible. | T04 (modelo de cargos e institución) | Con un fichero oficial, compara tres filas con su ficha de origen y prueba una fila inválida sin que se convierta en un alta. La selección de legislatura queda razonada. | Intervenciones, ejecución programada y emparejar solo por nombre. |
+| T11 | Separa vista previa, revisión y aplicación del lote. Registra ejecución y errores; diferencia altas, coincidencias y conflictos sin pisar correcciones manuales. | T08 (edición manual), T10 (importador) | Compara recuentos antes y después de la vista previa; no cambia el catálogo. Aplica dos veces el mismo lote; no duplica filas y un conflicto revisable conserva la edición manual. | Sobrescribir en automático, colas y planificador. |
+| T12 | Prepara 20–30 citas de varios grupos entre los perfiles piloto. Si el catálogo solo trae metadatos, usa el Diario de Sesiones para citar texto, página y contexto. | T09 (flujo editorial), T11 (diputados revisados) | Cada cita pública se contrasta con su original y tiene autor, fecha, fuente y página, minuto o sección si constan. Anota cobertura por grupo y la misma regla de selección. | OCR masivo, extraer citas de resúmenes ni publicar el lote sin revisión. |
 
 ## Semana 5 · Votos y posiciones por temas
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T13 | Añade votaciones nominales de ejemplo con expediente, texto o propuesta votada, fecha y voto registrado. Carga dos o tres votaciones oficiales. | T03 (la ficha), T10 (los diputados importados) | El voto de una persona se puede contrastar con el acta y la web distingue votos a favor, votos en contra, abstenciones y ausencias cuando constan. |
-| T14 | Implementa posiciones por tema como resúmenes editoriales revisables. Vincula cada resumen a una cita, programa oficial o votación que el lector pueda abrir. | T06 (los temas), T09 (borradores y revisión), T13 (las votaciones) | Una posición queda respaldada por uno o varios documentos y su fecha. Si faltan evidencias, se muestra «Sin posición documentada». |
-| T15 | Crea una comparación sencilla de dos partidos sobre un mismo tema. Señala quién emitió cada declaración y si procede de un programa, una intervención o una votación. | T14 (las posiciones por tema) | Puedes comparar, por ejemplo, vivienda durante un mismo periodo y abrir cada evidencia desde la comparación. |
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T13 | Muestra 2–3 votaciones nominales oficiales: expediente, propuesta concreta, fecha, resultado individual y fuente. Vincula únicamente personas resueltas mediante identidad oficial. | T03 (ficha), T11 (diputados revisados) | Contrasta votos de una muestra contra el acta. A favor, en contra y abstención son distintos; ausencia solo si consta. Si el dato no consta, no se deduce del grupo ni se marca ausente. | Gráficos históricos, imputar votos por disciplina de grupo o cargar toda la legislatura. |
+| T14 | Redacta posiciones por tema como síntesis editoriales revisables: sujeto, periodo y evidencias fechadas. Identifica si respaldan una propuesta, una cita o un voto. | T09 (revisión editorial), T13 (votos nominales) | Abre desde el resumen sus evidencias originales y verifica qué sujeto y periodo describen. Sin evidencia válida, muestra «Sin posición documentada». | Puntuaciones ideológicas, atribuir al partido una cita personal y generar posiciones automáticamente. |
+| T15 | Compara dos partidos sobre el mismo tema y periodo. Muestra autor y tipo de evidencia y deja visible si la cobertura es desigual. | T14 (posiciones con fuentes) | En un caso con dos partidos y en otro con un lado sin dato, la comparación conserva tema y periodo y los enlaces llevan a las fuentes; no equipara ausencia de evidencia a oposición. | Rankings, recomendación de voto y comparación de más de dos partidos. |
 
 ## Semana 6 · Retribuciones, dietas e indemnizaciones
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T16 | Modela conceptos económicos con importe decimal, moneda, periodo, alcance y fuente. Identifica si el importe es un baremo, una cifra declarada o un pago documentado. | T04 (los cargos) | Se puede registrar una cuantía vinculada al cargo y otra acreditada para una persona sin confundirlas. |
-| T17 | Crea la edición y la sección pública de remuneración. Muestra concepto, periodo, categoría de evidencia y enlace a la fuente junto al importe. | T09 (borradores, publicación y correcciones), T16 (los conceptos económicos) | En una ficha se puede comprobar el baremo aplicable y en otra aparece «Sin dato publicado» si falta el importe. |
-| T18 | Carga una muestra de asignaciones, dietas o indemnizaciones del piloto, según los documentos disponibles. Comprueba periodicidad, vigencia y conceptos antes de publicar. | T12 (los perfiles del piloto), T17 (la edición y la sección pública) | Se pueden verificar las cifras desde la ficha y los importes de distinto periodo o tipo aparecen claramente identificados. |
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T16 | Modela conceptos económicos: decimal, moneda, unidad o periodicidad, vigencia, fuente y alcance institucional o individual. Separa baremo, cifra declarada y pago acreditado. | T04 (cargos y vigencia) | Guarda un baremo de cargo y un pago individual con igual importe y comprueba que siguen siendo distinguibles. Sin cuantía documentada, no se guarda cero por defecto. | Estimaciones salariales, sumar conceptos heterogéneos y generar importes netos. |
+| T17 | Edita y publica importes del modelo económico sin perder periodo, alcance ni fuente. Explica las categorías en la ficha. | T09 (revisión y retirada), T16 (modelo económico) | Una ficha identifica un baremo y no lo presenta como cobrado; otra sin importe muestra «Sin dato publicado». Prueba que un borrador no se filtra en la API pública. | Totales anuales inferidos, liquidaciones y calculadora salarial. |
+| T18 | Registra una muestra revisada de asignaciones, dietas o indemnizaciones del piloto. Contrasta cada concepto con periodo, unidad y documento oficial. | T12 (perfiles piloto), T17 (sección económica) | Verifica desde las fichas ejemplos de dos tipos o periodos disponibles y registra qué no está publicado. Un baremo mensual no se mezcla con un pago puntual. | Estimar pagos o completar fichas mediante fuentes no verificadas. |
 
 ## Semana 7 · Bienes declarados y correcciones
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T19 | Modela la declaración patrimonial como un documento fechado. Separa categorías como inmuebles declarados y otros bienes, conserva el periodo y registra valores solo cuando la fuente los indica. | T02 (personas y fuentes) | Una persona puede tener dos declaraciones fechadas, cada una enlazada a su documento original. |
-| T20 | Carga manualmente tres a cinco declaraciones institucionales para probar el flujo. Revisa las condiciones de reutilización y muestra solo información pertinente, sin direcciones exactas ni identificadores personales innecesarios. | T12 (los perfiles del piloto), T19 (las declaraciones de bienes) | La ficha indica la fecha y el alcance de lo declarado y cualquier ausencia se muestra como falta de información. |
-| T21 | Ofrece una vía visible para solicitar rectificaciones y tramítalas desde el panel. Asegura que editar o retirar también actualiza el detalle, las listas y el buscador. | T09 (la retirada y el historial de correcciones) | Puedes reproducir una rectificación completa, comprobar la versión pública y ver la acción registrada en el panel. |
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T19 | Modela el documento patrimonial versionado por fecha y persona. Guarda la categoría y el alcance de lo declarado sin añadir números que no consten. | T02 (personas y fuentes) | Dos declaraciones de una persona mantienen fecha, enlace y valor informado o desconocido distintos. El esquema público no necesita direcciones ni identificadores personales. | Consultar catastros, inferir patrimonio actual o redistribuir PDFs sin comprobar permisos. |
+| T20 | Carga manualmente 3–5 declaraciones oficiales del Congreso. Anota la comprobación de reutilización y registra solo datos pertinentes con su fecha y referencia. | T12 (perfiles piloto), T19 (modelo de bienes) | Revisa documento por documento; cada ficha muestra fecha, alcance y fuente. Verifica que las respuestas públicas no incluyan direcciones, identificadores innecesarios ni ceros inventados. | OCR, carga masiva, descarga alternativa de datos no públicos y estimación patrimonial. |
+| T21 | Añade una vía visible de rectificación y gestión privada. Traza recepción, resolución editorial y actualización o retirada del dato público afectado. | T09 (historial y retirada) | Simula una solicitud sin usar datos reales de contacto. Revisa el rastro privado y comprueba que el dato corregido o retirado se actualiza en detalle, listas y búsqueda cuando corresponda. | CRM de reclamaciones, exponer datos del solicitante y resolución automática. |
 
 ## Semana 8 · Pruebas y beta
 
-| Tarea | Qué pedir a Claude | Depende de | Se puede cerrar cuando |
-|---|---|---|---|
-| T22 | Recorre directorio, búsqueda, fuentes, edición y roadmap en escritorio y móvil. Comprueba navegación con teclado, resultados vacíos, publicación, retirada y permisos. | T01A (el roadmap), T21 (edición, retirada y rectificaciones) | Pasan los recorridos principales. Una copia de pruebas del roadmap verifica el 0 %, el avance al cerrar y el 100 % al terminar las 25 tareas. |
-| T23 | Prepara preproducción, variables de entorno, una comprobación de compilación y migraciones, y una copia de seguridad comprobada mediante restauración. | T02 (las migraciones y la base) | Puedes reconstruir el entorno de prueba y restaurar la base en una instancia distinta. |
-| T24 | Publica la metodología, el alcance y la fecha de actualización. Revisa con una muestra las citas, el etiquetado económico y las declaraciones de bienes. Prepara la beta para publicar. | T12 (las citas), T18 (las cifras económicas), T20 (las declaraciones de bienes), T22 (los recorridos probados), T23 (la preproducción) | La beta funciona en preproducción y tiene criterios claros para su apertura. Al abrirla, directorio, fichas, buscador y metodología funcionan desde la URL pública. |
+| Tarea | Entregable | Depende de | Se puede cerrar cuando | Fuera de alcance |
+| --- | --- | --- | --- | --- |
+| T22 | Prueba recorridos de la beta con escritorio, móvil y teclado. Reutiliza Playwright y axe de D-21; cubre navegación, publicación, retirada, estados vacíos, permisos y vistas temáticas, económicas y patrimoniales. | T01A (roadmap), T15 (comparación), T18 (muestra económica), T20 (bienes piloto), T21 (rectificaciones) | Registra pruebas funcionales y de UX con resultados reproducibles, incluida la denegación en ruta privada y API, y el 0 %, incremento y 100 % del roadmap en copia de pruebas. | Rediseñar, rehacer las pruebas existentes o sustituir comprobaciones funcionales por axe. |
+| T23 | Documenta un despliegue de preproducción repetible: variables sin secretos, compilación, migraciones y copia restaurada en otra instancia de prueba. | T02 (migraciones y datos) | Realiza una restauración real en una instancia distinta y verifica salud y una lectura de muestra. Deja pasos de recuperación y registra el resultado sin secretos. | Comprar infraestructura, tocar producción o desplegar públicamente sin autorización. |
+| T24 | Publica la metodología en preproducción: cobertura, fechas, selección, revisión, limitaciones y correcciones. Deja un informe de apertura con enlaces y comprobaciones. | T22 (recorridos completos), T23 (preproducción y restauración) | Desde preproducción se navega de la portada a una ficha, una fuente y la metodología; se registra la auditoría editorial de citas, importes y bienes y se documenta lo no cubierto. | Publicación en producción sin autorización y ampliar el piloto para cubrir huecos. |
 
-## Reglas que conviene dejar en el repositorio
+## Fuentes de partida y decisiones aplazadas
 
-Puedes copiar este bloque a `CLAUDE.md` o integrar su contenido en las instrucciones que ya utilices.
-
-```markdown
-# Web de transparencia política
-
-- Trabaja en una tarea del calendario cada vez. Respeta los cambios previos
-  del repositorio y ejecuta una comprobación al terminar.
-- Si ya existe el roadmap, marca la tarea en curso al empezarla. Márcala
-  como terminada con `node scripts/roadmap.mjs complete TXX` después de que
-  supere su criterio de aceptación. Guarda el JSON en el mismo cambio.
-- La API conserva el origen de cada dato publicado. Guarda URL, fecha del
-  hecho, fecha de consulta y referencia a página, minuto o sección cuando exista.
-- Distingue partido, coalición, grupo parlamentario, persona y cargo.
-  Respeta los periodos en fichas y filtros.
-- Trata el programa de un partido, una cita personal y un voto como
-  evidencias distintas. Vincula los resúmenes a sus fuentes.
-- Los datos económicos muestran concepto, periodo y naturaleza de la cifra.
-  Cuando falta un importe, conserva la ausencia del dato.
-- El panel trabaja con borradores revisables y registra correcciones.
-  Toda modificación exige autorización de la API.
-- Usa ejemplos identificados como ficticios. Mantén fuera de Git las
-  credenciales y los documentos que no deban redistribuirse.
-```
-
-Después de la beta, prueba a incorporar una segunda institución. El Parlamento de Cantabria puede servir como piloto autonómico. Añade importaciones programadas cuando una ejecución repetida y su revisión manual funcionen bien. Si el volumen de PDFs justifica OCR o IA, úsalos para preparar borradores con su referencia exacta y conserva la revisión editorial antes de publicar.
-
-Para preparar la primera importación, parte del [catálogo de datos abiertos del Congreso](https://www.congreso.es/es/datos-abiertos) y del [apartado de transparencia de los diputados](https://www.congreso.es/es/transparencia/diputados). La [guía de Claude Code](https://code.claude.com/docs/en/overview) explica cómo usar las instrucciones de proyecto en `CLAUDE.md`.
+- [Datos abiertos del Congreso](https://www.congreso.es/es/datos-abiertos), [intervenciones](https://www.congreso.es/es/opendata/intervenciones) y [transparencia de los diputados](https://www.congreso.es/es/transparencia/diputados). Un registro de intervención no equivale por sí solo a una transcripción.
+- Criterios transversales: [fuentes y evidencias](docs/fuentes-y-evidencias.md), [reglas de trabajo](AGENTS.md) y [piloto regional](Calendario_Cantabria.md).
+- Planificador, OCR, IA editorial y carga masiva quedan fuera del piloto inicial. Reevalúalos solo con datos sobre volumen, errores y esfuerzo de revisión.
