@@ -3,7 +3,7 @@
 Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para la API, la web, el panel y cualquier carga de datos. Los términos están definidos en `docs/glosario.md`.
 
 ## Principios
-1. **Cada dato publicado tiene una fuente que el lector puede abrir.** Sin fuente no se publica: la base lo impide para las declaraciones (`ck_statements_published_has_source`).
+1. **Cada dato publicado tiene una fuente que el lector puede abrir.** Sin fuente no se publica: la base lo impide para las declaraciones, los partidos y las personas (`ck_statements_published_has_source`, `ck_parties_published_has_source` y `ck_people_published_has_source`).
 2. **Fuentes oficiales primero.** El directorio y la beta se basan en fuentes oficiales: el [catálogo de datos abiertos del Congreso](https://www.congreso.es/es/datos-abiertos), el Diario de Sesiones, las actas de votación, el [apartado de transparencia de los diputados](https://www.congreso.es/es/transparencia/diputados) y los programas oficiales de los partidos.
 3. **Mismo criterio para todos.** Los criterios de selección, revisión y presentación son los mismos para todos los partidos y grupos. Se hace público qué periodos y qué perfiles cubre la web.
 4. **La ausencia de un dato es información.** Si un dato falta, se dice; no se rellena, no se estima y no se pone a cero.
@@ -19,6 +19,17 @@ Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para 
 
 La fuente es un registro propio (`sources`) que varias evidencias pueden compartir. La referencia va en cada evidencia, porque dos citas del mismo diario están en páginas distintas.
 
+## Nombres de personas y partidos
+El nombre de una persona, y el nombre y las siglas de un partido, también son datos publicados: llevan su fuente, y su referencia cuando existe, y sin fuente no se publican (D-22). Valen estas fuentes:
+
+| Dato | Fuente |
+| --- | --- |
+| Nombre de una persona | La ficha oficial de su cargo en la institución (por ejemplo, la del diputado en congreso.es) o el BOE |
+| Nombre y siglas de un partido | El Registro de Partidos Políticos del Ministerio del Interior o el BOE |
+
+El nombre se escribe como figura en la fuente. La ficha pública lo muestra bajo el título: «Fuente del nombre» (o «del nombre y las siglas»), con la fuente enlazada, la referencia y la fecha de consulta.
+
+## Cargos y pertenencias
 Los cargos y las pertenencias a un partido o grupo también guardan su fuente, obligatoria, y su referencia. Su fecha del hecho es su periodo (inicio y fin). Una fecha que no consta en la fuente queda vacía, no se deduce. La pertenencia a un partido es la que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
 
 ## Tipos de evidencia
@@ -43,10 +54,12 @@ Una posición por tema nunca es una evidencia por sí misma: es un resumen que e
 - Pueden llevar temas (vivienda, sanidad…), que no son un dato de la fuente ni una posición (T14): no llevan fuente propia y la web los presenta como «Temas del archivo». Se asignarán con un criterio público, el mismo para todos los partidos y personas («Pendiente de decidir»). En la búsqueda, el filtro por partido usa el partido de la fecha de la cita, no el actual, y una cita cuyo partido de ese día no consta no sale con ningún partido (D-20).
 
 ## Estados de un dato
+Valen para las declaraciones y, desde T08, para las personas y los partidos. Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador.
+
 | Estado | Se ve en la web | Cuándo |
 | --- | --- | --- |
 | Borrador | No | Mientras se prepara o se revisa en el panel |
-| Publicado | Sí | Revisado y con fuente |
+| Publicado | Sí | Revisado y con fuente. Lo que se cambia después se ve al guardarlo |
 | Retirado | No (T09) | Deja de mostrarse en la ficha, las listas y el buscador; queda en el historial |
 
 Las correcciones se registran (T09) y las rectificaciones que pide alguien se tramitan desde el panel (T21).

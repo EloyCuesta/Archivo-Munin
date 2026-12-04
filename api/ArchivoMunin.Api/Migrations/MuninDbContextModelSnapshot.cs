@@ -280,6 +280,10 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("ShortName")
                         .HasMaxLength(40)
                         .HasColumnType("varchar(40)");
@@ -289,15 +293,35 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<DateTime>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("ShortName")
+                        .IsUnique();
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("parties", (string)null);
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("parties", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_parties_published_has_source", "`Status` <> 'Published' OR `SourceId` IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Person", b =>
@@ -317,12 +341,25 @@ namespace ArchivoMunin.Api.Migrations
                     b.Property<bool>("IsDemo")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<DateTime>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
@@ -330,7 +367,12 @@ namespace ArchivoMunin.Api.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("people", (string)null);
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("people", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_people_published_has_source", "`Status` <> 'Published' OR `SourceId` IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Position", b =>
@@ -618,6 +660,26 @@ namespace ArchivoMunin.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Legislature");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Party", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Person", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Source");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Position", b =>

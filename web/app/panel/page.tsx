@@ -41,10 +41,24 @@ function PanelBody({ check }: { check: SessionCheck }) {
             </time>{" "}
             (hora peninsular); después hay que volver a entrar.
           </p>
-          <p className={shell.notice}>
-            Aún no hay nada que editar: los formularios para preparar borradores y para revisarlos y publicarlos llegarán con
-            las próximas tareas del calendario.
-          </p>
+          <nav aria-label="Secciones del panel">
+            <ul className={shell.records}>
+              <li>
+                <span className={shell.recordTitle}>
+                  <Link href="/panel/partidos">Partidos</Link>
+                </span>
+                <span className={shell.recordLine}>
+                  Crear, corregir y publicar partidos, con la fuente de su nombre y sus siglas.
+                </span>
+              </li>
+              <li>
+                <span className={shell.recordTitle}>
+                  <Link href="/panel/personas">Personas</Link>
+                </span>
+                <span className={shell.recordLine}>Crear, corregir y publicar personas, con la fuente de su nombre.</span>
+              </li>
+            </ul>
+          </nav>
           <LogOutButton />
         </>
       );

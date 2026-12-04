@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { apiUrl } from "@/lib/api";
+import { directoryCacheTag } from "@/lib/directory-cache";
 import type { PublicParty, PublicPersonSummary, PublicSource } from "@/lib/people";
 
 /** Un periodo de pertenencia a un partido, con su fuente. Una fecha null es que no consta. */
@@ -20,8 +21,13 @@ export type PublicPartyPerson = {
   periods: PublicMembershipPeriod[];
 };
 
-/** La ficha pública de un partido, como la devuelve GET /parties/{slug} (docs/api.md). */
+/**
+ * La ficha pública de un partido, como la devuelve GET /parties/{slug} (docs/api.md).
+ * `source` y `reference` acreditan el nombre y las siglas (D-22).
+ */
 export type PublicPartyDetail = PublicParty & {
+  source: PublicSource | null;
+  reference: string | null;
   people: PublicPartyPerson[];
 };
 
@@ -40,7 +46,7 @@ export const partiesCacheTag = "partidos";
 export async function listParties(): Promise<PublicParty[]> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(partiesCacheTag);
+  cacheTag(partiesCacheTag, directoryCacheTag);
 
   const response = await fetch(apiUrl("/parties"), { signal: AbortSignal.timeout(5000) });
   if (!response.ok) {
@@ -57,7 +63,7 @@ export async function listParties(): Promise<PublicParty[]> {
 export async function getParty(slug: string): Promise<PublicPartyDetail | null> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(partyCacheTag(slug));
+  cacheTag(partyCacheTag(slug), directoryCacheTag);
 
   const response = await fetch(apiUrl(`/parties/${encodeURIComponent(slug)}`), {
     signal: AbortSignal.timeout(5000),

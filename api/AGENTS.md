@@ -15,8 +15,9 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | `ArchivoMunin.Api/Model/Cuentas.cs` | Las cuentas del panel y sus sesiones: `Account`, `AccountSession` |
 | `ArchivoMunin.Api/Migrations/` | El esquema, generado por `dotnet ef` |
 | `ArchivoMunin.Api/DemoData.cs` | Los datos ficticios de `cargar-demo` y el recuento de filas |
-| `ArchivoMunin.Api/Panel/` | El panel (D-21): `SessionAuthentication.cs` (el esquema `Sesion`, que lee el token de `Authorization: Bearer`, y la política que exige sesión en toda ruta), `EndpointGuard.cs` (la comprobación de arranque y `AllowAnonymousWrite`), `AuthEndpoints.cs` (entrar, la sesión y salir, con el bloqueo por intentos), `Accounts.cs` (nombre, contraseña y hash), `SessionTokens.cs` (crear un token y su SHA-256) y `CreateAccountCommand.cs` (el comando `crear-cuenta`) |
-| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas: `PeopleEndpoints.cs` (personas), `PartiesEndpoints.cs` (partidos), `TopicsEndpoints.cs` (temas), `StatementsEndpoints.cs` (la búsqueda de declaraciones y la lectura de las publicadas, que comparte con la ficha), `Affiliations.cs` (el grupo y el partido de una fecha, D-18), `Slugs.cs` (el formato válido de un identificador) y `Ordering.cs` (el orden alfabético español de los listados) |
+| `ArchivoMunin.Api/Texts.cs` | `WithoutAccents`: un texto sin tildes, para la búsqueda y para generar enlaces |
+| `ArchivoMunin.Api/Panel/` | El panel (D-21): `SessionAuthentication.cs` (el esquema `Sesion`, que lee el token de `Authorization: Bearer`, y la política que exige sesión en toda ruta), `EndpointGuard.cs` (la comprobación de arranque y `AllowAnonymousWrite`), `AuthEndpoints.cs` (entrar, la sesión y salir, con el bloqueo por intentos), `Accounts.cs` (nombre, contraseña y hash), `SessionTokens.cs` (crear un token y su SHA-256) y `CreateAccountCommand.cs` (el comando `crear-cuenta`). Desde T08 (D-22), las rutas que editan el directorio: `PartiesPanelEndpoints.cs` (partidos), `PeoplePanelEndpoints.cs` (personas) y `DirectoryEditing.cs` (sus reglas comunes: textos, fuente, enlace y los errores por campo) |
+| `ArchivoMunin.Api/Public/` | Las rutas públicas y sus respuestas: `PeopleEndpoints.cs` (personas), `PartiesEndpoints.cs` (partidos), `TopicsEndpoints.cs` (temas), `StatementsEndpoints.cs` (la búsqueda de declaraciones y la lectura de las publicadas, que comparte con la ficha), `Affiliations.cs` (el grupo y el partido de una fecha, D-18), `Slugs.cs` (el formato válido de un identificador y cómo se genera del nombre) y `Ordering.cs` (el orden alfabético español de los listados) |
 
 ## Configuración
 - Variables: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` (plantilla en `.env.example`). `ConnectionStrings__Default`, si existe, tiene prioridad.
@@ -27,15 +28,20 @@ La API que lee y escribe los datos en MySQL y los sirve a la web. ASP.NET Core 1
 | Método y ruta | Respuesta |
 | --- | --- |
 | `GET /health` | `200 {"status":"ok","database":"ok"}` si llega a MySQL; `503 {"status":"degraded","database":"unreachable"}` si no. El motivo del fallo va al registro, no a la respuesta |
-| `GET /people` | `200` con todas las personas (`slug`, nombre e `isDemo`), por nombre |
-| `GET /people/{slug}` | `200` con la ficha: cargos y pertenencias con sus periodos y fuentes, y solo las declaraciones publicadas, cada una con su fuente, el grupo y el partido de esa fecha y sus temas. `404` (Problem Details) si no existe o el slug no es válido |
-| `GET /parties` | `200` con todos los partidos (`slug`, nombre, siglas e `isDemo`), por nombre |
-| `GET /parties/{slug}` | `200` con el partido y las personas cuya pertenencia a él consta, cada una con sus periodos y sus fuentes. `404` (Problem Details) si no existe o el slug no es válido |
+| `GET /people` | `200` con las personas publicadas (`slug`, nombre e `isDemo`), por nombre |
+| `GET /people/{slug}` | `200` con la ficha de una persona publicada: la fuente de su nombre, cargos y pertenencias con sus periodos y fuentes, y solo las declaraciones publicadas, cada una con su fuente, el grupo y el partido de esa fecha y sus temas. `404` (Problem Details) si no existe, está en borrador o el slug no es válido |
+| `GET /parties` | `200` con los partidos publicados (`slug`, nombre, siglas e `isDemo`), por nombre |
+| `GET /parties/{slug}` | `200` con un partido publicado, la fuente de su nombre y sus siglas, y las personas publicadas cuya pertenencia a él consta, cada una con sus periodos y sus fuentes. `404` (Problem Details) si no existe, está en borrador o el slug no es válido |
 | `GET /topics` | `200` con el catálogo de temas (`slug` y nombre), por nombre |
 | `GET /statements` | `200` con las declaraciones publicadas que cumplen todos los filtros (`q`, `person`, `party` de la fecha, `topic`, `from`, `to`), de la más reciente a la más antigua, hasta 100, y su `total`. `400` (Problem Details) si un filtro está mal escrito |
 | `POST /auth/login` | Sin sesión. `200` con `{token, expiresAt, username}` si el usuario y la contraseña coinciden; `401` igual para cualquier fallo. Tras 5 fallos seguidos, la cuenta se bloquea 15 minutos |
 | `GET /auth/session` | Con sesión. `200` con `{username, expiresAt}` |
 | `POST /auth/logout` | Con sesión. `204`: el token deja de valer |
+| `GET /panel/parties` y `GET /panel/people` | Con sesión. `200` con todos, publicados o en borrador (`id`, `slug`, nombre, `status`, `isDemo` y `updatedAt`) |
+| `GET /panel/parties/{id}` y `GET /panel/people/{id}` | Con sesión. `200` con el registro y la fuente de su nombre; `404` si no existe |
+| `POST /panel/parties` y `POST /panel/people` | Con sesión. Crea un borrador: `201` con `Location`; `400` (`ValidationProblem`, por campo) si un dato no vale |
+| `PUT /panel/parties/{id}` y `PUT /panel/people/{id}` | Con sesión. Guarda los cambios: `200`, o `400` por campo. Un enlace publicado no cambia y la fuente no se puede quitar. `409` si otra petición lo ha cambiado mientras tanto |
+| `POST /panel/parties/{id}/publish` y `POST /panel/people/{id}/publish` | Con sesión. Publica: `200`, `400` si no tiene fuente, o `409` como el anterior |
 
 Las rutas de la tabla hasta `/statements` son públicas; el resto exige sesión. Sin ella, la API responde 401 a cualquier otra ruta, exista o no (D-21).
 
@@ -57,8 +63,8 @@ dotnet ef database update --project api/ArchivoMunin.Api
 
 ## Reglas que no se rompen
 - **Origen de cada dato.** Todo lo que se publica conserva su fuente: URL, fecha del hecho, fecha de consulta y referencia (`docs/fuentes-y-evidencias.md`).
-- **Publicar exige fuente.** La restricción `ck_statements_published_has_source` lo impide en la base; la API también lo comprobará (T09). No la quites.
-- **Borradores privados.** Una ruta pública nunca devuelve borradores ni datos retirados.
+- **Publicar exige fuente.** Las restricciones `ck_statements_published_has_source`, `ck_parties_published_has_source` y `ck_people_published_has_source` lo impiden en la base. La API lo comprueba en partidos y personas (D-22) y lo comprobará en las citas (T09). No las quites.
+- **Borradores privados.** Una ruta pública nunca devuelve borradores ni datos retirados, ni lo que depende de una persona o un partido en borrador: sus citas, sus pertenencias (D-22).
 - **Esquema.** Solo con migraciones nuevas; una migración que ya está en `main` no se edita. Tablas en minúsculas con `ToTable` y longitudes explícitas en los textos indexados (`docs/modelo-de-datos.md`).
 - **Fechas.** Las de calendario son `DateOnly` (columna `date`); las de alta y cambio, `DateTime` en UTC, y las pone `MuninDbContext` al guardar.
 - **Demo.** Los datos ficticios solo entran con `cargar-demo`, llevan `IsDemo` y la carga es repetible sin duplicar.
@@ -74,7 +80,10 @@ dotnet ef database update --project api/ArchivoMunin.Api
 - Al cambiar una columna existente, la migración que genera el proveedor no escribe su intercalación (`UseCollation`): sale un `MODIFY` sin `COLLATE` y la columna no cambia. Revisa el SQL y, si hace falta, escribe el `ALTER TABLE … MODIFY … COLLATE` a mano, en `Up` y en `Down` (`TemasYBusqueda`).
 - `cargar-demo` y `crear-cuenta` cortan sus argumentos antes de pasarlos al host: añade otros comandos de la misma forma, no como `--opciones`.
 - Sin `AllowAnonymous`, la política por defecto también se aplica a lo que no casa con ninguna ruta: sin sesión, una ruta inexistente, un método no admitido o un `Content-Type` que la ruta no acepta dan 401, no 404, 405 o 415.
+- El panel nunca cambia una fuente que ya existe: si los datos del formulario no coinciden con la actual, crea otra (`DirectoryEditing.Resolve`). Puede citarla otra fila, y su fecha de consulta vale para todo lo que la cita (D-18, D-22).
 - `ExecuteUpdateAsync` no pasa por `SaveChanges`, así que `MuninDbContext` no pone `UpdatedAt`: ponlo en la misma orden (`AuthEndpoints.LogOut`).
+- En `parties` y `people`, `UpdatedAt` es el control de concurrencia: un guardado que leyó la fila antes de que otra petición la cambiara no la pisa (`DbUpdateConcurrencyException`, 409). Un cambio por SQL en esas tablas también debe cambiar `UpdatedAt`, o un guardado del panel que ya la había leído lo pisará sin avisar (D-22).
+- Un choque con un índice único llega como `DbUpdateException` con un `MySqlException` 1062 dentro, cuyo mensaje nombra el índice: `DirectoryEditing.Duplicate` lo traduce al campo. Cualquier otro error de la base se deja subir, en lugar de presentarlo como un dato que corregir.
 - `PasswordHasher` y la autenticación vienen con el framework de ASP.NET Core (`Microsoft.AspNetCore.App`): no hace falta ningún paquete NuGet.
 
 ## Pruebas

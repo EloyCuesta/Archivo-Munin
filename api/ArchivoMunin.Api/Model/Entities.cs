@@ -7,6 +7,16 @@ public interface ITimestamped
     DateTime UpdatedAt { get; set; }
 }
 
+/// <summary>Si un partido o una persona se ven en la web pública (D-22).</summary>
+public enum PublicationStatus
+{
+    /// <summary>Privado: solo se ve en el panel.</summary>
+    Draft,
+
+    /// <summary>Público. Exige la fuente de su nombre (la base lo comprueba).</summary>
+    Published,
+}
+
 /// <summary>
 /// Un partido político. La pertenencia de cada persona, con sus fechas, está en
 /// <see cref="Membership"/>.
@@ -15,13 +25,28 @@ public sealed class Party : ITimestamped
 {
     public int Id { get; set; }
 
-    /// <summary>Identificador estable para la URL pública.</summary>
+    /// <summary>
+    /// Identificador estable para la URL pública (/partidos/[slug]). Se puede cambiar mientras
+    /// es un borrador; desde que se publica, no cambia.
+    /// </summary>
     public required string Slug { get; set; }
 
     public required string Name { get; set; }
 
     /// <summary>Siglas, si las tiene.</summary>
     public string? ShortName { get; set; }
+
+    public PublicationStatus Status { get; set; }
+
+    /// <summary>
+    /// El documento que acredita el nombre y las siglas: el Registro de Partidos Políticos o el
+    /// BOE. Puede faltar en un borrador; un partido publicado siempre la tiene.
+    /// </summary>
+    public int? SourceId { get; set; }
+    public Source? Source { get; set; }
+
+    /// <summary>Página o sección de la fuente donde constan, cuando existe.</summary>
+    public string? Reference { get; set; }
 
     /// <summary>Dato ficticio de demostración, no un partido real.</summary>
     public bool IsDemo { get; set; }
@@ -38,10 +63,25 @@ public sealed class Person : ITimestamped
 {
     public int Id { get; set; }
 
-    /// <summary>Identificador estable para la URL pública (/politicos/[slug]).</summary>
+    /// <summary>
+    /// Identificador estable para la URL pública (/politicos/[slug]). Se puede cambiar
+    /// mientras es un borrador; desde que se publica, no cambia.
+    /// </summary>
     public required string Slug { get; set; }
 
     public required string FullName { get; set; }
+
+    public PublicationStatus Status { get; set; }
+
+    /// <summary>
+    /// El documento que acredita el nombre: la ficha oficial de su cargo o el BOE. Puede faltar
+    /// en un borrador; una persona publicada siempre la tiene.
+    /// </summary>
+    public int? SourceId { get; set; }
+    public Source? Source { get; set; }
+
+    /// <summary>Página o sección de la fuente donde consta, cuando existe.</summary>
+    public string? Reference { get; set; }
 
     /// <summary>Dato ficticio de demostración, no una persona real.</summary>
     public bool IsDemo { get; set; }

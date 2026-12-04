@@ -120,7 +120,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Contexto.** T04 pide que una persona pueda tener varios cargos y que, tras un cambio de grupo, cada acto anterior conserve el grupo que le correspondía. Las fechas solo se guardan si constan en la fuente.
 - **Decisión.**
   - Un cargo (`positions`) es de una legislatura, y la legislatura, de una institución. Una pertenencia (`memberships`) es a un partido o a un grupo parlamentario, exactamente uno (restricción `ck_memberships_party_or_group`). Un grupo es de una legislatura.
-  - Cargos y pertenencias tienen la fuente obligatoria y referencia opcional. Los catálogos (institución, legislatura, grupo) no tienen fuente, igual que `parties`. Su origen llegará con T08 y T10.
+  - Cargos y pertenencias tienen la fuente obligatoria y referencia opcional. Los catálogos (institución, legislatura, grupo) no tienen fuente; su origen llegará con T10. Los partidos la tienen desde T08 (D-22).
   - Las fechas que no constan quedan nulas. Un periodo no puede acabar antes de empezar (restricciones `ck_*_dates`).
   - Una pertenencia a un partido es el partido que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
   - El grupo y el partido de un acto no se guardan en el acto: la API los calcula con los periodos. Una pertenencia acredita una fecha si se cumplen las tres condiciones:
@@ -131,11 +131,11 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - **Consecuencias.**
   - Corregir un periodo corrige a la vez todas las citas, y más adelante los votos, que caen en él. Por eso el historial de correcciones (T09) debe registrar también los cambios de periodo, porque cambian lo que muestran citas ya publicadas.
   - Una pertenencia sin fecha de inicio no se atribuye a ninguna cita, aunque esté registrada: la API la devuelve en `memberships` y la ficha la muestra en «Grupos y partidos», con el periodo que conste.
-  - Cargos y pertenencias no tienen estado de borrador: como las personas y los partidos, se ven en cuanto existen. Hoy solo los carga `cargar-demo`. La revisión antes de publicar llega con el panel (T08) y los lotes de importación (T11).
-  - La base no impide pertenencias solapadas ni una pertenencia a un grupo fuera de las fechas de su legislatura: lo validarán el panel (T08) y el importador (T10). Mientras tanto, un solape deja la cita «Pendiente de revisar», no con un grupo equivocado.
+  - Cargos y pertenencias no tienen estado de borrador: se ven en cuanto existen, si su persona está publicada y, en una pertenencia a un partido, también el partido (D-22). Hoy solo los carga `cargar-demo`. La revisión antes de publicar llega con los lotes de importación (T11).
+  - La base no impide pertenencias solapadas ni una pertenencia a un grupo fuera de las fechas de su legislatura: lo validará la revisión de cargos y pertenencias antes de publicarlas (T09), que usarán el importador (T10) y el panel cuando edite pertenencias. Mientras tanto, un solape deja la cita «Pendiente de revisar», no con un grupo equivocado.
   - Una persona con grupo en dos cámaras a la vez (CAN01 y CAN02) tendría sus citas en conflicto. Para evitarlo, CAN01 tendrá que vincular cada acto a su institución y elegir solo entre los grupos de esa institución.
   - Una cita posterior a la consulta de la fuente de una pertenencia abierta sale «Sin dato publicado» hasta que se vuelva a consultar la fuente. Es el precio de no suponer que nada cambió.
-  - La fecha de consulta es de la fuente, y varias pertenencias pueden compartirla, como pasa ya con las citas. Actualizarla significa que se ha vuelto a comprobar todo lo que cita esa fuente. Si no, se alargarían sin comprobar las pertenencias abiertas de otras personas. El panel (T08) y los lotes (T11) tendrán que exigirlo. Si eso no basta, la alternativa es una fecha de comprobación en cada pertenencia («Pendiente»).
+  - La fecha de consulta es de la fuente, y varias pertenencias pueden compartirla, como pasa ya con las citas. Actualizarla significa que se ha vuelto a comprobar todo lo que cita esa fuente. Si no, se alargarían sin comprobar las pertenencias abiertas de otras personas. Los lotes (T11), y el panel cuando edite pertenencias, tendrán que exigirlo; el de T08 nunca cambia una fuente que ya existe (D-22). Si eso no basta, la alternativa es una fecha de comprobación en cada pertenencia («Pendiente»).
   - El cálculo se hace en la API, con las pertenencias de la persona en memoria, y no en SQL.
 
 ## D-19 · Directorio con listados pedidos en cada visita y fichas de partido
@@ -150,10 +150,10 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - La ficha de persona muestra, antes de las declaraciones, sus cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Un grupo se nombra con su institución y su legislatura.
   - Las piezas que muestran el origen de un dato (fuente, periodo, fechas y textos fijos) pasan a `web/app/_components/`, compartidas por las fichas.
 - **Consecuencias.**
-  - Una persona o un partido nuevos tardan unos minutos en aparecer, hasta que T09 invalide las etiquetas. Una pertenencia sale en dos fichas: corregirla tendrá que invalidar `persona:{slug}` y `partido:{slug}`, y renombrar un partido, también las fichas de sus personas.
+  - Una persona o un partido nuevos tardaban unos minutos en aparecer. Desde T08, el panel invalida la etiqueta común `directorio` al guardar algo publicado (D-22). Una pertenencia sale en dos fichas: corregirla tendrá que invalidar `persona:{slug}` y `partido:{slug}`, y renombrar un partido, también las fichas de sus personas.
   - Navegar a un listado espera a la API, como abrir una ficha.
-  - Las tres rutas de listado (`GET /people`, `GET /parties` y `GET /parties/{slug}`) devuelven todas las filas: hoy personas, partidos y pertenencias se ven en cuanto existen (D-18). Cuando T08 añada la revisión antes de publicar, tendrán que filtrar lo no publicado.
-  - El nombre y las siglas de un partido, como el nombre de una persona, se muestran sin fuente propia: el catálogo aún no la tiene (D-18) («Pendiente»).
+  - Las tres rutas de listado (`GET /people`, `GET /parties` y `GET /parties/{slug}`) devolvían todas las filas: personas, partidos y pertenencias se veían en cuanto existían (D-18). Desde T08 solo devuelven lo publicado (D-22).
+  - El nombre y las siglas de un partido, como el nombre de una persona, se mostraban sin fuente propia. Desde T08 la llevan (D-22).
   - El orden es por nombre completo, es decir, por el nombre de pila: el modelo no separa los apellidos («Pendiente»).
   - Sin paginación: la beta tiene de 10 a 15 perfiles. La búsqueda y los filtros llegan con T06.
 
@@ -195,12 +195,35 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El bloqueo permite a cualquiera bloquear una cuenta durante 15 minutos si sabe su nombre. Es el precio de frenar las pruebas de contraseñas.
   - Con una contraseña mala, una cuenta que existe tarda unos milisegundos más que una que no existe, porque se guarda el intento. Se acepta: medirlo exige muchas peticiones, y cada cinco bloquean la cuenta.
 
+## D-22 · Partidos y personas desde el panel, con la fuente de su nombre
+*4 dic 2026 · T08*
+- **Contexto.** T08 pide formularios privados para crear y editar partidos y personas, con validación, registro de origen y enlaces públicos estables, y que lo publicado se encuentre en el directorio. D-19 dejó dos cosas para T08: filtrar lo no publicado y dar fuente al nombre. Las pertenencias y los cargos quedan para T10 y T11.
+- **Decisión.**
+  - **Estado.** `parties` y `people` tienen `Status`, borrador o publicado, como las citas. La migración `PartidosYPersonasEditables` deja en borrador las filas que ya existían, porque ninguna tenía fuente; `cargar-demo` da a las de demo una fuente ficticia y las publica.
+  - **Fuente del nombre.** Cada partido y cada persona guarda `SourceId` y `Reference`. Publicar exige fuente: lo comprueba la API y, en la base, `ck_parties_published_has_source` y `ck_people_published_has_source` (como D-09). Qué fuentes valen: `docs/fuentes-y-evidencias.md`. La API comprueba la forma de la URL (`https://` o `http://`), no su dominio: que la fuente sea la oficial es un control editorial de quien publica, sin lista de dominios.
+  - **Fuentes compartidas.** El formulario envía los datos de la fuente. Si coinciden con los de la actual, se queda; si cambia alguno, se crea una fuente nueva. El panel nunca edita una fuente que ya existe: pueden citarla otras filas, y cambiar su fecha de consulta daría por comprobado todo lo que la cita (D-18). La fuente nueva no puede tener una fecha de consulta anterior a la de la actual, para que el dato no parezca comprobado antes de lo que se comprobó, y es de demostración si el registro lo es.
+  - **Enlace.** El slug se genera del nombre al crear: sin tildes, la ñ como n, con guiones, hasta 100 caracteres y con «-2», «-3»… si ya existe. Se puede cambiar mientras es borrador; desde que se publica, la API rechaza cambiarlo.
+  - **Duplicados.** Dos partidos no pueden tener el mismo nombre ni las mismas siglas, sin distinguir tildes ni mayúsculas. Lo comprueba la API y lo garantizan los índices únicos `IX_parties_Name` e `IX_parties_ShortName`, también con dos altas a la vez. Los dos usan la intercalación de la columna (`utf8mb4_0900_ai_ci`), que tampoco distingue la ñ de la n: es más estricta que el orden de los listados, y para nombres de partido no se ha encontrado un caso en que importe. Dos personas sí pueden llamarse igual: las distingue el enlace.
+  - **Textos.** La API recorta y normaliza (NFC) los textos, y rechaza los caracteres que no se ven o cambian cómo se lee el texto (marcas de dirección, espacios de ancho cero, separadores): un nombre publicado se tiene que leer igual que se guardó. Una URL no puede llevar un usuario delante del servidor, que haría pasar otra web por la oficial. Las rutas del panel admiten cuerpos de hasta 64 KB.
+  - **Concurrencia.** `UpdatedAt` es el control de concurrencia de `parties` y `people`: si otra petición cambia el registro entre que un guardado lo lee y lo escribe (por ejemplo, lo publica mientras se guarda un enlace nuevo), el guardado no se aplica y la API responde 409. Así, un enlace publicado no cambia ni por una carrera.
+  - **Editar lo publicado.** El cambio se aplica al guardar, con las mismas comprobaciones, y la fuente no se puede quitar. El historial de correcciones llega con T09. El nombre de algo publicado solo se corrige: un cambio de denominación (un partido que pasa a llamarse de otra forma) aún no se registra como tal, y el nombre nuevo se vería también en las citas y pertenencias anteriores. El campo lo advierte («Pendiente»).
+  - **Visibilidad.** Lo público solo muestra personas y partidos publicados: listados, fichas y personas de la ficha de un partido. Una pertenencia a un partido sin publicar no se muestra ni atribuye partido a una cita, y tampoco cuenta para detectar un conflicto: si coincide en fechas con otra a un partido publicado, la cita muestra el publicado. Hoy solo puede pasar por SQL, porque el panel no edita pertenencias. Las citas de una persona sin publicar no salen ni en su ficha ni en la búsqueda.
+  - **Rutas.** `/panel/parties` y `/panel/people`: listar, leer, crear, guardar y publicar. Exigen sesión por la política por defecto (D-21). Los errores van con `ValidationProblem`, por campo (`docs/api.md`).
+  - **Caché.** Las cuatro funciones con caché del directorio (`web/lib/people.ts` y `web/lib/parties.ts`) llevan además la etiqueta `directorio`. La Server Action que guarda o publica algo publicado la invalida con `updateTag`, y el cambio sale en la siguiente visita, también en una ficha que antes daba 404. Es una sola etiqueta porque un nombre aparece en varias páginas: el de una persona, en la ficha de cada partido al que perteneció.
+  - **Web.** Los formularios siguen el patrón de «Entrar» (D-21): Server Actions que redirigen con un código en la URL (`?error=`, `?guardado=`), cuyo texto la página busca en una lista fija. Los atributos HTML (`required`, `maxLength`, `pattern`, `type`) repiten los límites de la API; la URL lleva además un `pattern` que frena `ftp://`, que `type="url"` acepta. Tras un rechazo, cada campo con problema lleva su motivo debajo y el foco va al primero, también a la vista con JavaScript. Un borrador tiene «Guardar borrador» y «Guardar y publicar» (con `formAction`); algo publicado, «Guardar cambios». Funcionan sin JavaScript.
+- **Consecuencias.**
+  - Si la API rechaza un envío, la página vuelve con lo que había guardado y el aviso, y lo escrito se pierde. Los atributos HTML frenan casi todos los rechazos antes de enviar.
+  - Las fuentes que dejan de citarse se quedan en la tabla.
+  - Lo que cambia por SQL o con `cargar-demo` sigue tardando unos minutos en verse: solo el panel invalida la caché.
+  - Si dos personas tienen abierto a la vez el mismo registro, gana la última que guarda: el control de concurrencia solo cubre el instante del guardado, no el tiempo que el formulario está abierto («Pendiente»). Un cambio por SQL tiene que cambiar `UpdatedAt` para que lo cubra.
+  - Los registros de demostración se pueden editar desde el panel, y nada impide quitarles «(ficticio)» del nombre hasta la siguiente carga de la demo. Lo frena el aviso de la página; va con los roles del panel («Pendiente»).
+  - Un alta deja una fila aunque nunca se publique: retirar y borrar no entran en T08 («Pendiente»).
+
 ## Pendiente
 - Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
-- Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T08.
+- Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T10, cuando lleguen las pertenencias reales.
 - Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado» (antes de T10).
 - Si el directorio se ordena por apellido, lo que exigiría separarlo del nombre en el modelo (D-19). Antes de T12, con los perfiles reales.
-- De dónde salen el nombre y las siglas de un partido, y el nombre de una persona, que hoy se publican sin fuente (D-19). Antes de T08, que da de alta personas y partidos «con sus fuentes».
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
 - Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
 - Dónde se despliega la preproducción y la beta (T23).
@@ -210,3 +233,8 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Roles en el panel (quién prepara, quién revisa y quién publica) y si cada ruta de escritura exige uno (D-21). Antes de T09, que separa la revisión de la publicación.
 - Cómo se desactiva una cuenta sin tocar la base, y si se limpian las sesiones caducadas y cerradas (D-21).
 - Cómo se sirve el panel en producción: HTTPS obligatorio para la cookie, la API en modo `Production` (en `Development` responde a un JSON roto con la traza del error) y si la API queda accesible solo desde la web (D-21). En T23.
+- Retirar o borrar un partido o una persona, y qué pasa con sus pertenencias y sus citas (D-22). Con T09, que trae la retirada de las citas.
+- Cómo se evita que una edición pise otra hecha sobre el mismo registro mientras el formulario estaba abierto (D-22): por ejemplo, enviando con el formulario el `updatedAt` que se leyó. El instante del guardado ya está cubierto (409). Con el historial de correcciones de T09.
+- Si los registros de demostración se bloquean en el panel o se les exige conservar «(ficticio)» en el nombre (D-22). Con los roles del panel, antes de T09.
+- Cómo se registra un cambio de denominación de un partido, o de nombre de una persona, para que las citas y pertenencias anteriores conserven el nombre de entonces (D-22). Hoy el panel solo corrige. Antes de T10, cuando lleguen los datos reales.
+- Si el historial de correcciones de T09 abarca también partidos y personas, como da por hecho `docs/modelo-de-datos.md`: la fila de T09 en el calendario solo habla de declaraciones (D-22). Al planificar T09.

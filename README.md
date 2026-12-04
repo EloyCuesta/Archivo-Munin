@@ -66,7 +66,7 @@ En Windows PowerShell 5.1, escribe `curl.exe` en lugar de `curl`.
 
 La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en cada visita y muestra el estado de la API y de MySQL.
 
-Con la demo cargada (`cargar-demo`), el directorio está en `http://localhost:3000/politicos` y `http://localhost:3000/partidos`, enlazado desde la cabecera. Cada listado lleva a su ficha. La de un partido, como `http://localhost:3000/partidos/partido-demo`, muestra las personas cuya pertenencia consta, con su periodo y su fuente.
+Con la demo cargada (`cargar-demo`), el directorio está en `http://localhost:3000/politicos` y `http://localhost:3000/partidos`, enlazado desde la cabecera. Solo muestra las personas y los partidos publicados. Cada listado lleva a su ficha, que dice bajo el título de qué fuente salen el nombre y las siglas. La de un partido, como `http://localhost:3000/partidos/partido-demo`, muestra las personas cuya pertenencia consta, con su periodo y su fuente.
 
 La ficha de ejemplo de una persona está en `http://localhost:3000/politicos/persona-demo`. Muestra sus dos cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Después vienen las dos citas publicadas con su fecha, su fuente y su referencia. Junto a cada una aparecen el grupo parlamentario y el partido que tenía la persona ese día, con la fuente que lo acredita, y sus temas. La primera cita es anterior a su cambio de grupo y conserva el grupo de entonces. El borrador no aparece. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. El contrato de la API está en [docs/api.md](docs/api.md).
 
@@ -74,7 +74,7 @@ La búsqueda está en `http://localhost:3000/buscar`, también enlazada desde la
 
 ### El panel
 
-El panel es la parte privada de la web, donde se prepararán y revisarán los datos. Por ahora solo tiene la entrada, la sesión y la salida; los formularios llegan con T08 y T09. No se enlaza desde la web pública.
+El panel es la parte privada de la web, donde se preparan, revisan y publican los datos. Hoy tiene partidos y personas; las declaraciones llegan con T09. No se enlaza desde la web pública.
 
 1. Crea una cuenta. El comando pide la contraseña dos veces, sin mostrarla, y guarda solo su hash:
 
@@ -84,8 +84,11 @@ El panel es la parte privada de la web, donde se prepararán y revisarán los da
 
    Pide al menos 12 caracteres. Si la cuenta ya existe, cambia su contraseña, la desbloquea y cierra sus sesiones abiertas. La contraseña no va en el `.env` ni en ningún archivo.
 2. Entra en `http://localhost:3000/panel`. Sin sesión, la web te lleva a «Entrar». La sesión dura 8 horas; «Cerrar sesión» la anula antes.
+3. En «Partidos» o «Personas», crea uno nuevo: se guarda como borrador, que no se ve en la web. En su página, añade la fuente de su nombre (y de las siglas, en un partido) y pulsa «Guardar y publicar». Aparece en el directorio en la siguiente visita.
 
-Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea 15 minutos. Fuera de las lecturas públicas, la API rechaza con 401 cualquier petición sin sesión: por ejemplo, `curl -i -X POST http://localhost:5080/people`. Los detalles están en [docs/api.md](docs/api.md#autenticación).
+Valen como fuente el Registro de Partidos Políticos del Ministerio del Interior o el BOE para un partido, y la ficha oficial del cargo o el BOE para una persona ([docs/fuentes-y-evidencias.md](docs/fuentes-y-evidencias.md)). Sin fuente no se publica. El enlace de la ficha se genera del nombre y se puede cambiar mientras es borrador; desde que se publica, ya no cambia. Lo que se corrige en algo publicado se ve en la web al guardarlo.
+
+Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea 15 minutos. Fuera de las lecturas públicas, la API rechaza con 401 cualquier petición sin sesión: por ejemplo, `curl -i -X POST http://localhost:5080/panel/people`. Los detalles están en [docs/api.md](docs/api.md#autenticación).
 
 ## Configuración
 
@@ -121,11 +124,11 @@ Hay trece tablas:
 - `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente;
 - `accounts` (cuentas del panel, con el hash de la contraseña) y `account_sessions` (sus sesiones, con el hash del token).
 
-Una declaración puede estar en borrador o publicada, y la base impide publicarla sin fuente. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
+Una declaración, una persona o un partido pueden estar en borrador o publicados, y la base impide publicarlos sin fuente. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 
 `cargar-demo` añade datos ficticios marcados con `IsDemo`:
-- dos partidos y dos personas;
-- cuatro fuentes en `example.org`;
+- dos partidos y dos personas, publicados con la fuente de su nombre;
+- cinco fuentes en `example.org`;
 - cinco declaraciones, cuatro publicadas y una en borrador, con sus temas;
 - una institución con dos legislaturas y dos grupos parlamentarios;
 - tres cargos: dos de la Persona Demo y uno de la Otra Persona Demo;

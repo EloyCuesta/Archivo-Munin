@@ -1,3 +1,4 @@
+using ArchivoMunin.Api.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Public;
@@ -81,16 +82,21 @@ public sealed record PublicPersonSummary(
     string FullName,
     bool IsDemo);
 
-/// <summary>La ficha pública de una persona. Solo incluye lo publicado.</summary>
+/// <summary>
+/// La ficha pública de una persona. Solo incluye lo publicado. <c>source</c> y
+/// <c>reference</c> acreditan su nombre (D-22).
+/// </summary>
 public sealed record PublicPerson(
     string Slug,
     string FullName,
     bool IsDemo,
+    PublicSource? Source,
+    string? Reference,
     IReadOnlyList<PublicPosition> Positions,
     IReadOnlyList<PublicMembership> Memberships,
     IReadOnlyList<PublicStatement> Statements);
 
-/// <summary>Rutas públicas de personas. No devuelven borradores ni datos internos.</summary>
+/// <summary>Rutas públicas de personas. Solo las publicadas: nunca borradores ni datos internos.</summary>
 public static class PeopleEndpoints
 {
     public static void MapPublicPeople(this IEndpointRouteBuilder app)
@@ -99,11 +105,12 @@ public static class PeopleEndpoints
         app.MapGet("/people/{slug}", GetPerson);
     }
 
-    /// <summary>Todas las personas con ficha, por orden alfabético: el mismo criterio para todas.</summary>
+    /// <summary>Todas las personas publicadas, por orden alfabético: el mismo criterio para todas.</summary>
     private static async Task<IResult> ListPeople(MuninDbContext db, CancellationToken cancellationToken)
     {
         var people = await db.People
             .AsNoTracking()
+            .Where(p => p.Status == PublicationStatus.Published)
             .OrderBy(p => EF.Functions.Collate(p.FullName, Ordering.Spanish))
             .ThenBy(p => p.Slug)
             .Select(p => new PublicPersonSummary(p.Slug, p.FullName, p.IsDemo))
@@ -120,8 +127,20 @@ public static class PeopleEndpoints
 
         var person = await db.People
             .AsNoTracking()
-            .Where(p => p.Slug == slug)
-            .Select(p => new { p.Id, p.Slug, p.FullName, p.IsDemo })
+            .Where(p => p.Slug == slug && p.Status == PublicationStatus.Published)
+            .Select(p => new
+            {
+                p.Id,
+                p.Slug,
+                p.FullName,
+                p.IsDemo,
+                Source = p.Source == null
+                    ? null
+                    : new PublicSource(
+                        p.Source.Url, p.Source.Title, p.Source.Publisher,
+                        p.Source.PublishedOn, p.Source.AccessedOn, p.Source.IsDemo),
+                p.Reference,
+            })
             .SingleOrDefaultAsync(cancellationToken);
         if (person is null)
         {
@@ -161,7 +180,8 @@ public static class PeopleEndpoints
         var publicStatements = statements.Select(s => s.ToPublic(periods)).ToList();
 
         return Results.Ok(new PublicPerson(
-            person.Slug, person.FullName, person.IsDemo, positions, memberships, publicStatements));
+            person.Slug, person.FullName, person.IsDemo, person.Source, person.Reference,
+            positions, memberships, publicStatements));
     }
 
     private static IResult NotFound(string slug) => Results.Problem(

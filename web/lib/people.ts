@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { apiUrl } from "@/lib/api";
+import { directoryCacheTag } from "@/lib/directory-cache";
 import type { PublicTopic } from "@/lib/topics";
 
 /** La fuente de un dato publicado, como la devuelve GET /people/{slug} (docs/api.md). */
@@ -89,17 +90,20 @@ export type PublicPerson = {
   slug: string;
   fullName: string;
   isDemo: boolean;
+  /** La fuente que acredita el nombre (D-22), con su referencia. */
+  source: PublicSource | null;
+  reference: string | null;
   positions: PublicPosition[];
   memberships: PublicMembership[];
   statements: PublicStatement[];
 };
 
-/** Etiqueta de caché de la ficha de una persona; T09 la invalidará al publicar o retirar. */
+/** Etiqueta de caché de la ficha de una persona. Además lleva `directorio`, que invalida el panel. */
 export function personCacheTag(slug: string): string {
   return `persona:${slug}`;
 }
 
-/** Etiqueta de caché del listado de personas; se invalidará al dar de alta o cambiar una. */
+/** Etiqueta de caché del listado de personas. Además lleva `directorio`, que invalida el panel. */
 export const peopleCacheTag = "personas";
 
 /**
@@ -109,7 +113,7 @@ export const peopleCacheTag = "personas";
 export async function listPeople(): Promise<PublicPersonSummary[]> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(peopleCacheTag);
+  cacheTag(peopleCacheTag, directoryCacheTag);
 
   const response = await fetch(apiUrl("/people"), { signal: AbortSignal.timeout(5000) });
   if (!response.ok) {
@@ -126,7 +130,7 @@ export async function listPeople(): Promise<PublicPersonSummary[]> {
 export async function getPerson(slug: string): Promise<PublicPerson | null> {
   "use cache";
   cacheLife("minutes");
-  cacheTag(personCacheTag(slug));
+  cacheTag(personCacheTag(slug), directoryCacheTag);
 
   const response = await fetch(apiUrl(`/people/${encodeURIComponent(slug)}`), {
     signal: AbortSignal.timeout(5000),

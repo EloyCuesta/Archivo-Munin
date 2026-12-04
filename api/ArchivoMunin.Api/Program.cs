@@ -112,8 +112,11 @@ publicRoutes.MapPublicParties();
 publicRoutes.MapPublicTopics();
 publicRoutes.MapPublicStatements();
 
-// Las del panel: entrar, la sesión y salir.
+// Las del panel: entrar, la sesión y salir, y editar partidos y personas. Exigen sesión
+// por la política por defecto, salvo entrar (D-21).
 app.MapAuth();
+app.MapPanelParties();
+app.MapPanelPeople();
 
 // Si una ruta que escribe ha quedado abierta sin sesión, la API no arranca.
 var openWrites = EndpointGuard.OpenWrites(app);

@@ -1,3 +1,4 @@
+using ArchivoMunin.Api.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Public;
@@ -19,17 +20,20 @@ public sealed record PublicPartyPerson(
     IReadOnlyList<PublicMembershipPeriod> Periods);
 
 /// <summary>
-/// La ficha pública de un partido: las personas con ficha cuya pertenencia a él consta en la
-/// fuente oficial de su cargo (D-18).
+/// La ficha pública de un partido: las personas publicadas cuya pertenencia a él consta en la
+/// fuente oficial de su cargo (D-18). <c>source</c> y <c>reference</c> acreditan su nombre y
+/// sus siglas (D-22).
 /// </summary>
 public sealed record PublicPartyDetail(
     string Slug,
     string Name,
     string? ShortName,
     bool IsDemo,
+    PublicSource? Source,
+    string? Reference,
     IReadOnlyList<PublicPartyPerson> People);
 
-/// <summary>Rutas públicas de partidos. No devuelven datos internos.</summary>
+/// <summary>Rutas públicas de partidos. Solo los publicados: nunca borradores ni datos internos.</summary>
 public static class PartiesEndpoints
 {
     public static void MapPublicParties(this IEndpointRouteBuilder app)
@@ -38,11 +42,12 @@ public static class PartiesEndpoints
         app.MapGet("/parties/{slug}", GetParty);
     }
 
-    /// <summary>Todos los partidos, por orden alfabético: el mismo criterio para todos.</summary>
+    /// <summary>Todos los partidos publicados, por orden alfabético: el mismo criterio para todos.</summary>
     private static async Task<IResult> ListParties(MuninDbContext db, CancellationToken cancellationToken)
     {
         var parties = await db.Parties
             .AsNoTracking()
+            .Where(p => p.Status == PublicationStatus.Published)
             .OrderBy(p => EF.Functions.Collate(p.Name, Ordering.Spanish))
             .ThenBy(p => p.Slug)
             .Select(p => new PublicParty(p.Slug, p.Name, p.ShortName, p.IsDemo))
@@ -59,8 +64,21 @@ public static class PartiesEndpoints
 
         var party = await db.Parties
             .AsNoTracking()
-            .Where(p => p.Slug == slug)
-            .Select(p => new { p.Id, p.Slug, p.Name, p.ShortName, p.IsDemo })
+            .Where(p => p.Slug == slug && p.Status == PublicationStatus.Published)
+            .Select(p => new
+            {
+                p.Id,
+                p.Slug,
+                p.Name,
+                p.ShortName,
+                p.IsDemo,
+                Source = p.Source == null
+                    ? null
+                    : new PublicSource(
+                        p.Source.Url, p.Source.Title, p.Source.Publisher,
+                        p.Source.PublishedOn, p.Source.AccessedOn, p.Source.IsDemo),
+                p.Reference,
+            })
             .SingleOrDefaultAsync(cancellationToken);
         if (party is null)
         {
@@ -71,7 +89,7 @@ public static class PartiesEndpoints
         // más antiguo, y los que no tienen fecha de inicio al final (como en la ficha de persona).
         var rows = await db.Memberships
             .AsNoTracking()
-            .Where(m => m.PartyId == party.Id)
+            .Where(m => m.PartyId == party.Id && m.Person.Status == PublicationStatus.Published)
             .OrderBy(m => EF.Functions.Collate(m.Person.FullName, Ordering.Spanish))
             .ThenBy(m => m.Person.Slug)
             .ThenByDescending(m => m.StartsOn)
@@ -96,7 +114,8 @@ public static class PartiesEndpoints
             .Select(g => new PublicPartyPerson(g.Key, g.Select(r => r.Period).ToList()))
             .ToList();
 
-        return Results.Ok(new PublicPartyDetail(party.Slug, party.Name, party.ShortName, party.IsDemo, people));
+        return Results.Ok(new PublicPartyDetail(
+            party.Slug, party.Name, party.ShortName, party.IsDemo, party.Source, party.Reference, people));
     }
 
     private static IResult NotFound(string slug) => Results.Problem(

@@ -51,10 +51,15 @@ internal sealed record StatementRow(
 /// <summary>Las declaraciones que se pueden mostrar y cómo se leen, para la ficha de persona y la búsqueda.</summary>
 internal static class PublishedStatements
 {
-    /// <summary>Solo las publicadas, que siempre tienen fuente. Los borradores no salen nunca.</summary>
+    /// <summary>
+    /// Solo las publicadas, que siempre tienen fuente, de personas publicadas. Los borradores
+    /// no salen nunca, ni las citas de una persona en borrador (D-22).
+    /// </summary>
     public static IQueryable<Statement> Query(IQueryable<Statement> statements) => statements
         .AsNoTracking()
-        .Where(s => s.Status == StatementStatus.Published && s.Source != null);
+        .Where(s => s.Status == StatementStatus.Published
+            && s.Source != null
+            && s.Person.Status == PublicationStatus.Published);
 
     /// <summary>Cada declaración de la consulta con su persona, su fuente y sus temas, en el orden de la consulta.</summary>
     public static async Task<List<StatementRow>> LoadAsync(IQueryable<Statement> statements, CancellationToken cancellationToken)
@@ -283,20 +288,12 @@ public static partial class StatementsEndpoints
             .Where(w => w.Length >= MinWordLength)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var specific = words.Where(w => !CommonWords.Contains(WithoutAccents(w))).ToList();
+        var specific = words.Where(w => !CommonWords.Contains(Texts.WithoutAccents(w))).ToList();
         if (specific.Count > 0)
         {
             words = specific;
         }
         return words.Count == 0 ? null : string.Join(' ', words.Select(w => $"+{w}*"));
-    }
-
-    /// <summary>La palabra sin tildes ni diéresis («según» → «segun»), para compararla con la lista de comunes.</summary>
-    private static string WithoutAccents(string word)
-    {
-        var decomposed = word.Normalize(NormalizationForm.FormD);
-        var kept = decomposed.Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark);
-        return new string(kept.ToArray()).Normalize(NormalizationForm.FormC);
     }
 
     private static async Task<Dictionary<int, List<CoveredPeriod>>> LoadPeriodsAsync(

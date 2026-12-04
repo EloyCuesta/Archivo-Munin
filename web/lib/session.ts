@@ -45,6 +45,15 @@ async function readToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value;
 }
 
+/**
+ * El token de este navegador, si tiene la forma de uno, para las llamadas del panel a la API
+ * (`lib/panel-api.ts`). Solo en el servidor: nunca va a un componente de cliente.
+ */
+export async function readSessionToken(): Promise<string | undefined> {
+  const token = await readToken();
+  return token !== undefined && tokenPattern.test(token) ? token : undefined;
+}
+
 /** Pregunta a la API por la sesión de este navegador. */
 export async function readSession(): Promise<SessionCheck> {
   const token = await readToken();

@@ -19,9 +19,10 @@ type Notice = {
 };
 
 /**
- * Los avisos que dejan en la URL «Entrar» (`error`) y «Cerrar sesión» (`sesion`). Solo se
- * muestran estos textos: lo que traiga la URL nunca se copia en la página. Son `Map` y no
- * objetos para que una clave como «constructor» no encuentre nada heredado.
+ * Los avisos que dejan en la URL «Entrar» (`error`), y «Cerrar sesión» y los formularios del
+ * panel cuando la sesión ya no vale (`sesion`). Solo se muestran estos textos: lo que traiga
+ * la URL nunca se copia en la página. Son `Map` y no objetos para que una clave como
+ * «constructor» no encuentre nada heredado.
  */
 const errors = new Map<string, Notice>([
   ["vacio", { text: "Escribe el usuario y la contraseña.", isError: true, fieldsAtFault: true }],
@@ -44,6 +45,20 @@ const errors = new Map<string, Notice>([
 
 const sessionNotices = new Map<string, Notice>([
   ["cerrada", { text: "Has cerrado la sesión.", isError: false }],
+  [
+    "caducada",
+    {
+      text: "La sesión ha caducado o se ha cerrado, así que no se ha guardado lo último que enviaste. Vuelve a entrar.",
+      isError: true,
+    },
+  ],
+  [
+    "caducada-sin-publicar",
+    {
+      text: "La sesión ha caducado o se ha cerrado: los cambios se guardaron como borrador, pero no se ha publicado. Vuelve a entrar y publícalo.",
+      isError: true,
+    },
+  ],
   [
     "sin-confirmar",
     {

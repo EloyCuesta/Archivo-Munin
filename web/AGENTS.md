@@ -23,22 +23,26 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 | `app/globals.css` | Estilos base y de la cabecera, siempre con tokens |
 | `app/page.tsx` y `app/api-status.tsx` | La portada y el estado de la API y de MySQL, pedido en cada visita |
 | `app/roadmap/` | Los roadmaps: la beta en `/roadmap` y el piloto de Cantabria en `/roadmap/cantabria` (`app/roadmap/cantabria/`), con la vista compartida `roadmap-view.tsx`. Sus JSON se cambian solo con `scripts/roadmap.mjs` |
-| `app/_components/` | Lo que comparten las páginas públicas: el origen de un dato (`source.tsx`, con sus estilos en `source.module.css`: fuente enlazada, periodo, fechas y textos fijos), los estilos de las fichas y los listados (`public-page.module.css`), la tarjeta de una cita (`statement.tsx`, con `statement.module.css`), el aviso de un listado o una búsqueda sin API (`api-unavailable.tsx`), la pantalla de una ficha que no carga (`load-error.tsx`) y los enlaces de la navegación con la sección actual marcada (`section-links.tsx`). La carpeta con `_` no crea rutas |
+| `app/_components/` | Lo que comparten las páginas públicas: el origen de un dato (`source.tsx`, con sus estilos en `source.module.css`: fuente enlazada, fuente del nombre bajo el título de una ficha, periodo, fechas y textos fijos), los estilos de las fichas y los listados (`public-page.module.css`), la tarjeta de una cita (`statement.tsx`, con `statement.module.css`), el aviso de un listado o una búsqueda sin API (`api-unavailable.tsx`), la pantalla de una ficha que no carga (`load-error.tsx`) y los enlaces de la navegación con la sección actual marcada (`section-links.tsx`). La carpeta con `_` no crea rutas |
 | `app/politicos/page.tsx` | El listado de personas, pedido en cada visita |
 | `app/politicos/[slug]/` | La ficha de una persona (`page.tsx`): cargos, grupos y partidos, y declaraciones, y su pantalla de error si la API falla (`error.tsx`) |
 | `app/partidos/page.tsx` | El listado de partidos, pedido en cada visita |
 | `app/partidos/[slug]/` | La ficha de un partido (`page.tsx`), con las personas cuya pertenencia consta, y su pantalla de error (`error.tsx`) |
 | `app/buscar/` | La búsqueda de declaraciones (`page.tsx`, con `search.module.css`): el formulario GET y los resultados, pedidos en cada visita. `results-heading.tsx` lleva la vista y el foco a «Resultados» cuando cambia la búsqueda sin recargar |
-| `app/panel/` | El panel privado (D-21): `app/panel/entrar/page.tsx` con su Server Action (`app/panel/entrar/actions.ts`), `page.tsx` con la sesión y «Cerrar sesión» (`actions.ts`), `layout.tsx` (sin indexar) y `panel.module.css`. No se enlaza desde la navegación pública |
+| `app/panel/` | El panel privado (D-21): `app/panel/entrar/page.tsx` con su Server Action (`app/panel/entrar/actions.ts`), `page.tsx` con la sesión, las secciones y «Cerrar sesión» (`actions.ts`), `layout.tsx` (sin indexar) y `panel.module.css`. No se enlaza desde la navegación pública |
+| `app/panel/partidos/` y `app/panel/personas/` | Desde T08 (D-22): la lista (`page.tsx`), el alta (`app/panel/partidos/nuevo/`, `app/panel/personas/nueva/`), la edición (`[id]/page.tsx`) y sus Server Actions (`actions.ts`) |
+| `app/panel/_components/` y `app/panel/_lib/` | Lo que comparten esos formularios: los campos y el aviso (`form.tsx`), el formulario de edición (`edit-form.tsx`), el único componente de cliente, que trae a la vista el campo con el foco (`reveal-focus.tsx`), la ruta, el estado y la pantalla de lo que no carga (`panel-page.tsx`); los nombres y límites de los campos (`fields.ts`), los textos de los avisos (`notices.ts`) y la salida de una acción según la API (`actions.ts`) |
 | `proxy.ts` | Lleva a `/panel/entrar`, con un 307, a quien abre el panel sin la cookie de sesión. Solo mira la cookie: si la sesión vale lo decide la API |
 | `app/not-found.tsx` | La página 404 de toda la web |
 | `lib/api.ts` | `apiUrl()`: la URL de la API, configurable con `API_URL` |
-| `lib/people.ts` | Los tipos de las personas, `listPeople()` (etiqueta `personas`) y `getPerson()` (etiqueta `persona:{slug}`), con caché |
+| `lib/people.ts` | Los tipos de las personas, `listPeople()` (etiqueta `personas`) y `getPerson()` (etiqueta `persona:{slug}`), con caché y, además, la etiqueta `directorio` |
 | `lib/topics.ts` | El tipo de los temas y `listTopics()` (etiqueta `temas`), con caché |
 | `lib/statements.ts` | `searchStatements()`: la búsqueda, sin caché. Devuelve el resultado o el motivo de un 400 |
-| `lib/parties.ts` | Los tipos de los partidos, `listParties()` (etiqueta `partidos`) y `getParty()` (etiqueta `partido:{slug}`), con caché |
+| `lib/parties.ts` | Los tipos de los partidos, `listParties()` (etiqueta `partidos`) y `getParty()` (etiqueta `partido:{slug}`), con caché y la etiqueta `directorio` |
+| `lib/directory-cache.ts` | La etiqueta `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-22) |
+| `lib/panel-api.ts` | Las llamadas del panel a `/panel/*`, solo en el servidor: sin caché, con el token, y el resultado o su motivo (`invalid`, `not-found`, `conflict`, `unauthorized`, `unavailable`) |
 | `lib/format.ts` | `formatDate()`: fechas de la API en `es-ES` («15 ene 2026»); `formatDateTime()`: un instante en hora peninsular («4 dic 2026 a las 20:25») |
-| `lib/session.ts` | La sesión del panel, solo en el servidor (`server-only`): `readSession()`, `logIn()` y `logOut()`. Llama a `/auth` sin caché con `Authorization: Bearer` y guarda el token en la cookie |
+| `lib/session.ts` | La sesión del panel, solo en el servidor (`server-only`): `readSession()`, `logIn()`, `logOut()` y `readSessionToken()` (el token para `lib/panel-api.ts`). Llama a `/auth` sin caché con `Authorization: Bearer` y guarda el token en la cookie |
 | `lib/session-cookie.ts` | El nombre de la cookie, aparte para que `proxy.ts` no cargue `lib/session.ts` |
 
 ## Datos
@@ -50,8 +54,12 @@ La web pública (y, desde T07, el panel privado): Next.js 16 con App Router, Typ
 
 ## Panel
 - La sesión se comprueba con la API en cada visita, sin caché (`readSession()`), en una página que llama a `connection()` e `instant = false`, como los listados. Nada que dependa de la sesión va con `"use cache"`: una sesión cerrada tiene que dejar de valer en la petición siguiente.
-- El token solo lo leen y escriben `lib/session.ts` (en el servidor) y el navegador como cookie `httpOnly`. Nunca va a un componente de cliente, a la URL ni al registro.
-- Lo que escribe (entrar, salir y, desde T08, los formularios) es una Server Action que vuelve a leer la sesión: no se fía de lo que haya comprobado la página. La API exige la sesión de todos modos (D-21).
+- El token solo lo leen y escriben `lib/session.ts` (en el servidor) y el navegador como cookie `httpOnly`. Nunca va a un componente de cliente, a la URL ni al registro. `lib/panel-api.ts` lo pide a `readSessionToken()`.
+- Lo que escribe (entrar, salir y los formularios) es una Server Action que lleva el token a la API en cada llamada: no se fía de lo que haya comprobado la página. Si la API dice que la sesión ya no vale, la acción lleva a «Entrar» con `?sesion=caducada` (D-21).
+- Los formularios de partidos y personas siguen el patrón de «Entrar»: la acción redirige con un código (`?error=nombre,fuente-url`, `?guardado=publicado`) y la página busca su texto en `app/panel/_lib/notices.ts`. Cada clave de error de la API tiene su campo en `app/panel/_lib/fields.ts`: una clave nueva va en las dos listas.
+- Las páginas del panel pintan ellas mismas la sesión caducada, la API caída y el registro que no existe, sin `redirect()` ni `notFound()` (ver «Trampas»).
+- Si la API responde 409 (otra petición ha cambiado el registro mientras se guardaba), la acción vuelve con `?error=conflicto`. En «Guardar y publicar», lo que falla al publicar ya tiene los cambios guardados, y su aviso lo dice (`api-publicar`, `publicar-conflicto` y, en «Entrar», `sesion=caducada-sin-publicar`).
+- La acción que guarda o publica algo que se ve en la web llama a `updateTag(directoryCacheTag)`: el directorio lo muestra en la siguiente visita (D-22). `updateTag` solo funciona en una Server Action.
 
 ## Estilos
 - Solo tokens de `app/tokens.css`: ningún color, tamaño ni radio escrito a mano en un módulo CSS. Si falta un token, se añade allí y en `docs/diseno.md`.
@@ -79,6 +87,9 @@ Además, revisa en el navegador lo que cambie: escritorio y móvil, claro y oscu
 - Con Cache Components, un `redirect()` en una página como `/buscar` no sale como 307: la respuesta ya ha empezado, llega con código 200 y la redirección la hace el JavaScript del navegador. Sin JavaScript, la página queda vacía. Si una redirección tiene que funcionar sin JavaScript, no va en la página.
 - Con Cache Components, `useActionState` no sirve sin JavaScript: tras el envío, la página que llega no trae el estado de la acción (solo va en los datos de React) y el aviso no se ve. Una Server Action que tiene que avisar redirige a la página con el motivo en la URL, y la página lo pinta con un texto fijo de una lista, sin copiar lo que trae la URL (`app/panel/entrar/`). Un `redirect()` dentro de una Server Action sí funciona sin JavaScript (303).
 - Tras una redirección, Next.js vuelve a crear la página: un aviso que llega así va con `role="alert"`, que se anuncia al aparecer, aunque no sea un error (`app/panel/entrar/page.tsx`).
+- Tras la redirección de una Server Action, Next.js deja la vista arriba aunque `autoFocus` haya puesto el foco en un campo más abajo: en móvil, el campo queda fuera de la pantalla. `RevealFocus` (`app/panel/_components/reveal-focus.tsx`) lo trae a la vista un fotograma después. Sin JavaScript no hace falta: el navegador ya lleva la vista al campo con `autofocus`.
+- Next.js conserva ocultas en el DOM las páginas ya visitadas, con sus `id`. Si dos formularios comparten uno (`nombre` en «Nuevo partido» y en la edición), la etiqueta de la página visible puede apuntar al campo oculto. Los `id` de los formularios del panel llevan el prefijo del formulario (`partido-5-nombre`); el `name` no cambia.
+- `next start` aparece en la lista de procesos como `next-server`: búscalo por ese nombre para pararlo. Si el puerto sigue ocupado, el servidor nuevo falla al arrancar y sigue respondiendo el viejo, con la compilación anterior.
 - Los avisos que elige un parámetro de la URL se buscan en un `Map`, no en un objeto: con un objeto, `?error=constructor` encuentra una propiedad heredada (`app/panel/entrar/page.tsx`).
 - Un aviso con `role="status"` solo se anuncia bien si es el mismo nodo y cambia su texto. Un componente de servidor que unas veces devuelve un elemento suelto y otras un fragmento cambia la estructura y React lo vuelve a crear: el aviso va fuera de esas ramas, siempre en el mismo sitio (`app/buscar/page.tsx`).
 - Tipos como `LayoutProps` o `PageProps` los genera Next.js en la carpeta .next/types, que no está en Git. Por eso la comprobación de tipos es `npm run typecheck` y no `tsc` a secas: en un clon limpio, `tsc` solo falla.
