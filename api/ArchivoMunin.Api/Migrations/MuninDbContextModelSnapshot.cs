@@ -19,6 +19,83 @@ namespace ArchivoMunin.Api.Migrations
                 .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Account", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("FailedLoginCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("accounts", (string)null);
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AccountSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("account_sessions", (string)null);
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
                 {
                     b.Property<int>("Id")
@@ -203,6 +280,10 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("ShortName")
                         .HasMaxLength(40)
                         .HasColumnType("varchar(40)");
@@ -212,15 +293,35 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<DateTime>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("ShortName")
+                        .IsUnique();
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("parties", (string)null);
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("parties", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_parties_published_has_source", "`Status` <> 'Published' OR `SourceId` IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Person", b =>
@@ -240,12 +341,25 @@ namespace ArchivoMunin.Api.Migrations
                     b.Property<bool>("IsDemo")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<DateTime>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
@@ -253,7 +367,12 @@ namespace ArchivoMunin.Api.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("people", (string)null);
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("people", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_people_published_has_source", "`Status` <> 'Published' OR `SourceId` IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Position", b =>
@@ -477,6 +596,17 @@ namespace ArchivoMunin.Api.Migrations
                     b.ToTable("statement_topics", (string)null);
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AccountSession", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Account", "Account")
+                        .WithMany("Sessions")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Institution", "Institution")
@@ -530,6 +660,26 @@ namespace ArchivoMunin.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Legislature");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Party", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Person", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Source");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Position", b =>
@@ -590,6 +740,11 @@ namespace ArchivoMunin.Api.Migrations
                         .HasForeignKey("TopicId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Account", b =>
+                {
+                    b.Navigation("Sessions");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>

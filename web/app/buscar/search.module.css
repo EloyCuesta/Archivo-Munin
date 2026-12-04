@@ -59,6 +59,11 @@ fieldset.field {
   font: inherit;
 }
 
+/* Un filtro que no vale: borde más grueso en el color de error; el motivo va en el aviso. */
+.field input[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
 .hint {
   margin: 0;
   color: var(--color-text-muted);

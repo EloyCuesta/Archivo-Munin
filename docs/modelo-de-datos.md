@@ -7,20 +7,30 @@ El esquema de MySQL tal como lo crean las migraciones de `api/ArchivoMunin.Api/M
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `Id` | int, autoincremental | Clave primaria |
-| `Slug` | varchar(120) | Único. Identificador estable para la URL |
-| `Name` | varchar(200) | |
-| `ShortName` | varchar(40), nulo | Siglas |
+| `Slug` | varchar(120) | Único. Se usa en `/partidos/[slug]`. Se genera del nombre y no cambia desde que se publica (D-24) |
+| `Name` | varchar(200) | Único, sin distinguir tildes ni mayúsculas (la intercalación de la columna, `utf8mb4_0900_ai_ci`) |
+| `ShortName` | varchar(40), nulo | Siglas. Únicas como el nombre; varias filas pueden no tenerlas |
+| `Status` | varchar(20) | `Draft` o `Published` (como texto). Las filas que existían antes de T08 pasaron a `Draft` |
+| `SourceId` | int, nulo | La fuente del nombre y las siglas. Foránea a `sources`, `RESTRICT`. Obligatoria si está publicado |
+| `Reference` | varchar(200), nulo | Dónde está el dato dentro de la fuente |
 | `IsDemo` | tinyint(1) | Dato ficticio |
-| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Los pone `MuninDbContext` |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Los pone `MuninDbContext`. `UpdatedAt` es también el control de concurrencia del panel (D-24) |
+
+Índices: `Slug`, `Name` y `ShortName` (únicos) y `SourceId`. Restricción `ck_parties_published_has_source`: `Status <> 'Published' OR SourceId IS NOT NULL` (D-24).
 
 ### `people` — personas
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `Id` | int, autoincremental | Clave primaria |
-| `Slug` | varchar(120) | Único. Se usa en `/politicos/[slug]` (T03) |
-| `FullName` | varchar(200) | |
+| `Slug` | varchar(120) | Único. Se usa en `/politicos/[slug]` (T03). Como en `parties` |
+| `FullName` | varchar(200) | No es único: dos personas pueden llamarse igual |
+| `Status` | varchar(20) | Como en `parties` |
+| `SourceId` | int, nulo | La fuente del nombre. Foránea a `sources`, `RESTRICT`. Obligatoria si está publicada |
+| `Reference` | varchar(200), nulo | |
 | `IsDemo` | tinyint(1) | |
-| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | `UpdatedAt`, control de concurrencia como en `parties` |
+
+Índices: `Slug` (único) y `SourceId`. Restricción `ck_people_published_has_source`, como la de `parties`.
 
 ### `sources` — fuentes
 | Columna | Tipo | Notas |
@@ -139,16 +149,46 @@ Restricciones:
 - `ck_memberships_party_or_group`: exactamente uno de `PartyId` y `ParliamentaryGroupId`.
 - `ck_memberships_dates`: el fin no es anterior al inicio.
 
+### `accounts` — cuentas internas del panel
+No son datos publicables: sin fuente ni `IsDemo`, y ninguna ruta pública las devuelve. Las crea el comando `crear-cuenta` (D-23).
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `Username` | varchar(64) | Único. En minúsculas: letras sin tilde, cifras, «.», «_» y «-» |
+| `PasswordHash` | varchar(255) | El hash PBKDF2 de `PasswordHasher`. Nunca la contraseña |
+| `IsActive` | tinyint(1) | Una cuenta inactiva no entra y sus sesiones dejan de valer |
+| `FailedLoginCount` | int | Fallos seguidos; vuelve a 0 al entrar, al bloquearse o al cambiar la contraseña |
+| `LockedUntil` | datetime(6), UTC, nulo | Hasta cuándo no se puede entrar tras 5 fallos seguidos |
+| `LastLoginAt` | datetime(6), UTC, nulo | La última entrada |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índice único: `Username`.
+
+### `account_sessions` — sesiones del panel
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `AccountId` | int | Foránea a `accounts`, `RESTRICT` |
+| `TokenHash` | char(64) | Único. El SHA-256 del token en hexadecimal; el token solo lo tiene el navegador |
+| `ExpiresAt` | datetime(6), UTC | Ocho horas después de entrar |
+| `RevokedAt` | datetime(6), UTC, nulo | Cuándo se cerró o se anuló |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: `AccountId` y `TokenHash` (único). Las sesiones caducadas o cerradas se quedan en la tabla («Pendiente» en `docs/decisiones.md`).
+
 El partido y el grupo de una fecha no se guardan en cada acto: se calculan con estos periodos, según la regla de D-18 (`docs/decisiones.md`).
 
 ## Relaciones
 ```
+people, parties >── 0..1 sources              (la fuente del nombre)
 people 1 ──< statements >── 0..1 sources
              statements >──< topics           (por statement_topics)
 people 1 ──< positions >── 1 legislatures >── 1 institutions
 people 1 ──< memberships >── 0..1 parties
              memberships >── 0..1 parliamentary_groups >── 1 legislatures
 positions, memberships >── 1 sources
+accounts 1 ──< account_sessions
 ```
 
 ## Reglas del esquema
@@ -162,7 +202,7 @@ positions, memberships >── 1 sources
 ## Lo que llega después
 | Tarea | Cambio previsto |
 | --- | --- |
-| T07 a T09 | Cuentas internas, autor, retirada e historial de correcciones. Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y periodos fuera de la legislatura, y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas |
+| T09 | Autor, retirada e historial de correcciones (las cuentas internas ya existen, T07), también de personas y partidos (D-24). Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y periodos fuera de la legislatura, y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas |
 | T10 y T11 | Identificador y URL de origen de los datos importados, lotes de importación. Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente») |
 | CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |

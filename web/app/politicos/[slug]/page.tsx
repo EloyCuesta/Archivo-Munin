@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Origin, Period } from "@/app/_components/source";
+import { NameOrigin, Origin, Period } from "@/app/_components/source";
 import { MembershipName, StatementItem, StatementList } from "@/app/_components/statement";
 import shell from "@/app/_components/public-page.module.css";
 import { getPerson, type PublicMembership, type PublicPosition } from "@/lib/people";
@@ -45,6 +45,9 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
     <main className={shell.page}>
       <header className={shell.header}>
         <h1>{person.fullName}</h1>
+        <p className={`${shell.lead} ${shell.small}`}>
+          <NameOrigin label="Fuente del nombre" source={person.source} reference={person.reference} />
+        </p>
         {person.isDemo && (
           <p className={shell.notice} role="note">
             Ficha de demostración: la persona y todos sus datos (cargos, grupos, partidos, citas y fuentes) son ficticios.

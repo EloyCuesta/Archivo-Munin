@@ -45,6 +45,7 @@ internal static class DemoData
     private const string SecondDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-2";
     private const string ThirdDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-3";
     private const string RegistryUrl = "https://example.org/demo/registro-de-diputados-ficticio";
+    private const string PartyRegistryUrl = "https://example.org/demo/registro-de-partidos-ficticio";
 
     /// <summary>Una cita de demo, con la persona que la dijo y los temas del catálogo con que se etiqueta.</summary>
     private sealed record DemoStatement(
@@ -78,13 +79,6 @@ internal static class DemoData
 
     public static async Task<TableCounts> LoadAsync(MuninDbContext db, CancellationToken cancellationToken = default)
     {
-        var party = await UpsertPartyAsync(db, PartySlug, "Partido Demo (ficticio)", "DEMO", cancellationToken);
-        var otherParty = await UpsertPartyAsync(db, OtherPartySlug, "Otro Partido Demo (ficticio)", "OTRO (demo)", cancellationToken);
-
-        var person = await UpsertPersonAsync(db, PersonSlug, "Persona Demo (ficticia)", cancellationToken);
-        var otherPerson = await UpsertPersonAsync(db, OtherPersonSlug, "Otra Persona Demo (ficticia)", cancellationToken);
-        var people = new Dictionary<string, Person> { [PersonSlug] = person, [OtherPersonSlug] = otherPerson };
-
         var sources = new Dictionary<string, Source>
         {
             [FirstDiaryUrl] = await UpsertSourceAsync(db, FirstDiaryUrl,
@@ -99,7 +93,23 @@ internal static class DemoData
             [RegistryUrl] = await UpsertSourceAsync(db, RegistryUrl,
                 "Registro de diputados de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
                 null, new DateOnly(2026, 12, 3), cancellationToken),
+            [PartyRegistryUrl] = await UpsertSourceAsync(db, PartyRegistryUrl,
+                "Registro de partidos de ejemplo (demo, documento ficticio)", "Administración Demo (ficticia)",
+                null, new DateOnly(2026, 12, 4), cancellationToken),
         };
+
+        // Publicados, con la fuente de su nombre (D-24): el registro de partidos para los
+        // partidos y el de diputados para las personas.
+        var party = await UpsertPartyAsync(db, PartySlug, "Partido Demo (ficticio)", "DEMO",
+            sources[PartyRegistryUrl], "Inscripción 1 (referencia de ejemplo)", cancellationToken);
+        var otherParty = await UpsertPartyAsync(db, OtherPartySlug, "Otro Partido Demo (ficticio)", "OTRO (demo)",
+            sources[PartyRegistryUrl], "Inscripción 2 (referencia de ejemplo)", cancellationToken);
+
+        var person = await UpsertPersonAsync(db, PersonSlug, "Persona Demo (ficticia)",
+            sources[RegistryUrl], "Ficha 1 (referencia de ejemplo)", cancellationToken);
+        var otherPerson = await UpsertPersonAsync(db, OtherPersonSlug, "Otra Persona Demo (ficticia)",
+            sources[RegistryUrl], "Ficha 2 (referencia de ejemplo)", cancellationToken);
+        var people = new Dictionary<string, Person> { [PersonSlug] = person, [OtherPersonSlug] = otherPerson };
 
         // Los temas son del catálogo que crea la migración TemasYBusqueda: la demo solo los usa.
         var topicSlugs = DemoStatements.SelectMany(d => d.TopicSlugs).Distinct().ToList();
@@ -221,7 +231,7 @@ internal static class DemoData
     // guardado (Id 0), no puede existir en la base y se crea directamente.
 
     private static async Task<Party> UpsertPartyAsync(MuninDbContext db, string slug, string name, string shortName,
-        CancellationToken cancellationToken)
+        Source source, string reference, CancellationToken cancellationToken)
     {
         var party = await db.Parties.SingleOrDefaultAsync(p => p.Slug == slug, cancellationToken);
         if (party is null)
@@ -231,12 +241,15 @@ internal static class DemoData
         }
         party.Name = name;
         party.ShortName = shortName;
+        party.Source = source;
+        party.Reference = reference;
+        party.Status = PublicationStatus.Published;
         party.IsDemo = true;
         return party;
     }
 
     private static async Task<Person> UpsertPersonAsync(MuninDbContext db, string slug, string fullName,
-        CancellationToken cancellationToken)
+        Source source, string reference, CancellationToken cancellationToken)
     {
         var person = await db.People.SingleOrDefaultAsync(p => p.Slug == slug, cancellationToken);
         if (person is null)
@@ -245,6 +258,9 @@ internal static class DemoData
             db.People.Add(person);
         }
         person.FullName = fullName;
+        person.Source = source;
+        person.Reference = reference;
+        person.Status = PublicationStatus.Published;
         person.IsDemo = true;
         return person;
     }

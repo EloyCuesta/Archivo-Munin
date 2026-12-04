@@ -14,7 +14,7 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas, tal como consta en la fuente oficial del cargo (no la afiliación privada); una persona puede tener varias a lo largo del tiempo | `Membership`, tabla `memberships` |
 | Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe). Una fecha que no consta queda vacía | `StartsOn` y `EndsOn` |
 | Fuente | Documento original del que sale un dato, con su URL | `Source`, tabla `sources` |
-| Referencia | Lugar exacto dentro de la fuente: página, minuto o sección | `Statement.Reference`, `Position.Reference`, `Membership.Reference` |
+| Referencia | Lugar exacto dentro de la fuente: página, minuto o sección (en un nombre, el número de inscripción o la ficha) | `Statement.Reference`, `Position.Reference`, `Membership.Reference`, `Person.Reference`, `Party.Reference` |
 | Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |
 | Fecha de consulta | Cuándo se abrió la fuente para comprobarlo | `Source.AccessedOn` |
 | Evidencia | Cualquier dato verificable que respalda algo: una declaración, un voto, un programa | — |
@@ -29,12 +29,14 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Cifra declarada | Importe que declara la propia persona | Llega con T16 |
 | Pago documentado | Importe que consta pagado en un documento | Llega con T16 |
 | Declaración de bienes | Documento fechado en que una persona declara su patrimonio, por categorías | Llega con T19 |
-| Borrador | Dato en preparación, invisible en la web | `StatementStatus.Draft` |
-| Publicado | Dato revisado y con fuente, visible en la web | `StatementStatus.Published` |
+| Borrador | Dato en preparación, invisible en la web | `StatementStatus.Draft` en las declaraciones; `PublicationStatus.Draft` en personas y partidos |
+| Publicado | Dato revisado y con fuente, visible en la web | `StatementStatus.Published`; `PublicationStatus.Published` |
 | Retirado | Dato que deja de mostrarse y queda en el historial | Llega con T09 |
 | Rectificación | Petición externa para corregir un dato, tramitada en el panel | Llega con T21 |
 | Demo | Dato ficticio de demostración, marcado y visible como tal | `IsDemo` |
-| Slug | Identificador estable de una persona, un partido o un tema en su URL pública | `Slug` |
-| Panel | La parte privada de la web donde se crean, revisan y publican datos | Llega con T07 |
+| Slug | Identificador estable de una persona, un partido o un tema en su URL pública. El de una persona o un partido se propone a partir de su nombre al crearlo, se puede cambiar mientras es borrador y queda fijo desde que se publica. En el panel se llama «enlace» | `Slug` |
+| Panel | La parte privada de la web donde se crean, revisan y publican datos. Desde T08, personas y partidos; las declaraciones llegan con T09 | `web/app/panel/` |
+| Cuenta interna | La de una persona del equipo que entra en el panel. No es un dato publicable | `Account`, tabla `accounts`; se crea con `crear-cuenta` |
+| Sesión | El acceso abierto al entrar en el panel: dura 8 horas o hasta que se cierra | `AccountSession`, tabla `account_sessions`; cookie `munin_sesion` |
 | Roadmap | La vista con el avance de un plan: `/roadmap` para las 25 tareas de la beta y `/roadmap/cantabria` para las 12 del piloto de Cantabria | `web/app/roadmap/` |
 | Piloto de Cantabria | La ampliación de la web al Parlamento de Cantabria, con su propio plan (`Calendario_Cantabria.md`) y su propio roadmap | Tareas CANXX |

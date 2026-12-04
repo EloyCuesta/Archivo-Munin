@@ -1,8 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// Las páginas públicas en sus estados sin API (en la CI) o con ella (en local, si está
-// encendida). Cada una se prueba en los cuatro proyectos de playwright.config.ts.
+// Las páginas públicas, y «Entrar» al panel, en sus estados sin API (en la CI) o con ella
+// (en local, si está encendida). Cada una se prueba en los cuatro proyectos de
+// playwright.config.ts. Las demás páginas del panel exigen una sesión: sin la cookie,
+// proxy.ts lleva a «Entrar», así que solo se prueban con la API encendida y a mano.
 // Sin API, la búsqueda no puede cargar sus desplegables y sus tres variantes muestran el
 // mismo «La API no responde»: el formulario, los resultados y el error de fechas solo se
 // prueban con la API encendida («Pendiente» en docs/decisiones.md).
@@ -17,6 +19,8 @@ const pages = [
   { path: "/roadmap/cantabria", name: "roadmap de Cantabria" },
   { path: "/politicos/no-existe", name: "ficha que no existe o no carga" },
   { path: "/pagina-que-no-existe", name: "página 404" },
+  { path: "/panel/entrar", name: "entrar al panel" },
+  { path: "/panel/entrar?error=credenciales", name: "entrar al panel con un error" },
 ];
 
 // Las reglas de WCAG 2.2 de nivel A y AA (D-21 en docs/decisiones.md).

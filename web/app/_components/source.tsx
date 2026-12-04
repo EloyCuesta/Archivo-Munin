@@ -85,3 +85,34 @@ export function Origin({
     </span>
   );
 }
+
+/**
+ * Bajo el título de una ficha, de dónde salen el nombre (y las siglas) de la persona o el
+ * partido (D-24): la fuente enlazada, la referencia y la fecha de consulta. Algo publicado
+ * siempre tiene esta fuente (lo garantiza la base); si no llegara, el nombre que se ve está sin
+ * contrastar, y se dice con el texto fijo.
+ */
+export function NameOrigin({
+  label,
+  source,
+  reference,
+}: {
+  /** «Fuente del nombre» o «Fuente del nombre y las siglas». */
+  label: string;
+  source: PublicSource | null;
+  reference: string | null;
+}) {
+  if (!source) {
+    return (
+      <span className={styles.detail}>
+        {label}: <FixedText text="Pendiente de revisar" />
+      </span>
+    );
+  }
+  return (
+    <span className={styles.detail}>
+      {label}: <SourceLink source={source} />
+      {reference && <> · {reference}</>} · consultada{NBSP}el{NBSP}<DateText date={source.accessedOn} />
+    </span>
+  );
+}

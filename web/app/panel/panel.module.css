@@ -1,0 +1,193 @@
+/*
+ * El panel: el formulario de entrada, «Cerrar sesión» y los formularios de partidos y personas.
+ * Solo tokens de tokens.css (docs/diseno.md).
+ */
+
+.form {
+  box-sizing: border-box; /* --width-form es el ancho de la tarjeta entera, con relleno y borde. */
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--width-form);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field label,
+.fieldLabel,
+.fieldset legend {
+  font-weight: var(--weight-semibold);
+}
+
+/* El borde distingue el campo del fondo: necesita 3:1 de contraste (docs/diseno.md). */
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* Un campo que la API ha rechazado: borde más grueso en el color de error. Su motivo va debajo,
+   con texto (.fieldError); el borde ayuda a encontrarlo. */
+.field input[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+/* El motivo de un campo con un problema, bajo el campo. */
+.fieldError {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+/* El aviso de «Entrar» o de un formulario, sobre él. */
+.status {
+  margin: 0 0 var(--space-4);
+}
+
+.status p,
+.status ul {
+  margin: 0;
+}
+
+.status p + p,
+.status p + ul {
+  margin-top: var(--space-2);
+}
+
+.noticeLead {
+  font-weight: var(--weight-semibold);
+}
+
+/* Un cambio guardado: el texto lo dice, el color acompaña. */
+.saved {
+  color: var(--color-ok);
+}
+
+/* Un formulario de partido o de persona: ocupa el ancho del texto, no el de «Entrar». */
+.wide {
+  max-width: none;
+}
+
+/* La fuente del nombre, agrupada bajo su leyenda. */
+.fieldset {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.fieldset legend {
+  padding: 0 var(--space-1);
+}
+
+/* La ayuda de un campo, entre la etiqueta y el campo: se lee antes de escribir. */
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* El enlace de un registro publicado, que ya no cambia. */
+.fixedValue {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Un enlace con aspecto de botón («Nuevo partido»): se acompaña de la clase .button. */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+/* «Panel › Partidos», sobre el título. */
+.breadcrumbs {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Relleno vertical para que el enlace, en texto pequeño, sea más fácil de tocar. */
+.breadcrumbs a {
+  display: inline-block;
+  padding-block: var(--space-2);
+}
+
+.breadcrumbs li + li::before {
+  content: "›";
+  margin-right: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+/* El estado de un registro: «Borrador» o «Publicado», con su texto. */
+.badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.badgeDraft {
+  background: var(--badge-pending-bg);
+  color: var(--badge-pending-text);
+}
+
+.badgePublished {
+  background: var(--badge-done-bg);
+  color: var(--badge-done-text);
+}
+
+/* Bajo el título de la lista, el botón para crear uno. */
+.toolbar {
+  margin: 0 0 var(--space-5);
+}
+
+/* La fecha y la hora de caducidad no se parten entre líneas (docs/diseno.md). */
+.instant {
+  white-space: nowrap;
+}
+
+.logout {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 44rem) {
+  .form {
+    padding: var(--space-4);
+  }
+}

@@ -42,6 +42,7 @@
   /* Anchos */
   --width-text: 44rem;
   --width-page: 70rem;
+  --width-form: 26rem;
   --gutter: clamp(1rem, 4vw, 2rem);
 
   /* Colores base: el primer valor es el modo claro y el segundo, el oscuro */

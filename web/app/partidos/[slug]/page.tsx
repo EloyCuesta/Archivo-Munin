@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Origin, Period } from "@/app/_components/source";
+import { NameOrigin, Origin, Period } from "@/app/_components/source";
 import shell from "@/app/_components/public-page.module.css";
 import { getParty, type PublicPartyPerson } from "@/lib/parties";
 
@@ -40,6 +40,13 @@ export default async function PartyPage({ params }: PageProps<"/partidos/[slug]"
       <header className={shell.header}>
         <h1>{party.name}</h1>
         {party.shortName && <p className={shell.lead}>Siglas: {party.shortName}</p>}
+        <p className={`${shell.lead} ${shell.small}`}>
+          <NameOrigin
+            label={party.shortName ? "Fuente del nombre y las siglas" : "Fuente del nombre"}
+            source={party.source}
+            reference={party.reference}
+          />
+        </p>
         {party.isDemo && (
           <p className={shell.notice} role="note">
             Ficha de demostración: el partido y todos sus datos (personas, periodos y fuentes) son ficticios.

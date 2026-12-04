@@ -26,6 +26,8 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<ParliamentaryGroup> ParliamentaryGroups => Set<ParliamentaryGroup>();
     public DbSet<Position> Positions => Set<Position>();
     public DbSet<Membership> Memberships => Set<Membership>();
+    public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -41,21 +43,49 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Un partido o una persona publicados tienen siempre la fuente de su nombre (D-24).
         modelBuilder.Entity<Party>(party =>
         {
-            party.ToTable("parties");
+            party.ToTable("parties", table => table.HasCheckConstraint(
+                "ck_parties_published_has_source",
+                "`Status` <> 'Published' OR `SourceId` IS NOT NULL"));
             party.Property(p => p.Slug).HasMaxLength(120);
             party.HasIndex(p => p.Slug).IsUnique();
             party.Property(p => p.Name).HasMaxLength(200);
             party.Property(p => p.ShortName).HasMaxLength(40);
+
+            // Dos partidos no se llaman igual ni comparten siglas, sin distinguir tildes ni
+            // mayúsculas: lo dice la intercalación de la columna (utf8mb4_0900_ai_ci). Una fila sin
+            // siglas (NULL) no choca con otra (D-24).
+            party.HasIndex(p => p.Name).IsUnique();
+            party.HasIndex(p => p.ShortName).IsUnique();
+            party.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+
+            // Un guardado que leyó la fila antes de que otro la cambiara (publicarla, por ejemplo)
+            // no la pisa: la API responde 409 (D-24).
+            party.Property(p => p.UpdatedAt).IsConcurrencyToken();
+            party.Property(p => p.Reference).HasMaxLength(200);
+            party.HasOne(p => p.Source)
+                .WithMany()
+                .HasForeignKey(p => p.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Person>(person =>
         {
-            person.ToTable("people");
+            person.ToTable("people", table => table.HasCheckConstraint(
+                "ck_people_published_has_source",
+                "`Status` <> 'Published' OR `SourceId` IS NOT NULL"));
             person.Property(p => p.Slug).HasMaxLength(120);
             person.HasIndex(p => p.Slug).IsUnique();
             person.Property(p => p.FullName).HasMaxLength(200);
+            person.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+            person.Property(p => p.UpdatedAt).IsConcurrencyToken();
+            person.Property(p => p.Reference).HasMaxLength(200);
+            person.HasOne(p => p.Source)
+                .WithMany()
+                .HasForeignKey(p => p.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Source>(source =>
@@ -213,6 +243,27 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             membership.HasOne(m => m.Source)
                 .WithMany()
                 .HasForeignKey(m => m.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Las cuentas internas del panel y sus sesiones (D-23). No son datos publicables.
+        modelBuilder.Entity<Account>(account =>
+        {
+            account.ToTable("accounts");
+            account.Property(a => a.Username).HasMaxLength(64);
+            account.HasIndex(a => a.Username).IsUnique();
+            account.Property(a => a.PasswordHash).HasMaxLength(255);
+        });
+
+        modelBuilder.Entity<AccountSession>(session =>
+        {
+            session.ToTable("account_sessions");
+            session.Property(s => s.TokenHash).HasColumnType("char(64)");
+            session.HasIndex(s => s.TokenHash).IsUnique();
+
+            session.HasOne(s => s.Account)
+                .WithMany(a => a.Sessions)
+                .HasForeignKey(s => s.AccountId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
