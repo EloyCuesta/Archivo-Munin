@@ -214,6 +214,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El panel carga el JavaScript de las piezas que use; la web pública no carga ninguno.
   - Una dependencia más que actualizar.
 - **Ajuste del 4 dic 2026.** Se decidió instalarla al empezar T08, pero T08 se terminó sin ella: sus formularios solo tienen campos de texto, una URL y una fecha, que el HTML nativo resuelve con la validación en el servidor y sin JavaScript (D-24). Se instalará con la primera pieza que la necesite, probablemente en T09.
+- **Ajuste del 5 dic 2026.** T09 tampoco la trae: la persona de una cita se elige en un `<select>` nativo, las fechas son `type="date"` y retirar es un formulario aparte con un motivo obligatorio, sin diálogo (D-25). Sigue esperando a la primera pieza que la necesite.
 
 ## D-23 · Panel con cuentas internas y API cerrada por defecto
 *3 dic 2026 · T07*
@@ -257,6 +258,34 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Los registros de demostración se pueden editar desde el panel, y nada impide quitarles «(ficticio)» del nombre hasta la siguiente carga de la demo. Lo frena el aviso de la página; va con los roles del panel («Pendiente»).
   - Un alta deja una fila aunque nunca se publique: retirar y borrar no entran en T08 («Pendiente»).
 
+## D-25 · Citas desde el panel, con historial de cambios y retirada
+*5 dic 2026 · T09*
+- **Contexto.** T09 pide gestionar desde el panel el borrador, la publicación, la corrección y la retirada de las citas, con su autor, su fecha, su fuente y su localizador, y un historial de cambios autorizado. D-24 dejó para T09 el historial de correcciones de partidos y personas, el control de las ediciones con el formulario abierto y la decisión sobre los roles; `docs/arquitectura.md`, si separar casos de uso.
+- **Decisión.**
+  - **Rutas.** `/panel/statements`: listar, leer, crear un borrador, guardar, publicar y retirar. Exigen sesión (D-23) y siguen las reglas de D-24: errores por campo, textos normalizados, una fuente que ya existe no se edita, y publicar exige fuente, también en la API.
+  - **Corrección.** Cambiar algo publicado (una cita, una persona o un partido) es una corrección: exige un motivo de hasta 500 caracteres y se ve en la web al guardarla. La persona de una cita publicada no cambia: si se le atribuyó por error, se crea otra con quien la dijo y se retira la primera, con el número de la nueva en el motivo.
+  - **Retirada.** Solo de citas. Pasa a `Retired` con un motivo: deja de verse en la ficha, los listados y la búsqueda, y se queda en el panel con su historial. No tiene vuelta atrás: una cita retirada no se edita ni se vuelve a publicar, para que retirar y republicar no sirva para cambiar una cita sin que conste como corrección. Si hace falta, se crea otra.
+  - **Historial.** Tabla `revisions`: cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona o un partido, con la cuenta, el momento, la acción, el motivo y los campos que cambiaron, con su valor antes y después (JSON). Se escribe en el mismo `SaveChanges` que el cambio. Un guardado sin cambios no deja entrada ni cambia `updatedAt`. Una restricción exige que cada entrada sea de un solo registro y otra, el motivo en las correcciones y las retiradas.
+  - **Qué ve el público.** Una cita corregida después de publicarse lleva en la web la fecha de su última corrección («Corregida en el archivo», para que no se lea como una rectificación de quien la dijo), que la API calcula del historial (`correctedOn`). Cuenta cualquier corrección guardada con la cita publicada, también la que solo renueva la consulta de la fuente o la hecha con su persona en borrador. El motivo y lo que cambió solo se ven en el panel. Resuelve la cuestión de `docs/fuentes-y-evidencias.md` sobre cómo se muestran las correcciones.
+  - **Sin roles.** Cualquier cuenta crea, publica, corrige y retira; el historial registra cuál. Los roles siguen pendientes.
+  - **Concurrencia.** `UpdatedAt` es ya el control de concurrencia de `statements`, como de `parties` y `people`. Además, los formularios envían el `updatedAt` que leyeron y la API responde 409 si ya no es el de la base: una edición no pisa otra hecha con el formulario abierto. «Guardar y publicar» publica con el `updatedAt` que devuelve el guardado. Para que las versiones coincidan, `MuninDbContext` trunca las fechas a microsegundos, lo que guarda `datetime(6)`. Resuelve el «Pendiente» de D-24.
+  - **Demo.** Las citas de demostración son solo las que carga `cargar-demo` (`docs/fuentes-y-evidencias.md`): el panel no da citas a una persona de la demo ni cambia la persona de una cita de la demo. `cargar-demo` deshace los cambios del panel en los registros de la demo, también el texto, la fecha y el estado de sus citas (una retirada vuelve), y borra su historial: la carga sigue siendo repetible y no deja marcas de corrección. Reconoce cada cita por su texto, su fecha o, si cambiaron los dos, su orden de alta.
+  - **Capas.** Sigue siendo una sola capa: las rutas validan y guardan, con las reglas comunes en `api/ArchivoMunin.Api/Panel/DirectoryEditing.cs` y el historial en `api/ArchivoMunin.Api/Panel/Revisions.cs`. Se volverá a valorar separar casos de uso cuando el importador de T10 y T11 escriba datos fuera del panel.
+  - **Web.** `/panel/citas`: la lista por estado, el alta (quién la dijo, el texto y la fecha) y la página de cada cita, con su formulario, «Retirar» en un formulario aparte con su motivo, y el historial. La persona se elige en un `<select>` nativo y la fecha con `type="date"`; todo funciona sin JavaScript y React Aria sigue sin hacer falta (D-22). En personas y partidos publicados, «Guardar cambios» pasa a ser «Guardar corrección», con el campo del motivo, y su página muestra el historial.
+- **Alternativas.**
+  - Una tabla de historial por entidad: tres tablas iguales.
+  - Guardar la versión completa en cada cambio: más fácil de leer, pero repite todos los campos y esconde qué cambió.
+  - Una retirada reversible.
+  - Mostrar en la web qué cambió y por qué: se deja en el panel, y la web muestra la fecha.
+  - Enlazar en la base la cita nueva con la retirada a la que sustituye: por ahora basta el motivo de la retirada.
+- **Consecuencias.**
+  - El historial empieza con T09. Lo anterior, lo que cambia por SQL y lo que hace `cargar-demo` no consta, y un cambio por SQL tampoco cambia `correctedOn`.
+  - Si la API rechaza un envío, lo escrito se pierde, también el motivo (como en D-24).
+  - Las personas y los partidos no se retiran («Pendiente»).
+  - Una cita que nunca se publica se queda como borrador o retirada: no se borra.
+  - La revisión de cargos y pertenencias antes de publicarlas, la validación de solapes y el registro de los cambios de periodo, que `docs/modelo-de-datos.md` situaba en T09, pasan a T10 y T11.
+  - Asignar temas desde el panel no entra en T09 («Pendiente»).
+
 ## Pendiente
 - Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T10, cuando lleguen las pertenencias reales.
@@ -268,13 +297,10 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
 - Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Antes de T12; la fila de T09 no lo incluye (`docs/fuentes-y-evidencias.md`).
 - Cómo se buscan las siglas de dos letras (D-20): bajar `innodb_ft_min_token_size` a 2 y reconstruir el índice, o buscar los términos cortos de otra forma. Antes de T12, con los textos reales.
-- Roles en el panel (quién prepara, quién revisa y quién publica) y si cada ruta de escritura exige uno (D-23). Antes de T09, que separa la revisión de la publicación.
+- Roles en el panel (quién prepara, quién revisa y quién publica) y si cada ruta de escritura exige uno (D-23). T09 se cerró sin roles: cualquier cuenta publica, corrige y retira, y el historial registra cuál (D-25). Antes de dar cuentas del panel a más personas.
 - Cómo se desactiva una cuenta sin tocar la base, y si se limpian las sesiones caducadas y cerradas (D-23).
 - Cómo se sirve el panel en producción: HTTPS obligatorio para la cookie, la API en modo `Production` (en `Development` responde a un JSON roto con la traza del error) y si la API queda accesible solo desde la web (D-23). En T23.
-- Retirar o borrar un partido o una persona, y qué pasa con sus pertenencias y sus citas (D-24). Con T09, que trae la retirada de las citas.
-- Cómo se evita que una edición pise otra hecha sobre el mismo registro mientras el formulario estaba abierto (D-24): por ejemplo, enviando con el formulario el `updatedAt` que se leyó. El instante del guardado ya está cubierto (409). Con el historial de correcciones de T09.
-- Si los registros de demostración se bloquean en el panel o se les exige conservar «(ficticio)» en el nombre (D-24). Con los roles del panel, antes de T09.
+- Retirar o borrar un partido o una persona, y qué pasa con sus pertenencias y sus citas (D-24). T09 solo retira citas (D-25).
+- Si los registros de demostración se bloquean en el panel o se les exige conservar «(ficticio)» en el nombre (D-24). Con los roles del panel.
 - Cómo se registra un cambio de denominación de un partido, o de nombre de una persona, para que las citas y pertenencias anteriores conserven el nombre de entonces (D-24). Hoy el panel solo corrige. Antes de T10, cuando lleguen los datos reales.
-- Si el historial de correcciones de T09 abarca también partidos y personas, como da por hecho `docs/modelo-de-datos.md`: la fila de T09 en el calendario solo habla de declaraciones (D-24). Al planificar T09.
 - Pruebas de accesibilidad en la CI con MySQL, la API y `cargar-demo` (D-21), para cubrir las fichas con citas, el formulario, los resultados y el error de fechas de la búsqueda, y las páginas del panel con sesión. Antes de T22.
-- Al planificar T09, decidir si alguna de sus piezas (fechas, desplegables con búsqueda, diálogos de confirmación) trae ya `react-aria-components` (D-22).

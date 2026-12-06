@@ -28,6 +28,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
+    public DbSet<Revision> Revisions => Set<Revision>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -106,6 +107,10 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             statement.Property(s => s.Text).HasColumnType("text").UseCollation("utf8mb4_es_0900_ai_ci");
             statement.Property(s => s.Reference).HasMaxLength(200);
             statement.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
+
+            // Como en partidos y personas: un guardado que leyó la cita antes de que otro la
+            // cambiara (o la retirara) no la pisa, y la API responde 409 (D-25).
+            statement.Property(s => s.UpdatedAt).IsConcurrencyToken();
             statement.HasIndex(s => new { s.PersonId, s.StatedOn });
             // Índice de texto completo de InnoDB para la búsqueda (D-20). El proveedor no lo
             // genera como FULLTEXT: la migración TemasYBusqueda lo crea con SQL.
@@ -266,6 +271,48 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 .HasForeignKey(s => s.AccountId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
+
+        // El historial de cambios del panel (D-25): de una cita, una persona o un partido.
+        modelBuilder.Entity<Revision>(revision =>
+        {
+            revision.ToTable("revisions", table =>
+            {
+                // Cada cambio es de un solo registro, como una pertenencia es a un partido o a un grupo.
+                table.HasCheckConstraint(
+                    "ck_revisions_one_record",
+                    "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) = 1");
+
+                // Corregir o retirar algo publicado exige decir por qué.
+                table.HasCheckConstraint(
+                    "ck_revisions_reason",
+                    "`Action` NOT IN ('Corrected', 'Retired') OR `Reason` IS NOT NULL");
+            });
+            revision.Property(r => r.Action).HasConversion<string>().HasMaxLength(20);
+            revision.Property(r => r.Reason).HasMaxLength(500);
+
+            // MySQL comprueba que es JSON válido. La API no busca dentro: lo devuelve al panel.
+            revision.Property(r => r.Changes).HasColumnType("json");
+
+            revision.HasOne(r => r.Statement)
+                .WithMany(s => s.Revisions)
+                .HasForeignKey(r => r.StatementId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            revision.HasOne(r => r.Person)
+                .WithMany()
+                .HasForeignKey(r => r.PersonId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            revision.HasOne(r => r.Party)
+                .WithMany()
+                .HasForeignKey(r => r.PartyId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            revision.HasOne(r => r.Account)
+                .WithMany()
+                .HasForeignKey(r => r.AccountId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -282,7 +329,11 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
     private void StampTimes()
     {
+        // En microsegundos, lo que guarda datetime(6): así el UpdatedAt que devuelve la API tras
+        // guardar es el mismo que se lee después de la base, y el formulario que lo envía de
+        // vuelta (D-25) no choca consigo mismo.
         var now = DateTime.UtcNow;
+        now = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond));
         foreach (var entry in ChangeTracker.Entries<ITimestamped>())
         {
             if (entry.State == EntityState.Added)

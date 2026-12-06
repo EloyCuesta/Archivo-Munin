@@ -74,7 +74,7 @@ La búsqueda está en `http://localhost:3000/buscar`, también enlazada desde la
 
 ### El panel
 
-El panel es la parte privada de la web, donde se preparan, revisan y publican los datos. Hoy tiene partidos y personas; las declaraciones llegan con T09. No se enlaza desde la web pública.
+El panel es la parte privada de la web, donde se preparan, revisan, publican, corrigen y retiran los datos: partidos, personas y citas. No se enlaza desde la web pública.
 
 1. Crea una cuenta. El comando pide la contraseña dos veces, sin mostrarla, y guarda solo su hash:
 
@@ -85,8 +85,9 @@ El panel es la parte privada de la web, donde se preparan, revisan y publican lo
    Pide al menos 12 caracteres. Si la cuenta ya existe, cambia su contraseña, la desbloquea y cierra sus sesiones abiertas. La contraseña no va en el `.env` ni en ningún archivo.
 2. Entra en `http://localhost:3000/panel`. Sin sesión, la web te lleva a «Entrar». La sesión dura 8 horas; «Cerrar sesión» la anula antes.
 3. En «Partidos» o «Personas», crea uno nuevo: se guarda como borrador, que no se ve en la web. En su página, añade la fuente de su nombre (y de las siglas, en un partido) y pulsa «Guardar y publicar». Aparece en el directorio en la siguiente visita.
+4. En «Citas», crea una nueva: elige quién la dijo (las personas de la demo no salen) y escribe el texto literal y la fecha. En su página, añade la fuente que la recoge y pulsa «Guardar y publicar»: si la persona está publicada, aparece en su ficha y en la búsqueda. «Retirar la cita», con su motivo, la quita de la web sin vuelta atrás.
 
-Valen como fuente el Registro de Partidos Políticos del Ministerio del Interior o el BOE para un partido, y la ficha oficial del cargo o el BOE para una persona ([docs/fuentes-y-evidencias.md](docs/fuentes-y-evidencias.md)). Sin fuente no se publica. El enlace de la ficha se genera del nombre y se puede cambiar mientras es borrador; desde que se publica, ya no cambia. Lo que se corrige en algo publicado se ve en la web al guardarlo.
+Valen como fuente el Registro de Partidos Políticos del Ministerio del Interior o el BOE para un partido, y la ficha oficial del cargo o el BOE para una persona ([docs/fuentes-y-evidencias.md](docs/fuentes-y-evidencias.md)). Sin fuente no se publica. El enlace de la ficha se genera del nombre y se puede cambiar mientras es borrador; desde que se publica, ya no cambia. Corregir algo publicado pide un motivo y se ve en la web al guardarlo; una cita corregida indica en la web la fecha de la corrección. Cada cambio queda en el historial de su página, con la cuenta que lo hizo.
 
 Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea 15 minutos. Fuera de las lecturas públicas, la API rechaza con 401 cualquier petición sin sesión: por ejemplo, `curl -i -X POST http://localhost:5080/panel/people`. Los detalles están en [docs/api.md](docs/api.md#autenticación).
 
@@ -117,24 +118,25 @@ dotnet tool restore
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
 
-Hay trece tablas:
+Hay catorce tablas:
 - `parties` (partidos), `people` (personas), `sources` (fuentes, con su URL y la fecha de consulta) y `statements` (declaraciones, con la fecha del hecho y la referencia a página, minuto o sección);
 - `topics` (temas) y `statement_topics` (los temas de cada declaración). La migración crea tres temas: vivienda, sanidad e impuestos;
 - `institutions`, `legislatures` y `parliamentary_groups`;
 - `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente;
-- `accounts` (cuentas del panel, con el hash de la contraseña) y `account_sessions` (sus sesiones, con el hash del token).
+- `accounts` (cuentas del panel, con el hash de la contraseña) y `account_sessions` (sus sesiones, con el hash del token);
+- `revisions` (el historial de cambios del panel: qué cuenta cambió qué, cuándo y por qué).
 
-Una declaración, una persona o un partido pueden estar en borrador o publicados, y la base impide publicarlos sin fuente. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
+Una declaración, una persona o un partido pueden estar en borrador o publicados, y la base impide publicarlos sin fuente. Una declaración, además, puede estar retirada. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 
 `cargar-demo` añade datos ficticios marcados con `IsDemo`:
 - dos partidos y dos personas, publicados con la fuente de su nombre;
-- cinco fuentes en `example.org`;
+- seis fuentes en `example.org`;
 - cinco declaraciones, cuatro publicadas y una en borrador, con sus temas;
 - una institución con dos legislaturas y dos grupos parlamentarios;
 - tres cargos: dos de la Persona Demo y uno de la Otra Persona Demo;
 - seis pertenencias: la Persona Demo, a su partido y a dos grupos sucesivos; la otra persona, a un grupo y a dos partidos sucesivos (cambia de partido el 1 de marzo de 2026).
 
-Se puede repetir: actualiza esos registros en lugar de duplicarlos y al terminar muestra cuántas filas hay en cada tabla.
+Se puede repetir: actualiza esos registros en lugar de duplicarlos, deshace lo que se haya cambiado en ellos desde el panel y borra su historial. Al terminar muestra cuántas filas hay en cada tabla.
 
 ## Roadmap
 

@@ -52,6 +52,11 @@ export type PublicStatement = {
   party: PublicAffiliation;
   /** Sus temas, por orden alfabético. Puede no tener ninguno. */
   topics: PublicTopic[];
+  /**
+   * El día (hora peninsular) de su última corrección en el archivo, AAAA-MM-DD, o null si no se ha
+   * corregido desde que se publicó. El motivo y lo que cambió quedan en el historial del panel (D-25).
+   */
+  correctedOn: string | null;
 };
 
 /** Un cargo con su periodo. Una fecha null es que no consta en la fuente. */

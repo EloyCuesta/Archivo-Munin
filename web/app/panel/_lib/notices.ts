@@ -1,10 +1,10 @@
-import { fieldOrder, limits, sourceFieldNames } from "./fields";
+import { fieldOrder, limits, revisionFieldNames, sourceFieldNames, statementFieldNames } from "./fields";
 
 /**
- * Los avisos de los formularios de partidos y personas (D-24). Las acciones redirigen con un
- * código (`?error=` o `?guardado=`) y la página busca su texto aquí: lo que traiga la URL nunca
- * se copia en la página. Son `Map` para que «constructor» no encuentre nada heredado
- * (web/AGENTS.md, «Trampas»).
+ * Los avisos de los formularios del panel: partidos y personas (D-24) y citas (D-25). Las acciones
+ * redirigen con un código (`?error=` o `?guardado=`) y la página busca su texto aquí: lo que
+ * traiga la URL nunca se copia en la página. Son `Map` para que «constructor» no encuentre nada
+ * heredado (web/AGENTS.md, «Trampas»).
  */
 
 type ErrorNotice = {
@@ -13,24 +13,33 @@ type ErrorNotice = {
   field?: string;
   /** Si la API ha rechazado lo enviado: entonces no se ha guardado nada. */
   rejected?: boolean;
+  /**
+   * Cómo empieza el aviso de un rechazo, si no es «No se ha guardado nada: el formulario muestra
+   * lo que ya estaba guardado…» (al retirar, o en una cita retirada, que ya no tiene formulario).
+   */
+  lead?: string;
 };
 
 export type SavedNotice = { text: string };
 
-/** Lo que cambia entre partidos y personas. */
+/** Lo que cambia entre partidos, personas y citas. */
 type Wording = {
   /** «otro partido», «otra persona». */
   another: string;
-  /** «Un partido publicado», «Una persona publicada». */
+  /** «Un partido publicado», «Una persona publicada», «Una cita publicada». */
   aPublished: string;
-  /** «un partido», «una persona». */
+  /** «un partido», «una persona», «una cita». */
   one: string;
-  /** «de su nombre y sus siglas», «de su nombre». */
+  /** «de su nombre y sus siglas», «de su nombre», «que la recoge». */
   sourceOf: string;
-  /** «Partido publicado», «Persona publicada». */
+  /** El aviso al publicar: «Partido publicado: ya está en el directorio.» */
   published: string;
-  /** «este partido», «esta persona». */
+  /** «este partido», «esta persona», «esta cita». */
   this: string;
+  /** El pronombre que lo sustituye: «lo» o «la». */
+  it: "lo" | "la";
+  /** Lo que puede haber hecho otra persona a la vez: «lo ha publicado o corregido». */
+  othersDid: string;
 };
 
 const sharedErrors = (w: Wording): [string, ErrorNotice][] => [
@@ -98,11 +107,19 @@ const sharedErrors = (w: Wording): [string, ErrorNotice][] => [
       rejected: true,
     },
   ],
+  [
+    revisionFieldNames.reason,
+    {
+      text: `Explica el motivo de la corrección: hace falta para cambiar lo que ya está publicado, en un párrafo de hasta ${limits.reason} caracteres y sin caracteres invisibles.`,
+      field: revisionFieldNames.reason,
+      rejected: true,
+    },
+  ],
   ["datos", { text: "La API ha rechazado algún dato sin decir cuál. Revisa el formulario e inténtalo de nuevo.", rejected: true }],
   [
     "conflicto",
     {
-      text: `Alguien ha cambiado ${w.this} mientras lo guardabas (por ejemplo, lo ha publicado).`,
+      text: `Alguien ha cambiado ${w.this} desde que abriste el formulario, o mientras ${w.it} guardabas (por ejemplo, ${w.othersDid}).`,
       rejected: true,
     },
   ],
@@ -136,8 +153,9 @@ const sharedErrors = (w: Wording): [string, ErrorNotice][] => [
 const sharedSaved = (w: Wording): [string, SavedNotice][] => [
   ["creado", { text: `Borrador creado. No se ve en la web: para publicarlo, añade la fuente ${w.sourceOf}.` }],
   ["borrador", { text: "Borrador guardado. No se ve en la web hasta que se publique." }],
-  ["publicado", { text: `${w.published}: ya está en el directorio.` }],
-  ["cambios", { text: "Cambios guardados: ya se ven en la web." }],
+  ["publicado", { text: w.published }],
+  ["correccion", { text: "Corrección guardada: ya se ve en la web, y queda en el historial con su motivo." }],
+  ["sin-cambios", { text: "No había cambios que guardar: todo sigue como estaba." }],
 ];
 
 const partyWording: Wording = {
@@ -145,8 +163,10 @@ const partyWording: Wording = {
   aPublished: "Un partido publicado",
   one: "un partido",
   sourceOf: "de su nombre y sus siglas",
-  published: "Partido publicado",
+  published: "Partido publicado: ya está en el directorio.",
   this: "este partido",
+  it: "lo",
+  othersDid: "lo ha publicado o corregido",
 };
 
 const personWording: Wording = {
@@ -154,8 +174,21 @@ const personWording: Wording = {
   aPublished: "Una persona publicada",
   one: "una persona",
   sourceOf: "de su nombre",
-  published: "Persona publicada",
+  published: "Persona publicada: ya está en el directorio.",
   this: "esta persona",
+  it: "la",
+  othersDid: "la ha publicado o corregido",
+};
+
+const statementWording: Wording = {
+  another: "otra cita",
+  aPublished: "Una cita publicada",
+  one: "una cita",
+  sourceOf: "que la recoge",
+  published: "Cita publicada: ya se ve en la ficha de quien la dijo y en la búsqueda.",
+  this: "esta cita",
+  it: "la",
+  othersDid: "la ha publicado, corregido o retirado",
 };
 
 export type NoticeTexts = {
@@ -178,7 +211,7 @@ const creationErrors = (w: Wording): [string, ErrorNotice][] => [
   [
     "api",
     {
-      text: "La API no responde o ha devuelto un error, así que puede que se haya creado o no. Mira la lista antes de volver a intentarlo, para no crearlo dos veces.",
+      text: `La API no responde o ha devuelto un error, así que puede que se haya creado o no. Mira la lista antes de volver a intentarlo, para no crear${w.it} dos veces.`,
     },
   ],
 ];
@@ -231,6 +264,130 @@ export const newPersonNotices: NoticeTexts = {
   saved: personNotices.saved,
 };
 
+/** Una cita no tiene enlace propio: sus avisos no llevan los de `enlace`. */
+const withoutSlug = (entries: [string, ErrorNotice][]) => entries.filter(([code]) => code !== "enlace");
+
+/** Lo que no se hace al retirar no es «guardar»: el aviso empieza por lo que no ha pasado. */
+const retireLead = "No se ha retirado. Vuelve a intentarlo teniendo en cuenta esto:";
+
+export const statementNotices: NoticeTexts = {
+  errors: new Map([
+    [
+      statementFieldNames.person,
+      {
+        text: "Elige quién dijo la cita, entre las personas que no son de la demo. En una cita publicada o de la demo no se puede cambiar: si se le atribuyó por error, crea otra con quien la dijo y retira esta.",
+        field: statementFieldNames.person,
+        rejected: true,
+      },
+    ],
+    [
+      statementFieldNames.text,
+      {
+        text: `Revisa el texto de la cita: hace falta, sin caracteres invisibles y de hasta ${limits.statementText} caracteres.`,
+        field: statementFieldNames.text,
+        rejected: true,
+      },
+    ],
+    [
+      statementFieldNames.statedOn,
+      {
+        text: "Revisa la fecha en que se dijo: hace falta, y no puede ser posterior a hoy ni a la fecha del documento o de la consulta de su fuente.",
+        field: statementFieldNames.statedOn,
+        rejected: true,
+      },
+    ],
+    ...withoutSlug(sharedErrors(statementWording)),
+    [
+      revisionFieldNames.retireReason,
+      {
+        text: `Explica el motivo de la retirada: hace falta, en un párrafo de hasta ${limits.reason} caracteres y sin caracteres invisibles.`,
+        field: revisionFieldNames.retireReason,
+        rejected: true,
+        lead: retireLead,
+      },
+    ],
+    [
+      "retirar-conflicto",
+      {
+        text: "Alguien ha cambiado esta cita desde que abriste la página (por ejemplo, la ha publicado o corregido). Mira cómo ha quedado antes de retirarla.",
+        rejected: true,
+        lead: retireLead,
+      },
+    ],
+    [
+      "retirar-api",
+      {
+        text: "La API no responde o ha devuelto un error, así que puede que la cita se haya retirado o no. Mira su estado antes de volver a intentarlo, en unos segundos.",
+      },
+    ],
+  ]),
+  saved: new Map([
+    ...sharedSaved(statementWording),
+    // «Borrador creado…» no da antecedente a «la fuente que la recoge».
+    [
+      "creado",
+      { text: "Cita creada como borrador. No se ve en la web: para publicarla, añade la fuente que la recoge." },
+    ],
+    [
+      "correccion",
+      {
+        text: "Corrección guardada: ya se ve en la web, con la fecha de la corrección, y queda en el historial con su motivo.",
+      },
+    ],
+    // Una cita de una persona en borrador no se ve aunque esté publicada (D-24).
+    [
+      "publicado-sin-persona",
+      {
+        text: "Cita publicada, pero aún no se ve en la web: la persona que la dijo está en borrador. Se verá cuando se publique.",
+      },
+    ],
+    [
+      "correccion-sin-persona",
+      {
+        text: "Corrección guardada, con su motivo en el historial. La cita no se ve en la web mientras la persona que la dijo esté en borrador.",
+      },
+    ],
+    // También de un borrador, que nunca se vio: «no se ve», no «ya no se ve».
+    ["retirada", { text: "Cita retirada: no se ve en la web y se conserva aquí con su historial." }],
+  ]),
+};
+
+export const newStatementNotices: NoticeTexts = {
+  errors: new Map([
+    ...statementNotices.errors,
+    ...withoutSlug(creationErrors(statementWording)),
+    // En un alta no hay persona que cambiar: basta con elegirla.
+    [
+      statementFieldNames.person,
+      {
+        text: "Elige quién dijo la cita, entre las personas que no son de la demo.",
+        field: statementFieldNames.person,
+        rejected: true,
+      },
+    ],
+  ]),
+  saved: statementNotices.saved,
+};
+
+/**
+ * En una cita retirada ya no hay formulario. El 409 de un guardado viene de que alguien la ha
+ * retirado mientras tanto: la API no deja cambiar una retirada.
+ */
+export const retiredStatementNotices: NoticeTexts = {
+  errors: new Map([
+    ...statementNotices.errors,
+    [
+      "conflicto",
+      {
+        text: "Alguien ha retirado esta cita mientras la editabas, y una cita retirada ya no se edita ni se vuelve a publicar. Si el cambio sigue haciendo falta, crea otra cita.",
+        rejected: true,
+        lead: "No se ha guardado nada.",
+      },
+    ],
+  ]),
+  saved: statementNotices.saved,
+};
+
 /** Los avisos que corresponden a la URL de una página, ya resueltos, y el prefijo de sus id. */
 export type PageNotices = {
   /**
@@ -243,6 +400,8 @@ export type PageNotices = {
   errors: string[];
   /** Si la API ha rechazado lo enviado: el aviso empieza por «No se ha guardado nada». */
   rejected: boolean;
+  /** Otra forma de empezar ese aviso, si la tiene el error («No se ha retirado…»). */
+  lead: string | undefined;
   /** Si es el formulario de un alta: entonces no había nada guardado. */
   creating: boolean;
   /** Los campos marcados como no válidos. */
@@ -279,6 +438,7 @@ export function readNotices(
     idPrefix,
     errors: found.map((notice) => notice.text),
     rejected: found.some((notice) => notice.rejected),
+    lead: found.find((notice) => notice.rejected && notice.lead)?.lead,
     creating,
     invalidFields,
     fieldErrors,

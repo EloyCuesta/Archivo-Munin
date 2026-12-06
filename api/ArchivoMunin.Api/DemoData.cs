@@ -11,6 +11,7 @@ internal sealed record TableCounts(
     int Statements,
     int PublishedStatements,
     int DraftStatements,
+    int RetiredStatements,
     int Topics,
     int StatementTopics,
     int Institutions,
@@ -18,20 +19,23 @@ internal sealed record TableCounts(
     int ParliamentaryGroups,
     int Positions,
     int Memberships,
+    int Revisions,
     int DemoRows)
 {
     public override string ToString() =>
         $"partidos {Parties}, personas {People}, fuentes {Sources}, declaraciones {Statements} " +
-        $"(publicadas: {PublishedStatements}, en borrador: {DraftStatements}), temas {Topics}, " +
+        $"(publicadas: {PublishedStatements}, en borrador: {DraftStatements}, retiradas: {RetiredStatements}), temas {Topics}, " +
         $"temas de declaraciones {StatementTopics}, instituciones {Institutions}, " +
         $"legislaturas {Legislatures}, grupos parlamentarios {ParliamentaryGroups}, cargos {Positions}, " +
-        $"pertenencias {Memberships}; filas de demo: {DemoRows}";
+        $"pertenencias {Memberships}, cambios en el historial {Revisions}; filas de demo: {DemoRows}";
 }
 
 /// <summary>
 /// Datos ficticios de demostración, marcados con IsDemo. La carga se puede repetir:
-/// busca cada registro por su clave natural (slug, URL, nombre o texto) y lo actualiza
-/// en lugar de duplicarlo.
+/// busca cada registro por su clave natural (slug, URL o nombre; una cita, por su texto, su
+/// fecha o su orden de alta) y lo actualiza en lugar de duplicarlo. Deshace lo que se haya
+/// cambiado desde el panel en esos registros, también una cita retirada, y borra su historial,
+/// que ya no los describiría (D-25).
 /// </summary>
 internal static class DemoData
 {
@@ -44,6 +48,7 @@ internal static class DemoData
     private const string FirstDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio";
     private const string SecondDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-2";
     private const string ThirdDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-3";
+    private const string RecordingUrl = "https://example.org/demo/grabacion-de-sesion-ficticia";
     private const string RegistryUrl = "https://example.org/demo/registro-de-diputados-ficticio";
     private const string PartyRegistryUrl = "https://example.org/demo/registro-de-partidos-ficticio";
 
@@ -64,7 +69,7 @@ internal static class DemoData
             new DateOnly(2026, 1, 15), "Página 12 (referencia de ejemplo)", StatementStatus.Published, FirstDiaryUrl,
             ["vivienda"]),
         new(PersonSlug, "Borrador de ejemplo (demo): este texto ficticio no debe aparecer en la web pública.",
-            new DateOnly(2026, 1, 20), "Minuto 01:23:45 (referencia de ejemplo)", StatementStatus.Draft, FirstDiaryUrl,
+            new DateOnly(2026, 1, 20), "Minuto 01:23:45 (referencia de ejemplo)", StatementStatus.Draft, RecordingUrl,
             ["vivienda"]),
         new(PersonSlug, "Segunda cita de ejemplo (demo): este texto ficticio es posterior al cambio de grupo parlamentario.",
             new DateOnly(2026, 3, 10), "Página 7 (referencia de ejemplo)", StatementStatus.Published, SecondDiaryUrl,
@@ -90,6 +95,10 @@ internal static class DemoData
             [ThirdDiaryUrl] = await UpsertSourceAsync(db, ThirdDiaryUrl,
                 "Diario de Sesiones de ejemplo n.º 3 (demo, documento ficticio)", "Fuente de ejemplo (demo)",
                 new DateOnly(2026, 2, 5), new DateOnly(2026, 12, 3), cancellationToken),
+            // La del borrador, del día en que se dijo: una cita no puede ser posterior a su fuente.
+            [RecordingUrl] = await UpsertSourceAsync(db, RecordingUrl,
+                "Grabación de una sesión de ejemplo (demo, vídeo ficticio)", "Fuente de ejemplo (demo)",
+                new DateOnly(2026, 1, 20), new DateOnly(2026, 12, 5), cancellationToken),
             [RegistryUrl] = await UpsertSourceAsync(db, RegistryUrl,
                 "Registro de diputados de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
                 null, new DateOnly(2026, 12, 3), cancellationToken),
@@ -123,19 +132,45 @@ internal static class DemoData
                 $"Faltan temas del catálogo: {string.Join(", ", missingTopics)}. ¿Está aplicada la migración TemasYBusqueda?");
         }
 
-        foreach (var demo in DemoStatements)
+        // Las citas de la demo que ya están en la base, de sus dos personas: el panel no crea otras
+        // ni les cambia la persona (D-25), pero sí el texto y la fecha. Cada fila sirve a una sola
+        // cita de la demo: primero la que conserva su texto; después, la de su persona y su fecha;
+        // y si las dos cambiaron, la siguiente de su persona por orden de alta. Lo que no encuentra
+        // fila se crea.
+        var demoPeopleIds = new[] { person.Id, otherPerson.Id };
+        var existingStatements = await db.Statements
+            .Include(s => s.Topics)
+            .Where(s => s.IsDemo && demoPeopleIds.Contains(s.PersonId))
+            .OrderBy(s => s.Id)
+            .ToListAsync(cancellationToken);
+        var matches = new Statement?[DemoStatements.Length];
+        Func<DemoStatement, Statement, bool>[] rules =
+        [
+            (demo, row) => row.Text == demo.Text,
+            (demo, row) => row.StatedOn == demo.StatedOn,
+            (_, _) => true,
+        ];
+        foreach (var rule in rules)
         {
-            var author = people[demo.PersonSlug];
-            var statement = author.Id == 0
-                ? null
-                : await db.Statements
-                    .Include(s => s.Topics)
-                    .SingleOrDefaultAsync(s => s.PersonId == author.Id && s.IsDemo && s.Text == demo.Text, cancellationToken);
+            for (var i = 0; i < DemoStatements.Length; i++)
+            {
+                var demo = DemoStatements[i];
+                matches[i] ??= existingStatements.FirstOrDefault(row =>
+                    row.PersonId == people[demo.PersonSlug].Id && !matches.Contains(row) && rule(demo, row));
+            }
+        }
+
+        for (var i = 0; i < DemoStatements.Length; i++)
+        {
+            var demo = DemoStatements[i];
+            var statement = matches[i];
             if (statement is null)
             {
-                statement = new Statement { Text = demo.Text, Person = author };
+                statement = new Statement { Text = demo.Text, Person = people[demo.PersonSlug] };
                 db.Statements.Add(statement);
             }
+
+            statement.Text = demo.Text;
             statement.Source = sources[demo.SourceUrl];
             statement.StatedOn = demo.StatedOn;
             statement.Reference = demo.Reference;
@@ -196,6 +231,15 @@ internal static class DemoData
         await UpsertMembershipAsync(db, otherPerson, null, secondGroup,
             new DateOnly(2026, 1, 10), null, registry, "Grupos, alta (referencia de ejemplo)", cancellationToken);
 
+        // Lo que se cambió desde el panel en estos registros se acaba de deshacer: su historial ya
+        // no describe lo que tienen, y una cita no debe decir en la web que se corrigió (D-25).
+        var statementIds = matches.OfType<Statement>().Select(s => (int?)s.Id).ToList();
+        var personIds = new[] { person, otherPerson }.Where(p => p.Id != 0).Select(p => (int?)p.Id).ToList();
+        var partyIds = new[] { party, otherParty }.Where(p => p.Id != 0).Select(p => (int?)p.Id).ToList();
+        db.Revisions.RemoveRange(await db.Revisions
+            .Where(r => statementIds.Contains(r.StatementId) || personIds.Contains(r.PersonId) || partyIds.Contains(r.PartyId))
+            .ToListAsync(cancellationToken));
+
         // Un solo SaveChanges: la carga entra entera o no entra.
         await db.SaveChangesAsync(cancellationToken);
 
@@ -217,6 +261,7 @@ internal static class DemoData
             await db.Statements.CountAsync(cancellationToken),
             await db.Statements.CountAsync(s => s.Status == StatementStatus.Published, cancellationToken),
             await db.Statements.CountAsync(s => s.Status == StatementStatus.Draft, cancellationToken),
+            await db.Statements.CountAsync(s => s.Status == StatementStatus.Retired, cancellationToken),
             await db.Topics.CountAsync(cancellationToken),
             await db.Statements.SelectMany(s => s.Topics).CountAsync(cancellationToken),
             await db.Institutions.CountAsync(cancellationToken),
@@ -224,6 +269,7 @@ internal static class DemoData
             await db.ParliamentaryGroups.CountAsync(cancellationToken),
             await db.Positions.CountAsync(cancellationToken),
             await db.Memberships.CountAsync(cancellationToken),
+            await db.Revisions.CountAsync(cancellationToken),
             demoRows);
     }
 

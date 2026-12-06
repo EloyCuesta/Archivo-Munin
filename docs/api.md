@@ -5,7 +5,7 @@ El contrato de la API: rutas, cuerpos, errores y códigos. La implementación es
 ## Convenciones
 - **Base.** `http://localhost:5080` en desarrollo. La web la configura con `API_URL`.
 - **Formato.** JSON en UTF-8 con propiedades en camelCase (`fullName`, `statedOn`).
-- **Fechas.** Las de calendario, como texto `AAAA-MM-DD` (`"2026-01-15"`). Las de alta y cambio no salen en las rutas públicas; en las del panel, `updatedAt` va en ISO 8601 y UTC.
+- **Fechas.** Las de calendario, como texto `AAAA-MM-DD` (`"2026-01-15"`). Las de alta y cambio no salen en las rutas públicas, salvo el día de la última corrección de una cita (`correctedOn`), como fecha de calendario de la España peninsular. En las del panel, `updatedAt` y la fecha de cada cambio del historial (`createdAt`) van en ISO 8601 y UTC.
 - **Nulos.** Un dato que falta llega como `null`, nunca como cadena vacía ni como 0 (`docs/fuentes-y-evidencias.md`).
 - **Solo lo publicado.** Las rutas públicas no devuelven borradores, datos retirados ni campos internos. Una persona o un partido en borrador no existen para ellas, y tampoco lo que depende de ellos: las citas de esa persona o su pertenencia a ese partido (D-24).
 - **Demo.** Cada objeto con datos lleva `isDemo`; la web lo usa para avisar de que es ficticio.
@@ -35,7 +35,7 @@ Siguen el estándar Problem Details (RFC 9457) con `Content-Type: application/pr
 | 401 | Falta la sesión o no vale (ver «Autenticación»), o `POST /auth/login` no ha podido abrirla. Sin sesión, también una ruta o un método que no existen: la API no dice qué existe a quien no ha entrado |
 | 404 | El recurso no existe o el identificador no tiene un formato válido |
 | 405 | Con sesión, un método que la ruta no admite |
-| 409 | Un guardado o una publicación del panel sobre un registro que otra petición ha cambiado mientras tanto (ver «Panel») |
+| 409 | Un guardado, una publicación o una retirada del panel sobre un registro que otra petición ha cambiado desde que el formulario lo leyó o mientras tanto, o un cambio en una cita retirada (ver «Panel») |
 | 413 | `POST /auth/login` con un cuerpo de más de 4 KB, o una ruta del panel con uno de más de 64 KB |
 | 503 | `/health` no llega a la base de datos |
 
@@ -160,7 +160,8 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
         "status": "documented",
         "membership": { "kind": "party", "party": { "name": "Partido Demo (ficticio)" } }
       },
-      "topics": [{ "slug": "vivienda", "name": "Vivienda" }]
+      "topics": [{ "slug": "vivienda", "name": "Vivienda" }],
+      "correctedOn": null
     }
   ]
 }
@@ -181,6 +182,7 @@ En el ejemplo, las dos `membership` de la declaración están recortadas: llegan
 | `….status` | `"documented"`, `"missing"` o `"conflict"` | Acreditado, no consta ninguna pertenencia o constan varias a la vez |
 | `….membership` | pertenencia o `null` | Con `documented`, la pertenencia que lo acredita (como en `memberships[]`); si no, `null` |
 | `statements[].topics` | lista | Sus temas, como en `GET /topics`, por nombre. Puede estar vacía |
+| `statements[].correctedOn` | fecha o `null` | El día (hora peninsular) de su última corrección en el archivo, o `null` si no se ha corregido desde que se publicó. Lo que cambió y su motivo no salen: quedan en el historial del panel (D-25) |
 | `…reference` | texto o `null` | Página, minuto o sección dentro de la fuente |
 | `…source.publisher` | texto o `null` | Quién publica el documento |
 | `…source.publishedOn` | fecha o `null` | Fecha del documento |
@@ -300,7 +302,7 @@ Las declaraciones van de la más reciente a la más antigua. `total` cuenta toda
 }
 ```
 
-En el ejemplo, `statement` está recortado: llega completo, como en `statements[]` de `GET /people/{slug}`, con su fuente, su grupo y su partido de esa fecha y sus temas.
+En el ejemplo, `statement` está recortado: llega completo, como en `statements[]` de `GET /people/{slug}`, con su fuente, su grupo y su partido de esa fecha, sus temas y `correctedOn`.
 
 | Código | Cuándo |
 | --- | --- |
@@ -327,18 +329,18 @@ Exige sesión. Devuelve la de la petición: `{"username":"editora","expiresAt":"
 Exige sesión. Anula la de la petición y responde 204 sin cuerpo. Su token deja de valer al momento.
 
 ### Panel: partidos y personas
-Las rutas con las que el panel crea, edita y publica partidos y personas (D-24). Todas exigen sesión. Leen y escriben también los borradores.
+Las rutas con las que el panel crea, corrige y publica partidos y personas (D-24). Todas exigen sesión. Leen y escriben también los borradores, y cada cambio queda en el historial (ver «Panel: historial de cambios», D-25).
 
 | Método y ruta | Qué hace |
 | --- | --- |
 | `GET /panel/parties` | Todos los partidos, publicados o no, en el orden de `GET /parties` |
-| `GET /panel/parties/{id}` | Un partido, con la fuente de su nombre |
+| `GET /panel/parties/{id}` | Un partido, con la fuente de su nombre y su historial |
 | `POST /panel/parties` | Crea un partido en borrador. Responde 201 con `Location` |
-| `PUT /panel/parties/{id}` | Guarda los cambios. Si está publicado, se ven en la web al guardarlos |
-| `POST /panel/parties/{id}/publish` | Publica el partido. Sobre uno publicado, no cambia nada |
+| `PUT /panel/parties/{id}` | Guarda los cambios. Si está publicado, es una corrección: exige el motivo y se ve en la web al guardarla |
+| `POST /panel/parties/{id}/publish` | Publica el partido. Sobre uno publicado, no cambia nada. Admite un cuerpo `{"updatedAt": "…"}`: si no coincide con la versión de la base, 409 |
 | `GET /panel/people`, `GET /panel/people/{id}`, `POST /panel/people`, `PUT /panel/people/{id}` y `POST /panel/people/{id}/publish` | Lo mismo con las personas |
 
-En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, o `fullName`), `status` (`draft` o `published`), `isDemo` y `updatedAt`. Uno solo añade `source` (como en las rutas públicas, o `null`) y `reference`:
+En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, o `fullName`), `status` (`draft` o `published`), `isDemo` y `updatedAt`. Uno solo añade `source` (como en las rutas públicas, o `null`), `reference` y `revisions`, su historial (recortado en el ejemplo):
 
 ```json
 {
@@ -350,7 +352,8 @@ En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, 
   "isDemo": true,
   "source": { "url": "https://example.org/demo/registro-de-partidos-ficticio", "title": "Registro de partidos de ejemplo (demo, documento ficticio)", "publisher": "Administración Demo (ficticia)", "publishedOn": null, "accessedOn": "2026-12-04", "isDemo": true },
   "reference": "Inscripción 1 (referencia de ejemplo)",
-  "updatedAt": "2026-12-04T14:18:59.616574Z"
+  "updatedAt": "2026-12-04T14:18:59.616574Z",
+  "revisions": []
 }
 ```
 
@@ -362,7 +365,9 @@ En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, 
   "shortName": "PEF",
   "slug": "partido-de-ejemplo",
   "source": { "url": "https://example.org/…", "title": "…", "publisher": "…", "publishedOn": "2026-11-30", "accessedOn": "2026-12-04" },
-  "reference": "Inscripción 12"
+  "reference": "Inscripción 12",
+  "reason": "La fuente da las siglas con punto final.",
+  "updatedAt": "2026-12-04T14:18:59.616574Z"
 }
 ```
 
@@ -373,20 +378,100 @@ En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, 
 | `slug` | Opcional. Vacío o igual al actual, se queda el actual; en un alta, se genera del nombre (con «-2», «-3»… si ya existe). Con el formato de `GET /people/{slug}` y libre. Desde que se publica, no cambia |
 | `source` | Opcional mientras es borrador. Si llega algún campo, hacen falta `url` (http o https, hasta 2048), `title` (hasta 300) y `accessedOn`; `publisher` (hasta 200) y `publishedOn` son opcionales. Las fechas, `AAAA-MM-DD`, no posteriores a hoy (hora peninsular), y la de consulta, no anterior a la del documento. Si los datos coinciden con la fuente actual, se queda; si no, se crea otra, que no puede tener una fecha de consulta anterior a la de la actual (`errors["source.accessedOn"]`) y es de demostración si el registro lo es: nunca se cambia una fuente que ya existe |
 | `reference` | Opcional, hasta 200 caracteres. Sin fuente, no se guarda |
+| `reason` | El motivo, que queda en el historial. Obligatorio para cambiar algo publicado: un párrafo de hasta 500 caracteres. En un borrador, opcional |
+| `updatedAt` | Opcional. La versión que leyó el formulario, como la devolvió la API: si otra petición ha cambiado el registro desde entonces, 409 y no se guarda nada |
 
-Los textos se recortan y se guardan normalizados (NFC: la «ñ», como un solo carácter). Ninguno admite caracteres que no se ven o que cambian cómo se lee: saltos de línea, tabuladores, marcas de dirección (U+202E), espacios de ancho cero, separadores, uso privado ni caracteres sin asignar. La `url` tampoco admite un usuario delante del servidor (`https://boe.es@otro.example`).
+Los textos se recortan y se guardan normalizados (NFC: la «ñ», como un solo carácter). Ninguno admite caracteres que no se ven o que cambian cómo se lee: saltos de línea, tabuladores, marcas de dirección (U+202E), espacios de ancho cero, separadores, uso privado ni caracteres sin asignar. En los de un párrafo (`reason` y el texto de una cita), los saltos de línea y los espacios seguidos se guardan como un espacio. La `url` tampoco admite un usuario delante del servidor (`https://boe.es@otro.example`).
+
+Un guardado que no cambia nada responde 200 con el registro tal cual: no cambia `updatedAt` ni deja nada en el historial.
 
 | Código | Cuándo |
 | --- | --- |
 | 200 | Leído, guardado o publicado. Devuelve el registro como `GET /panel/…/{id}` |
 | 201 | Creado (`POST /panel/parties` o `POST /panel/people`) |
-| 400 | Datos que no valen: `title` «Hay datos que corregir» y, en `errors`, un mensaje por campo (`name`, `fullName`, `shortName`, `slug`, `source`, `source.url`, `source.title`, `source.publisher`, `source.publishedOn`, `source.accessedOn`, `reference`). No se guarda nada. También el cuerpo que no es JSON, `publish` sin fuente (`errors.source`) y un nombre, unas siglas o un enlace que otra petición ha ocupado a la vez (su campo) |
-| 409 | Otra petición ha cambiado el registro desde que esta lo leyó; por ejemplo, lo ha publicado mientras se guardaba un enlace nuevo. No se guarda nada: hay que volver a leerlo. `UpdatedAt` es el control de concurrencia (D-24) |
+| 400 | Datos que no valen: `title` «Hay datos que corregir» y, en `errors`, un mensaje por campo (`name`, `fullName`, `shortName`, `slug`, `source`, `source.url`, `source.title`, `source.publisher`, `source.publishedOn`, `source.accessedOn`, `reference`, `reason`, `updatedAt`). No se guarda nada. También el cuerpo que no es JSON, `publish` sin fuente (`errors.source`), una corrección sin motivo (`errors.reason`) y un nombre, unas siglas o un enlace que otra petición ha ocupado a la vez (su campo) |
+| 409 | Otra petición ha cambiado el registro desde que el formulario lo leyó (el `updatedAt` enviado ya no es el de la base) o mientras se guardaba; por ejemplo, lo ha publicado. No se guarda nada: hay que volver a leerlo. `UpdatedAt` es el control de concurrencia (D-24 y D-25) |
 | 413 | Un cuerpo de más de 64 KB |
 | 401 | Sin sesión (ver «Autenticación») |
 | 404 | No hay ningún registro con ese `id` |
 
 Un registro publicado no puede quedarse sin fuente (`errors.source`). La base también lo impide (`ck_parties_published_has_source` y `ck_people_published_has_source`).
+
+### Panel: citas
+Las rutas con las que el panel crea, publica, corrige y retira citas (D-25). Todas exigen sesión. Leen y escriben las citas en cualquier estado: `draft`, `published` o `retired`.
+
+| Método y ruta | Qué hace |
+| --- | --- |
+| `GET /panel/statements` | Todas las citas, de la más reciente a la más antigua por el día en que se dijeron |
+| `GET /panel/statements/{id}` | Una cita, con su fuente, sus temas y su historial |
+| `POST /panel/statements` | Crea una cita en borrador. Responde 201 con `Location` |
+| `PUT /panel/statements/{id}` | Guarda los cambios. En una publicada es una corrección: exige el motivo, se ve en la web al guardarla y la cita pasa a llevar `correctedOn` |
+| `POST /panel/statements/{id}/publish` | Publica la cita. Sin fuente, 400 (`errors.source`). Sobre una publicada, no cambia nada. Admite `{"updatedAt": "…"}`, como la de partidos |
+| `POST /panel/statements/{id}/retire` | Retira la cita con `{"reason": "…", "updatedAt": "…"}`: deja de verse en la ficha y la búsqueda, y no tiene vuelta atrás. Sin motivo, 400 (`errors.reason`). Sobre una retirada, no cambia nada |
+
+En la lista, cada cita lleva `id`, `person` (`id`, `slug`, `fullName`, `status` e `isDemo`: la cita de una persona en borrador no se ve en la web), `text`, `statedOn`, `status`, `isDemo` y `updatedAt`. Una sola añade `source`, `reference`, `topics` (los nombres de sus temas, que el panel aún no asigna) y `revisions` (recortado en el ejemplo):
+
+```json
+{
+  "id": 1,
+  "person": { "id": 1, "slug": "persona-demo", "fullName": "Persona Demo (ficticia)", "status": "published", "isDemo": true },
+  "text": "Cita de ejemplo (demo): este texto es ficticio y sirve para probar la ficha pública.",
+  "statedOn": "2026-01-15",
+  "status": "published",
+  "isDemo": true,
+  "source": { "url": "https://example.org/demo/diario-de-sesiones-ficticio", "title": "Diario de Sesiones de ejemplo (demo, documento ficticio)", "publisher": "Fuente de ejemplo (demo)", "publishedOn": "2026-01-15", "accessedOn": "2026-12-02", "isDemo": true },
+  "reference": "Página 12 (referencia de ejemplo)",
+  "topics": ["Vivienda"],
+  "updatedAt": "2026-12-04T17:48:36.123456Z",
+  "revisions": []
+}
+```
+
+`POST` y `PUT` reciben el formulario entero:
+
+```json
+{
+  "personId": 1,
+  "text": "Cita de ejemplo (ficticia), tal como figura en la fuente […].",
+  "statedOn": "2026-01-15",
+  "source": { "url": "https://example.org/…", "title": "…", "publisher": "…", "publishedOn": "2026-01-15", "accessedOn": "2026-12-04" },
+  "reference": "Página 12",
+  "reason": "La fuente dice «vivienda pública».",
+  "updatedAt": "2026-12-04T17:48:36.123456Z"
+}
+```
+
+| Campo | Regla |
+| --- | --- |
+| `personId` | Obligatorio: el `id` de una persona, publicada o en borrador, que no sea de la demo. En una cita publicada o de la demo no cambia: si se le atribuyó por error, se crea otra y se retira esta |
+| `text` | Obligatorio, un párrafo de hasta 2000 caracteres. Literal y, si se recorta, con […] (`docs/fuentes-y-evidencias.md`) |
+| `statedOn` | Obligatorio, `AAAA-MM-DD`, desde 1900 y no posterior a hoy (hora peninsular), ni a la fecha del documento de su fuente ni a la de consulta |
+| `source`, `reference`, `reason` y `updatedAt` | Como en partidos y personas. Una cita publicada no puede quedarse sin fuente |
+
+El panel no crea citas de demostración: las de la demo son las que carga `cargar-demo` (D-25). Los códigos son los de partidos y personas, con las claves `personId`, `text`, `statedOn` y `reason` en `errors`, y un 409 más: cualquier cambio en una cita retirada (`title` «La cita está retirada»), que ya no se edita ni se vuelve a publicar.
+
+### Panel: historial de cambios
+Cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona o un partido deja una entrada en `revisions`, en el mismo guardado que el cambio (D-25). Llegan de la más reciente a la más antigua:
+
+```json
+{
+  "id": 7,
+  "action": "corrected",
+  "account": "editora",
+  "reason": "La fuente dice «vivienda pública».",
+  "changes": { "text": { "before": "…", "after": "…" } },
+  "createdAt": "2026-12-04T17:48:36.123456Z"
+}
+```
+
+| Campo | Notas |
+| --- | --- |
+| `action` | `created` (alta), `edited` (cambio en un borrador), `published`, `corrected` (cambio en algo publicado) o `retired` |
+| `account` | El nombre de la cuenta del panel que hizo el cambio |
+| `reason` | El motivo: siempre en `corrected` y `retired`. En un alta o un cambio en un borrador, el que se haya dado, o `null`; al publicar, `null` |
+| `changes` | Cada campo que cambió, con su valor antes (`before`) y después (`after`); en un alta, `before` es `null`. De una cita: `person` (`id` y `fullName`), `text`, `statedOn`, `source` (`url`, `title`, `publisher`, `publishedOn` y `accessedOn`), `reference` y `status`. De una persona: `fullName`, `slug`, `source`, `reference` y `status`. De un partido: `name`, `shortName`, `slug`, `source`, `reference` y `status`. Llegan en cualquier orden: MySQL guarda las claves ordenadas por longitud, y el panel las ordena como el formulario |
+
+El historial solo se lee en el panel: las rutas públicas dan de él la fecha de la última corrección de una cita (`correctedOn`). `cargar-demo` deshace los cambios hechos en el panel a los registros de la demo y borra su historial.
 
 ## Cómo se usa desde la web
 `web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Los de personas y partidos llevan además `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-24). Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar.
@@ -395,4 +480,4 @@ La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación
 
 El panel (`web/lib/session.ts`) guarda el token en la cookie `munin_sesion` y llama a las rutas de `/auth` sin caché, con el token en `Authorization: Bearer` (D-23). Un 401 de `GET /auth/session` se muestra como sesión caducada o cerrada; cualquier otro error, como API que no responde.
 
-Las rutas de `/panel` se llaman con `web/lib/panel-api.ts`, igual: sin caché y con el token. Devuelve el resultado o el motivo: `invalid` con las claves de `errors`, `not-found`, `unauthorized` (sin sesión o un 401) o `unavailable` (la API no responde o da otro error). Los formularios traducen cada clave al campo y al aviso que la explica.
+Las rutas de `/panel` se llaman con `web/lib/panel-api.ts`, igual: sin caché y con el token. Devuelve el resultado o el motivo: `invalid` con las claves de `errors`, `not-found`, `conflict` (409), `unauthorized` (sin sesión o un 401) o `unavailable` (la API no responde o da otro error). Los formularios traducen cada clave al campo y al aviso que la explica. Envían el `updatedAt` que leyó la página y, en «Guardar y publicar», publican con el que devuelve el guardado (D-25).

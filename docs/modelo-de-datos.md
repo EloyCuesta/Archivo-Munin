@@ -53,9 +53,9 @@ El esquema de MySQL tal como lo crean las migraciones de `api/ArchivoMunin.Api/M
 | `Text` | text, intercalación `utf8mb4_es_0900_ai_ci` | La cita literal. La intercalación española la hereda el índice de texto completo: no distingue tildes ni mayúsculas, pero sí la ñ (D-20) |
 | `StatedOn` | date | Fecha del hecho |
 | `Reference` | varchar(200), nulo | Página, minuto o sección |
-| `Status` | varchar(20) | `Draft` o `Published` (como texto) |
+| `Status` | varchar(20) | `Draft`, `Published` o `Retired` (como texto). Una cita retirada no vuelve a otro estado (D-25); solo deshacer la migración `HistorialDeCambios` la devuelve a `Draft`, porque el modelo anterior no conoce `Retired` |
 | `IsDemo` | tinyint(1) | |
-| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | `UpdatedAt`, control de concurrencia como en `parties` (D-25) |
 
 Índices:
 - (`PersonId`, `StatedOn`), para la ficha de una persona, y `SourceId`.
@@ -179,6 +179,25 @@ No son datos publicables: sin fuente ni `IsDemo`, y ninguna ruta pública las de
 
 El partido y el grupo de una fecha no se guardan en cada acto: se calculan con estos periodos, según la regla de D-18 (`docs/decisiones.md`).
 
+### `revisions` — historial de cambios del panel
+Cada cambio que el panel guarda en una cita, una persona o un partido (D-25). No es un dato publicable: sin fuente ni `IsDemo`, y de él las rutas públicas solo dan la fecha de la última corrección de una cita.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria. Ordena los cambios |
+| `StatementId`, `PersonId`, `PartyId` | int, nulo | El registro que cambia: uno y solo uno. Foráneas, `RESTRICT` |
+| `AccountId` | int | La cuenta que hizo el cambio. Foránea a `accounts`, `RESTRICT` |
+| `Action` | varchar(20) | `Created`, `Edited`, `Published`, `Corrected` o `Retired` (como texto) |
+| `Reason` | varchar(500), nulo | El motivo. Obligatorio en `Corrected` y `Retired` |
+| `Changes` | json | Cada campo que cambió, con su valor antes y después: `{"text": {"before": …, "after": …}}` (`docs/api.md`) |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Cuándo se hizo el cambio. Una entrada no se modifica |
+
+Índices: `StatementId`, `PersonId`, `PartyId` y `AccountId`. Restricciones:
+- `ck_revisions_one_record`: exactamente uno de `StatementId`, `PersonId` y `PartyId`.
+- `ck_revisions_reason`: `Action NOT IN ('Corrected', 'Retired') OR Reason IS NOT NULL`.
+
+`cargar-demo` borra las entradas de los registros de la demo al volver a cargarlos.
+
 ## Relaciones
 ```
 people, parties >── 0..1 sources              (la fuente del nombre)
@@ -189,6 +208,7 @@ people 1 ──< memberships >── 0..1 parties
              memberships >── 0..1 parliamentary_groups >── 1 legislatures
 positions, memberships >── 1 sources
 accounts 1 ──< account_sessions
+statements, people, parties 1 ──< revisions >── 1 accounts
 ```
 
 ## Reglas del esquema
@@ -196,14 +216,13 @@ accounts 1 ──< account_sessions
 - **Nombres.** Tablas en minúsculas y en plural (D-07 en `docs/decisiones.md`); columnas con el nombre de la propiedad.
 - **Textos.** Siempre con longitud máxima, salvo los largos de verdad (`text`). Un índice sobre texto no puede superar 768 caracteres en utf8mb4.
 - **Fechas.** `date` para las de calendario (`DateOnly`, con el conversor de D-03) y `datetime(6)` en UTC para las de alta y cambio.
-- **Borrados.** Las foráneas son `RESTRICT`: no se borra una persona o una fuente con datos que dependan de ella. Retirar un dato (T09) es cambiar su estado, no borrarlo.
+- **Borrados.** Las foráneas son `RESTRICT`: no se borra una persona o una fuente con datos que dependan de ella. Retirar una cita es cambiar su estado a `Retired`, no borrarla (D-25).
 - **Juego de caracteres.** La base usa utf8mb4 con `utf8mb4_0900_ai_ci`: las búsquedas no distinguen tildes ni mayúsculas.
 
 ## Lo que llega después
 | Tarea | Cambio previsto |
 | --- | --- |
-| T09 | Autor, retirada e historial de correcciones (las cuentas internas ya existen, T07), también de personas y partidos (D-24). Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y periodos fuera de la legislatura, y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas |
-| T10 y T11 | Identificador y URL de origen de los datos importados, lotes de importación. Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente») |
+| T10 y T11 | Identificador y URL de origen de los datos importados, lotes de importación. Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente»). Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y periodos fuera de la legislatura, y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas (T09 no los incluye, D-25) |
 | CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |
 | T14 y T15 | Programas y posiciones por tema, sobre el catálogo de `topics` |

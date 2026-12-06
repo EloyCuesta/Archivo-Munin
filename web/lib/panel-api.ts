@@ -3,11 +3,31 @@ import { apiUrl } from "./api";
 import { readSessionToken } from "./session";
 
 /**
- * Las llamadas del panel a las rutas privadas de la API (`/panel/*`, D-24), con el token de la
- * cookie en `Authorization: Bearer` y sin caché: lo que se edita se lee siempre de la base.
+ * Las llamadas del panel a las rutas privadas de la API (`/panel/*`, D-24 y D-25), con el token de
+ * la cookie en `Authorization: Bearer` y sin caché: lo que se edita se lee siempre de la base.
  */
 
+/** El estado de un partido o una persona. */
 export type PanelStatus = "draft" | "published";
+
+/** El estado de una cita: además, retirada, que ya no se ve en la web y no tiene vuelta atrás (D-25). */
+export type PanelStatementStatus = PanelStatus | "retired";
+
+export type RevisionAction = "created" | "edited" | "published" | "corrected" | "retired";
+
+/**
+ * Un cambio del historial (D-25): quién lo hizo, cuándo, el motivo de una corrección o una
+ * retirada, y cada campo que cambió con su valor antes y después, tal como lo guardó la API.
+ */
+export type PanelRevision = {
+  id: number;
+  action: RevisionAction;
+  /** El nombre de la cuenta del panel que hizo el cambio. */
+  account: string;
+  reason: string | null;
+  changes: Record<string, { before: unknown; after: unknown }>;
+  createdAt: string;
+};
 
 /** La fuente de un partido o una persona, como la devuelve la API. */
 export type PanelSource = {
@@ -32,6 +52,8 @@ export type PanelPartySummary = {
 export type PanelParty = PanelPartySummary & {
   source: PanelSource | null;
   reference: string | null;
+  /** Del cambio más reciente al más antiguo. */
+  revisions: PanelRevision[];
 };
 
 export type PanelPersonSummary = {
@@ -46,6 +68,37 @@ export type PanelPersonSummary = {
 export type PanelPerson = PanelPersonSummary & {
   source: PanelSource | null;
   reference: string | null;
+  /** Del cambio más reciente al más antiguo. */
+  revisions: PanelRevision[];
+};
+
+/** Quién dijo una cita. Si está en borrador, la cita no se ve en la web aunque esté publicada (D-24). */
+export type PanelStatementPerson = {
+  id: number;
+  slug: string;
+  fullName: string;
+  status: PanelStatus;
+  isDemo: boolean;
+};
+
+export type PanelStatementSummary = {
+  id: number;
+  person: PanelStatementPerson;
+  text: string;
+  /** El día en que se dijo, AAAA-MM-DD. */
+  statedOn: string;
+  status: PanelStatementStatus;
+  isDemo: boolean;
+  updatedAt: string;
+};
+
+export type PanelStatement = PanelStatementSummary & {
+  source: PanelSource | null;
+  reference: string | null;
+  /** Los nombres de sus temas del archivo. Aún no se asignan desde el panel. */
+  topics: string[];
+  /** Del cambio más reciente al más antiguo. */
+  revisions: PanelRevision[];
 };
 
 /** La fuente tal como la envía el formulario: las fechas, en AAAA-MM-DD; lo vacío, vacío. */
@@ -57,7 +110,17 @@ export type SourceInput = {
   accessedOn: string;
 };
 
-export type PartyInput = {
+/**
+ * Lo que acompaña a un guardado (D-25): el motivo, que hace falta para corregir algo publicado, y
+ * la versión que leyó el formulario (`updatedAt`). Si otra petición ha cambiado el registro
+ * desde entonces, la API responde 409 y no guarda nada.
+ */
+type Revisable = {
+  reason?: string;
+  updatedAt?: string;
+};
+
+export type PartyInput = Revisable & {
   name: string;
   shortName: string;
   slug?: string;
@@ -65,11 +128,26 @@ export type PartyInput = {
   reference?: string;
 };
 
-export type PersonInput = {
+export type PersonInput = Revisable & {
   fullName: string;
   slug?: string;
   source?: SourceInput;
   reference?: string;
+};
+
+export type StatementInput = Revisable & {
+  /** Null si el formulario no trae un número válido: la API lo rechaza como el que falta. */
+  personId: number | null;
+  text: string;
+  statedOn: string;
+  source?: SourceInput;
+  reference?: string;
+};
+
+/** «Retirar»: el motivo es obligatorio. */
+export type RetireInput = {
+  reason: string;
+  updatedAt?: string;
 };
 
 export type PanelResult<T> =
@@ -132,16 +210,40 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
   }
 }
 
+/**
+ * El cuerpo de «publicar»: la versión que se acaba de guardar. Si otra petición cambia el registro
+ * entre el guardado y la publicación, la API responde 409 en lugar de publicar lo que no se ha
+ * revisado.
+ */
+const publishBody = (updatedAt: string) => ({ updatedAt });
+
 export const listPanelParties = () => request<PanelPartySummary[]>("/panel/parties");
 export const getPanelParty = (id: number) => request<PanelParty>(`/panel/parties/${id}`);
 /** Sin id, crea un borrador; con id, guarda los cambios. */
 export const savePanelParty = (id: number | null, input: PartyInput) =>
   request<PanelParty>(id === null ? "/panel/parties" : `/panel/parties/${id}`, id === null ? "POST" : "PUT", input);
-export const publishPanelParty = (id: number) => request<PanelParty>(`/panel/parties/${id}/publish`, "POST");
+export const publishPanelParty = (id: number, updatedAt: string) =>
+  request<PanelParty>(`/panel/parties/${id}/publish`, "POST", publishBody(updatedAt));
 
 export const listPanelPeople = () => request<PanelPersonSummary[]>("/panel/people");
 export const getPanelPerson = (id: number) => request<PanelPerson>(`/panel/people/${id}`);
 /** Sin id, crea un borrador; con id, guarda los cambios. */
 export const savePanelPerson = (id: number | null, input: PersonInput) =>
   request<PanelPerson>(id === null ? "/panel/people" : `/panel/people/${id}`, id === null ? "POST" : "PUT", input);
-export const publishPanelPerson = (id: number) => request<PanelPerson>(`/panel/people/${id}/publish`, "POST");
+export const publishPanelPerson = (id: number, updatedAt: string) =>
+  request<PanelPerson>(`/panel/people/${id}/publish`, "POST", publishBody(updatedAt));
+
+export const listPanelStatements = () => request<PanelStatementSummary[]>("/panel/statements");
+export const getPanelStatement = (id: number) => request<PanelStatement>(`/panel/statements/${id}`);
+/** Sin id, crea un borrador; con id, guarda los cambios, que en una cita publicada son una corrección. */
+export const savePanelStatement = (id: number | null, input: StatementInput) =>
+  request<PanelStatement>(
+    id === null ? "/panel/statements" : `/panel/statements/${id}`,
+    id === null ? "POST" : "PUT",
+    input,
+  );
+export const publishPanelStatement = (id: number, updatedAt: string) =>
+  request<PanelStatement>(`/panel/statements/${id}/publish`, "POST", publishBody(updatedAt));
+/** Retira la cita: deja de verse en la web y no tiene vuelta atrás (D-25). */
+export const retirePanelStatement = (id: number, input: RetireInput) =>
+  request<PanelStatement>(`/panel/statements/${id}/retire`, "POST", input);

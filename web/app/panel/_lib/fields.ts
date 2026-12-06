@@ -1,8 +1,26 @@
 /**
- * Los campos de los formularios de partidos y personas del panel (D-24). El nombre de cada
- * campo es también su código de error en la URL (`?error=nombre,fuente-url`), y la página
+ * Los campos de los formularios del panel: partidos y personas (D-24) y citas (D-25). El nombre
+ * de cada campo es también su código de error en la URL (`?error=nombre,fuente-url`), y la página
  * busca el texto del aviso en una lista fija: nunca copia lo que trae la URL.
  */
+
+/**
+ * Lo que comparten los formularios de edición: la versión que se leyó (`updatedAt`), oculta, y el
+ * motivo de una corrección. «Retirar» lleva su propio motivo, con otro nombre: está en la misma
+ * página y cada campo necesita su `id`.
+ */
+export const revisionFieldNames = {
+  version: "version",
+  reason: "motivo",
+  retireReason: "motivo-retirada",
+} as const;
+
+/** Los campos propios de una cita. */
+export const statementFieldNames = {
+  person: "persona",
+  text: "texto",
+  statedOn: "fecha",
+} as const;
 
 /** Los campos de la fuente y su referencia, comunes a partidos y personas. */
 export const sourceFieldNames = {
@@ -33,24 +51,46 @@ export const partyApiFields: ReadonlyMap<string, string> = new Map([
   ["name", "nombre"],
   ["shortName", "siglas"],
   ...commonApiFields,
+  ["reason", revisionFieldNames.reason],
 ]);
 
-export const personApiFields: ReadonlyMap<string, string> = new Map([["fullName", "nombre"], ...commonApiFields]);
+export const personApiFields: ReadonlyMap<string, string> = new Map([
+  ["fullName", "nombre"],
+  ...commonApiFields,
+  ["reason", revisionFieldNames.reason],
+]);
+
+export const statementApiFields: ReadonlyMap<string, string> = new Map([
+  ["personId", statementFieldNames.person],
+  ["text", statementFieldNames.text],
+  ["statedOn", statementFieldNames.statedOn],
+  ...commonApiFields,
+  ["reason", revisionFieldNames.reason],
+]);
+
+/** En «Retirar», el motivo es el del formulario de retirada. */
+export const retireApiFields: ReadonlyMap<string, string> = new Map([["reason", revisionFieldNames.retireReason]]);
 
 /**
- * Los campos en el orden en que aparecen en el formulario: el foco va al primero que tiene un
- * problema. El aviso de la fuente entera («fuente») lleva el foco a la URL.
+ * Los campos en el orden en que aparecen en los formularios: el foco va al primero que tiene un
+ * problema. Ningún formulario tiene a la vez los de un partido o una persona y los de una cita, así
+ * que una sola lista sirve para todos. El aviso de la fuente entera («fuente») lleva el foco a la URL.
  */
 export const fieldOrder = [
   "nombre",
   "siglas",
   "enlace",
+  statementFieldNames.person,
+  statementFieldNames.text,
+  statementFieldNames.statedOn,
   sourceFieldNames.url,
   sourceFieldNames.title,
   sourceFieldNames.publisher,
   sourceFieldNames.publishedOn,
   sourceFieldNames.accessedOn,
   sourceFieldNames.reference,
+  revisionFieldNames.reason,
+  revisionFieldNames.retireReason,
 ] as const;
 
 /** Los límites de la API (`api/ArchivoMunin.Api/Panel/`), repetidos en los campos HTML. */
@@ -63,6 +103,13 @@ export const limits = {
   title: 300,
   publisher: 200,
   reference: 200,
+  /**
+   * `StatementsPanelEndpoints.MaxTextLength`. Lo dicen la ayuda y el aviso, pero el campo no lleva
+   * `maxLength`: cortaría en silencio una cita pegada (`statement-fields.tsx`).
+   */
+  statementText: 2000,
+  /** `Revisions.MaxReasonLength`. */
+  reason: 500,
 } as const;
 
 /** El formato de un enlace (`Public/Slugs.cs`), para el atributo `pattern`. */

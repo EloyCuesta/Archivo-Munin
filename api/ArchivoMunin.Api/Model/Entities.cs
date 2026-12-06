@@ -121,6 +121,10 @@ public sealed class Source : ITimestamped
     public DateTime UpdatedAt { get; set; }
 }
 
+/// <summary>
+/// Si una cita se ve en la web. Una cita pasa de borrador a publicada y de cualquiera de los dos
+/// a retirada; nunca vuelve atrás (D-25).
+/// </summary>
 public enum StatementStatus
 {
     /// <summary>Privada: no aparece en la web pública.</summary>
@@ -128,6 +132,12 @@ public enum StatementStatus
 
     /// <summary>Pública. Exige una fuente (la base lo comprueba).</summary>
     Published,
+
+    /// <summary>
+    /// Retirada: deja de verse en la ficha, los listados y la búsqueda, y queda en el panel con
+    /// su historial. No se borra ni se vuelve a publicar.
+    /// </summary>
+    Retired,
 }
 
 /// <summary>Una cita de una persona, con la fecha en que la dijo y su fuente.</summary>
@@ -158,6 +168,9 @@ public sealed class Statement : ITimestamped
 
     /// <summary>Los temas de los que habla (tabla statement_topics). Puede no tener ninguno.</summary>
     public List<Topic> Topics { get; } = [];
+
+    /// <summary>Su historial de cambios en el panel (D-25).</summary>
+    public List<Revision> Revisions { get; } = [];
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

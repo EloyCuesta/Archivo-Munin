@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import shell from "@/app/_components/public-page.module.css";
 import type { PanelSource, PanelStatus } from "@/lib/panel-api";
-import { limits, slugPattern } from "../_lib/fields";
+import { limits, revisionFieldNames, slugPattern } from "../_lib/fields";
 import type { PageNotices } from "../_lib/notices";
 import styles from "../panel.module.css";
-import { Field, SourceFieldset } from "./form";
+import { Field, SourceFieldset, TextAreaField } from "./form";
 
 type EditableRecord = {
   id: number;
@@ -21,7 +21,9 @@ type Action = (formData: FormData) => Promise<void>;
 /**
  * El formulario de edición de un partido o una persona (D-24): los campos propios (`children`),
  * el enlace, la fuente del nombre y los botones. En un borrador, «Guardar borrador» y «Guardar y
- * publicar»; en un registro publicado, «Guardar cambios», que se ven en la web al guardarlos.
+ * publicar»; en un registro publicado, «Guardar corrección», que exige el motivo y se ve en la web
+ * al guardarla. Lleva oculta la versión que leyó: si otra petición cambia el registro mientras
+ * tanto, la API no guarda nada (D-25).
  */
 export function EditForm({
   record,
@@ -55,6 +57,7 @@ export function EditForm({
     // base, también cuando se navega con JavaScript.
     <form key={record.updatedAt} action={saveAction} className={`${styles.form} ${styles.wide}`} aria-label={label}>
       <input type="hidden" name="id" value={record.id} />
+      <input type="hidden" name={revisionFieldNames.version} value={record.updatedAt} />
       {children}
 
       {published ? (
@@ -89,14 +92,25 @@ export function EditForm({
       />
 
       {published ? (
-        <div className={styles.actions}>
-          <button type="submit" className={shell.button} aria-describedby={actionsHintId}>
-            Guardar cambios
-          </button>
-          <span id={actionsHintId} className={styles.hint}>
-            Los cambios se ven en la web al guardarlos.
-          </span>
-        </div>
+        <>
+          <TextAreaField
+            name={revisionFieldNames.reason}
+            label="Motivo de la corrección"
+            hint={`Qué se corrige y por qué, en un párrafo de hasta ${limits.reason} caracteres y sin datos personales de terceros. Si has vuelto a abrir la fuente, actualiza también su fecha de consulta. Queda en el historial del panel; no se ve en la web.`}
+            required
+            rows={3}
+            maxLength={limits.reason}
+            notices={notices}
+          />
+          <div className={styles.actions}>
+            <button type="submit" className={shell.button} aria-describedby={actionsHintId}>
+              Guardar corrección
+            </button>
+            <span id={actionsHintId} className={styles.hint}>
+              La corrección se ve en la web al guardarla.
+            </span>
+          </div>
+        </>
       ) : (
         <div className={styles.actions}>
           {/* El primero es el que envía Intro: guardar sin publicar. */}
@@ -115,11 +129,23 @@ export function EditForm({
   );
 }
 
-/** Bajo el título: el estado y qué significa, con el enlace a la ficha si está publicado. */
-export function StatusLine({ status, publicUrl }: { status: PanelStatus; publicUrl: string }) {
+/**
+ * Bajo el título: el estado y qué significa, con el enlace a la ficha si está publicado. Concuerda
+ * con el registro, como el historial: «publicado» un partido, «publicada» una persona.
+ */
+export function StatusLine({
+  status,
+  publicUrl,
+  record,
+}: {
+  status: PanelStatus;
+  publicUrl: string;
+  record: "party" | "person";
+}) {
   return status === "published" ? (
     <p className={shell.lead}>
-      Estado: publicado. Se ve en la web: <Link href={publicUrl}>ver su ficha</Link>.
+      Estado: {record === "person" ? "publicada" : "publicado"}. Se ve en la web:{" "}
+      <Link href={publicUrl}>ver su ficha</Link>.
     </p>
   ) : (
     <p className={shell.lead}>Estado: borrador. No se ve en la web hasta que se publique.</p>

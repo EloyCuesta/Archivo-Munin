@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import shell from "@/app/_components/public-page.module.css";
 import type { PanelSource } from "@/lib/panel-api";
 import { limits, sourceFieldNames, urlPattern } from "../_lib/fields";
@@ -6,7 +6,7 @@ import type { PageNotices } from "../_lib/notices";
 import styles from "../panel.module.css";
 import { RevealFocus } from "./reveal-focus";
 
-// Las piezas de los formularios de partidos y personas del panel (D-24).
+// Las piezas de los formularios del panel: partidos y personas (D-24) y citas (D-25).
 
 /** Id del aviso de la página, al que remiten los campos con un problema. */
 function noticeId(notices: PageNotices): string {
@@ -24,7 +24,9 @@ export function FormNotices({ notices }: { notices: PageNotices }) {
       <div id={noticeId(notices)} role="alert" className={`${styles.status} ${shell.error}`}>
         {notices.focusField && <RevealFocus />}
         {notices.rejected &&
-          (notices.creating ? (
+          (notices.lead ? (
+            <p className={styles.noticeLead}>{notices.lead}</p>
+          ) : notices.creating ? (
             <p className={styles.noticeLead}>
               No se ha creado el borrador. Vuelve a escribir los datos teniendo en cuenta esto:
             </p>
@@ -56,50 +58,121 @@ export function FormNotices({ notices }: { notices: PageNotices }) {
   return null;
 }
 
-type FieldProps = {
+type FieldBaseProps = {
   /** El nombre del campo, que es también su código de error; su id lleva delante el prefijo del formulario. */
   name: string;
   label: string;
   hint?: ReactNode;
   notices: PageNotices;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "id">;
+};
 
 /**
- * Un campo con su etiqueta y su ayuda. Si tiene un problema, lo repite debajo, en el color de
- * error y enlazado con `aria-describedby`: así se ve junto al campo, aunque el aviso de arriba
- * quede fuera de la pantalla. Si la API lo ha rechazado, además lleva `aria-invalid`.
+ * Lo que comparten todos los campos: el id con el prefijo del formulario, la ayuda y el error
+ * enlazados con `aria-describedby`, `aria-invalid` si la API lo ha rechazado y el foco si es el
+ * primero que hay que revisar.
  */
-export function Field({ name, label, hint, notices, ...input }: FieldProps) {
+function fieldParts(name: string, hint: ReactNode, notices: PageNotices) {
   const id = `${notices.idPrefix}-${name}`;
-  const invalid = notices.invalidFields.has(name);
   const error = notices.fieldErrors.get(name);
   const hintId = `${id}-ayuda`;
   const errorId = `${id}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter((id) => id !== null).join(" ");
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter((part) => part !== null).join(" ");
+  return {
+    hintId,
+    errorId,
+    error,
+    control: {
+      id,
+      name,
+      "aria-invalid": notices.invalidFields.has(name) || undefined,
+      "aria-describedby": describedBy || undefined,
+      // Tras un aviso, el foco va al primer campo que hay que revisar.
+      autoFocus: notices.focusField === name,
+    },
+  };
+}
 
+/**
+ * La etiqueta, la ayuda, el control y, si tiene un problema, su motivo debajo, en el color de
+ * error: así se ve junto al campo, aunque el aviso de arriba quede fuera de la pantalla.
+ */
+function FieldFrame({
+  parts,
+  label,
+  hint,
+  children,
+}: {
+  parts: ReturnType<typeof fieldParts>;
+  label: string;
+  hint: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={parts.control.id}>{label}</label>
       {hint && (
-        <p id={hintId} className={styles.hint}>
+        <p id={parts.hintId} className={styles.hint}>
           {hint}
         </p>
       )}
-      <input
-        id={id}
-        name={name}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy || undefined}
-        // Tras un aviso, el foco va al primer campo que hay que revisar.
-        autoFocus={notices.focusField === name}
-        {...input}
-      />
-      {error && (
-        <p id={errorId} className={styles.fieldError}>
-          {error}
+      {children}
+      {parts.error && (
+        <p id={parts.errorId} className={styles.fieldError}>
+          {parts.error}
         </p>
       )}
     </div>
+  );
+}
+
+/** Un campo de una línea con su etiqueta y su ayuda. */
+export function Field({
+  name,
+  label,
+  hint,
+  notices,
+  ...input
+}: FieldBaseProps & Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "id">) {
+  const parts = fieldParts(name, hint, notices);
+  return (
+    <FieldFrame parts={parts} label={label} hint={hint}>
+      <input {...parts.control} {...input} />
+    </FieldFrame>
+  );
+}
+
+/** Un texto de un párrafo, más largo: una cita o un motivo. */
+export function TextAreaField({
+  name,
+  label,
+  hint,
+  notices,
+  ...textarea
+}: FieldBaseProps & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "name" | "id">) {
+  const parts = fieldParts(name, hint, notices);
+  return (
+    <FieldFrame parts={parts} label={label} hint={hint}>
+      <textarea {...parts.control} {...textarea} />
+    </FieldFrame>
+  );
+}
+
+/** Una lista desplegable nativa, que funciona sin JavaScript (D-22). */
+export function SelectField({
+  name,
+  label,
+  hint,
+  notices,
+  children,
+  ...select
+}: FieldBaseProps & Omit<SelectHTMLAttributes<HTMLSelectElement>, "name" | "id">) {
+  const parts = fieldParts(name, hint, notices);
+  return (
+    <FieldFrame parts={parts} label={label} hint={hint}>
+      <select {...parts.control} {...select}>
+        {children}
+      </select>
+    </FieldFrame>
   );
 }
 
@@ -108,14 +181,19 @@ export function madridToday(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
 }
 
+/** La ayuda de la referencia de un nombre: dónde está el dato en un registro oficial. */
+const nameReferenceHint =
+  "Dónde está el dato dentro de la fuente: número de inscripción, página o sección. Nunca un número de documento de identidad.";
+
 /**
- * Los campos de la fuente que acredita el nombre, y su referencia. En un registro publicado son
- * obligatorios: no se puede quitar la fuente. En un borrador, si se rellena alguno, la API pide
- * la URL, el título y la fecha de consulta.
+ * Los campos de la fuente que acredita el dato (el nombre, o la cita), y su referencia. En un
+ * registro publicado son obligatorios: no se puede quitar la fuente. En un borrador, si se
+ * rellena alguno, la API pide la URL, el título y la fecha de consulta.
  */
 export function SourceFieldset({
   legend,
   hint,
+  referenceHint = nameReferenceHint,
   source,
   reference,
   required,
@@ -123,6 +201,7 @@ export function SourceFieldset({
 }: {
   legend: string;
   hint: ReactNode;
+  referenceHint?: string;
   source: PanelSource | null;
   reference: string | null;
   required: boolean;
@@ -190,7 +269,7 @@ export function SourceFieldset({
       <Field
         name={sourceFieldNames.reference}
         label="Referencia (opcional)"
-        hint="Dónde está el dato dentro de la fuente: número de inscripción, página o sección. Nunca un número de documento de identidad."
+        hint={referenceHint}
         maxLength={limits.reference}
         defaultValue={reference ?? ""}
         notices={notices}

@@ -6,13 +6,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Panel;
 
-/// <summary>Lo que envía el formulario de una persona. Los campos vacíos se guardan vacíos.</summary>
-public sealed record PersonInput(string? FullName, string? Slug, SourceInput? Source, string? Reference);
+/// <summary>
+/// Lo que envía el formulario de una persona. Los campos vacíos se guardan vacíos. <c>reason</c>
+/// explica la corrección de una persona publicada; <c>updatedAt</c> es la versión que leyó el
+/// formulario (D-25).
+/// </summary>
+public sealed record PersonInput(
+    string? FullName,
+    string? Slug,
+    SourceInput? Source,
+    string? Reference,
+    string? Reason = null,
+    string? UpdatedAt = null);
 
 /// <summary>Una persona en la lista del panel, publicada o en borrador.</summary>
 public sealed record PanelPersonSummary(int Id, string Slug, string FullName, string Status, bool IsDemo, DateTime UpdatedAt);
 
-/// <summary>Una persona en su formulario del panel, con la fuente de su nombre.</summary>
+/// <summary>Una persona en su formulario del panel, con la fuente de su nombre y su historial.</summary>
 public sealed record PanelPerson(
     int Id,
     string Slug,
@@ -21,7 +31,8 @@ public sealed record PanelPerson(
     bool IsDemo,
     PanelSource? Source,
     string? Reference,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    IReadOnlyList<PanelRevision> Revisions);
 
 /// <summary>
 /// Las rutas del panel para las personas (D-24). Como todo lo que no es público, exigen una
@@ -65,7 +76,7 @@ public static class PeoplePanelEndpoints
     private static async Task<IResult> Get(int id, MuninDbContext db, CancellationToken cancellationToken)
     {
         var person = await db.People.AsNoTracking().Include(p => p.Source).SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
-        return person is null ? NotFound(id) : Results.Ok(ToPanel(person));
+        return person is null ? NotFound(id) : Results.Ok(await ToPanelAsync(person, db, cancellationToken));
     }
 
     /// <summary>Crea una persona en borrador. Sin slug, lo genera a partir del nombre.</summary>
@@ -74,8 +85,8 @@ public static class PeoplePanelEndpoints
         SaveAsync(new Person { Slug = "", FullName = "" }, input, db, user, loggerFactory, cancellationToken);
 
     /// <summary>
-    /// Guarda la persona. Si ya está publicada, el cambio se ve en la web al guardarlo, con las
-    /// mismas comprobaciones, y su enlace no cambia (D-24).
+    /// Guarda la persona. Si ya está publicada, es una corrección: se ve en la web al guardarla,
+    /// con las mismas comprobaciones, exige un motivo y su enlace no cambia (D-24 y D-25).
     /// </summary>
     private static async Task<IResult> Update(
         int id, PersonInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
@@ -86,12 +97,17 @@ public static class PeoplePanelEndpoints
 
     /// <summary>Publica la persona. Hace falta la fuente de su nombre.</summary>
     private static async Task<IResult> Publish(
-        int id, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
+        int id, PublishInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
         var person = await db.People.Include(p => p.Source).SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (person is null)
         {
             return NotFound(id);
+        }
+
+        if (DirectoryEditing.CheckVersion(input?.UpdatedAt, person.UpdatedAt, "esta persona") is { } stale)
+        {
+            return stale;
         }
 
         if (person.SourceId is null)
@@ -103,7 +119,9 @@ public static class PeoplePanelEndpoints
 
         if (person.Status != PublicationStatus.Published)
         {
+            var before = Revisions.Of(person);
             person.Status = PublicationStatus.Published;
+            Revisions.Add(db, user, person, RevisionAction.Published, Revisions.Changes(before, Revisions.Of(person))!, null);
             try
             {
                 await db.SaveChangesAsync(cancellationToken);
@@ -117,13 +135,18 @@ public static class PeoplePanelEndpoints
                 "Persona {Persona} publicada por la cuenta {Cuenta}.", person.Id, DirectoryEditing.AccountId(user));
         }
 
-        return Results.Ok(ToPanel(person));
+        return Results.Ok(await ToPanelAsync(person, db, cancellationToken));
     }
 
     private static async Task<IResult> SaveAsync(
         Person person, PersonInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
         var isNew = person.Id == 0;
+        if (!isNew && DirectoryEditing.CheckVersion(input?.UpdatedAt, person.UpdatedAt, "esta persona") is { } stale)
+        {
+            return stale;
+        }
+
         var published = person.Status == PublicationStatus.Published;
         var errors = new FormErrors();
 
@@ -139,6 +162,7 @@ public static class PeoplePanelEndpoints
         DirectoryEditing.CheckReplacement(errors, person.Source, source);
         var reference = DirectoryEditing.ReadText(
             errors, "reference", input?.Reference, DirectoryEditing.MaxReferenceLength, "La referencia", null);
+        var reason = Revisions.ReadReason(errors, input?.Reason);
         if (!errors.HasAny && published && source is null)
         {
             errors.Add("source", "Una persona publicada necesita la fuente de su nombre: no se puede quitar.");
@@ -149,16 +173,37 @@ public static class PeoplePanelEndpoints
             return errors.ToResult();
         }
 
+        var before = isNew ? null : Revisions.Of(person);
         person.FullName = fullName!;
         person.Slug = slug.Length > 0
             ? slug
             : await DirectoryEditing.FreeSlugAsync(db.People.Select(p => p.Slug), person.FullName, "persona", cancellationToken);
         person.Source = DirectoryEditing.Resolve(person.Source, source, person.IsDemo);
         person.Reference = person.Source is null ? null : reference;
+
+        var changes = Revisions.Changes(before, Revisions.Of(person));
+        if (changes is null)
+        {
+            // Nada que guardar ni que anotar en el historial.
+            return Results.Ok(await ToPanelAsync(person, db, cancellationToken));
+        }
+
+        if (published && reason is null)
+        {
+            var missing = new FormErrors();
+            missing.Add("reason", "Para corregir una persona publicada hace falta el motivo: queda en el historial.");
+            return missing.ToResult();
+        }
+
         if (isNew)
         {
             db.People.Add(person);
         }
+
+        Revisions.Add(
+            db, user, person,
+            isNew ? RevisionAction.Created : published ? RevisionAction.Corrected : RevisionAction.Edited,
+            changes, reason);
 
         try
         {
@@ -179,14 +224,13 @@ public static class PeoplePanelEndpoints
 
         loggerFactory.CreateLogger("Panel.Personas").LogInformation(
             "Persona {Persona} {Accion} por la cuenta {Cuenta}.",
-            person.Id, isNew ? "creada" : "guardada", DirectoryEditing.AccountId(user));
+            person.Id, isNew ? "creada" : published ? "corregida" : "guardada", DirectoryEditing.AccountId(user));
 
-        return isNew
-            ? Results.Created($"/panel/people/{person.Id}", ToPanel(person))
-            : Results.Ok(ToPanel(person));
+        var saved = await ToPanelAsync(person, db, cancellationToken);
+        return isNew ? Results.Created($"/panel/people/{person.Id}", saved) : Results.Ok(saved);
     }
 
-    private static PanelPerson ToPanel(Person person) => new(
+    private static async Task<PanelPerson> ToPanelAsync(Person person, MuninDbContext db, CancellationToken cancellationToken) => new(
         person.Id,
         person.Slug,
         person.FullName,
@@ -194,7 +238,8 @@ public static class PeoplePanelEndpoints
         person.IsDemo,
         PanelSource.From(person.Source),
         person.Reference,
-        SessionAuthentication.AsUtc(person.UpdatedAt));
+        SessionAuthentication.AsUtc(person.UpdatedAt),
+        await Revisions.LoadAsync(db.Revisions.Where(r => r.PersonId == person.Id), cancellationToken));
 
     private static IResult NotFound(int id) => Results.Problem(
         statusCode: StatusCodes.Status404NotFound,

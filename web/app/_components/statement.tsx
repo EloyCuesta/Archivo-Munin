@@ -6,7 +6,8 @@ import type { PublicTopic } from "@/lib/topics";
 import styles from "./statement.module.css";
 
 // La tarjeta de una cita publicada, la misma en la ficha de persona y en la búsqueda
-// (docs/diseno.md): el texto, su fecha, su fuente, el grupo y el partido de ese día y sus temas.
+// (docs/diseno.md): el texto, su fecha, su fuente, si se ha corregido, el grupo y el partido de
+// ese día y sus temas.
 
 /** Una lista de citas, cada una en su tarjeta. */
 export function StatementList({ children }: { children: ReactNode }) {
@@ -53,6 +54,16 @@ export function StatementItem({ statement, person }: { statement: PublicStatemen
             <DateText date={source.accessedOn} />
           </dd>
         </div>
+        {/* Una corrección del archivo después de publicarla (D-25): la fecha, no lo que cambió.
+            «En el archivo», para que no se lea como una rectificación de quien la dijo. */}
+        {statement.correctedOn && (
+          <div>
+            <dt>Corregida en el archivo</dt>
+            <dd>
+              <DateText date={statement.correctedOn} />
+            </dd>
+          </div>
+        )}
         {/* El grupo y el partido de ese día, no los actuales, cada uno con su propia fuente
             (docs/fuentes-y-evidencias.md): no salen de la fuente de la cita. */}
         <div>

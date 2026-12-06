@@ -13,7 +13,11 @@ export function RevealFocus() {
     // Un fotograma después, cuando Next.js ya ha colocado la vista.
     const frame = requestAnimationFrame(() => {
       const active = document.activeElement;
-      if (active instanceof HTMLInputElement) {
+      if (
+        active instanceof HTMLInputElement ||
+        active instanceof HTMLTextAreaElement ||
+        active instanceof HTMLSelectElement
+      ) {
         active.scrollIntoView({ block: "center" });
       }
     });

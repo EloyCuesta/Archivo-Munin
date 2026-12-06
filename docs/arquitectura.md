@@ -32,7 +32,7 @@ Navegador ──cookie munin_sesion──► web (/panel) ──Authorization: B
 - **Escrituras:** toda ruta de la API exige sesión salvo las públicas, abiertas una a una, y la API no arranca si queda abierta una que escribe (D-23).
 
 ## API por dentro
-Hoy es una sola capa: `Program.cs` declara las rutas y cada una usa `MuninDbContext` directamente. Las primeras que escriben datos (T08, D-24) validan y guardan en la propia ruta, con las reglas que comparten partidos y personas en `api/ArchivoMunin.Api/Panel/DirectoryEditing.cs`. Cuando T09 traiga las citas, la retirada y el historial, se valorará separar casos de uso para que las reglas no queden repartidas entre rutas; la decisión se anotará en `docs/decisiones.md`.
+Hoy es una sola capa: `Program.cs` declara las rutas y cada una usa `MuninDbContext` directamente. Las que escriben datos (partidos y personas en T08, D-24; citas en T09, D-25) validan y guardan en la propia ruta, con las reglas comunes en `api/ArchivoMunin.Api/Panel/DirectoryEditing.cs` y el historial de cambios en `api/ArchivoMunin.Api/Panel/Revisions.cs`, que se escribe en el mismo guardado que el cambio. T09 mantuvo la capa única (D-25): se volverá a valorar separar casos de uso cuando el importador de T10 y T11 escriba datos fuera del panel.
 
 ## Configuración por entorno
 | Entorno | Web | API | Base |

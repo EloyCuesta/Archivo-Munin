@@ -1,11 +1,11 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import type { PanelResult, SourceInput } from "@/lib/panel-api";
-import { sourceFieldNames } from "./fields";
+import { revisionFieldNames, sourceFieldNames } from "./fields";
 
 /**
- * Lo que comparten las Server Actions de partidos y personas: leer el formulario y salir de la
- * acción según la respuesta de la API. No es un archivo «use server»: estas funciones no se
+ * Lo que comparten las Server Actions de partidos, personas y citas: leer el formulario y salir de
+ * la acción según la respuesta de la API. No es un archivo «use server»: estas funciones no se
  * pueden llamar desde el navegador.
  */
 
@@ -15,9 +15,12 @@ export function text(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** El id del registro, del campo oculto `id`. Null si no es un número entero positivo. */
-export function readId(formData: FormData): number | null {
-  const value = text(formData, "id");
+/**
+ * Un id del formulario: el del registro, del campo oculto `id`, u otro (la persona de una cita).
+ * Null si no es un número entero positivo.
+ */
+export function readId(formData: FormData, name = "id"): number | null {
+  const value = text(formData, name);
   return /^[1-9][0-9]{0,9}$/.test(value) && Number(value) <= 2147483647 ? Number(value) : null;
 }
 
@@ -30,6 +33,27 @@ export function readSource(formData: FormData): SourceInput {
     publishedOn: text(formData, sourceFieldNames.publishedOn),
     accessedOn: text(formData, sourceFieldNames.accessedOn),
   };
+}
+
+/**
+ * El motivo y la versión que leyó el formulario (D-25). La API compara la versión con la de la
+ * base y, si otra petición ha cambiado el registro desde entonces, no guarda nada (409).
+ */
+export function readRevision(formData: FormData): { reason: string; updatedAt: string } {
+  return { reason: text(formData, revisionFieldNames.reason), updatedAt: readVersion(formData) };
+}
+
+/** La versión que leyó el formulario, del campo oculto. */
+export function readVersion(formData: FormData): string {
+  return text(formData, revisionFieldNames.version);
+}
+
+/**
+ * Si un guardado no ha cambiado nada: la API lo devuelve con la misma versión que leyó el
+ * formulario, escrita igual, y sin nada nuevo en el historial.
+ */
+export function unchanged(sentVersion: string, saved: { updatedAt: string }): boolean {
+  return sentVersion !== "" && sentVersion === saved.updatedAt;
 }
 
 /** Los códigos de error de la URL a partir de las claves de error de la API, sin repetir. */

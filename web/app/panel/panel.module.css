@@ -1,5 +1,6 @@
 /*
- * El panel: el formulario de entrada, «Cerrar sesión» y los formularios de partidos y personas.
+ * El panel: el formulario de entrada, «Cerrar sesión», los formularios de partidos, personas y
+ * citas, y el historial de cambios.
  * Solo tokens de tokens.css (docs/diseno.md).
  */
 
@@ -27,7 +28,9 @@
 }
 
 /* El borde distingue el campo del fondo: necesita 3:1 de contraste (docs/diseno.md). */
-.field input {
+.field input,
+.field textarea,
+.field select {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -40,9 +43,16 @@
   font: inherit;
 }
 
+/* Una cita o un motivo: crece hacia abajo, nunca más ancho que la tarjeta. */
+.field textarea {
+  resize: vertical;
+}
+
 /* Un campo que la API ha rechazado: borde más grueso en el color de error. Su motivo va debajo,
    con texto (.fieldError); el borde ayuda a encontrarlo. */
-.field input[aria-invalid="true"] {
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"],
+.field select[aria-invalid="true"] {
   border: 2px solid var(--color-error);
 }
 
@@ -175,6 +185,101 @@
 /* Bajo el título de la lista, el botón para crear uno. */
 .toolbar {
   margin: 0 0 var(--space-5);
+}
+
+/* «Retirar» y el historial, bajo el formulario: secciones con el título de .page (h2). */
+.panelSection {
+  margin-top: var(--space-7);
+}
+
+/* El historial de cambios: cada cambio entre filetes, como una lista de registros. */
+.revisions {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.revisions > li {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  overflow-wrap: anywhere;
+}
+
+.revisions > li:last-child {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.revisionTitle {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.revisionMeta,
+.revisionReason {
+  margin: var(--space-1) 0 0;
+}
+
+.revisionMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* «Motivo:», «Antes:», «Después:». */
+.revisionLabel {
+  font-weight: var(--weight-semibold);
+}
+
+/* Los campos que cambiaron, cada uno con su valor antes y después. */
+.changes {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+.changes dt {
+  font-weight: var(--weight-semibold);
+}
+
+.changes dd {
+  margin: 0;
+}
+
+/* Un valor que no había: «(vacío)». */
+.emptyValue {
+  color: var(--color-text-muted);
+}
+
+.revisionUrl {
+  overflow-wrap: anywhere;
+}
+
+/* Una cita retirada, que ya no se edita: sus datos, uno bajo otro. */
+.facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts dt {
+  font-weight: var(--weight-semibold);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* El texto de una cita retirada, con el filete de las citas (docs/diseno.md). */
+.quote {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--color-progress);
+}
+
+.quote p {
+  margin: 0;
 }
 
 /* La fecha y la hora de caducidad no se parten entre líneas (docs/diseno.md). */

@@ -428,6 +428,61 @@ namespace ArchivoMunin.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Revision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("json");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int?>("StatementId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("PartyId");
+
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("StatementId");
+
+                    b.ToTable("revisions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_revisions_one_record", "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) = 1");
+
+                            t.HasCheckConstraint("ck_revisions_reason", "`Action` NOT IN ('Corrected', 'Retired') OR `Reason` IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Source", b =>
                 {
                     b.Property<int>("Id")
@@ -504,6 +559,7 @@ namespace ArchivoMunin.Api.Migrations
                         .UseCollation("utf8mb4_es_0900_ai_ci");
 
                     b.Property<DateTime>("UpdatedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
@@ -709,6 +765,38 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Source");
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Revision", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Party", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Statement", "Statement")
+                        .WithMany("Revisions")
+                        .HasForeignKey("StatementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Party");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Statement");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Statement", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
@@ -759,6 +847,11 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Positions");
 
                     b.Navigation("Statements");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Statement", b =>
+                {
+                    b.Navigation("Revisions");
                 });
 #pragma warning restore 612, 618
         }

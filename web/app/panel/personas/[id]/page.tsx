@@ -6,6 +6,7 @@ import { getPanelPerson, type PanelPerson, type PanelResult } from "@/lib/panel-
 import { EditForm, StatusLine } from "../../_components/edit-form";
 import { Field, FormNotices } from "../../_components/form";
 import { Breadcrumbs, LoadFailure } from "../../_components/panel-page";
+import { RevisionHistory } from "../../_components/revision-history";
 import { limits } from "../../_lib/fields";
 import { personNotices, readNotices } from "../../_lib/notices";
 import { savePersonAction, savePersonAndPublishAction } from "../actions";
@@ -69,10 +70,10 @@ export default async function PanelPersonPage({ params, searchParams }: PageProp
       <header className={shell.header}>
         <Breadcrumbs items={crumbs} />
         <h1>{person.fullName}</h1>
-        <StatusLine status={person.status} publicUrl={`/politicos/${person.slug}`} />
+        <StatusLine status={person.status} publicUrl={`/politicos/${person.slug}`} record="person" />
         {person.isDemo && (
           <p className={shell.notice} role="note">
-            Persona de demostración: es ficticia, y la próxima carga de la demo deshará los cambios que se guarden aquí.
+            Persona de demostración: es ficticia, y la próxima carga de la demo deshará los cambios que se guarden aquí y borrará su historial.
           </p>
         )}
       </header>
@@ -100,6 +101,8 @@ export default async function PanelPersonPage({ params, searchParams }: PageProp
           notices={notices}
         />
       </EditForm>
+
+      <RevisionHistory revisions={person.revisions} record="person" idPrefix={notices.idPrefix} />
     </main>
   );
 }

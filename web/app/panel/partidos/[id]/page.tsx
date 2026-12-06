@@ -6,6 +6,7 @@ import { getPanelParty, type PanelResult, type PanelParty } from "@/lib/panel-ap
 import { EditForm, StatusLine } from "../../_components/edit-form";
 import { Field, FormNotices } from "../../_components/form";
 import { Breadcrumbs, LoadFailure } from "../../_components/panel-page";
+import { RevisionHistory } from "../../_components/revision-history";
 import { limits } from "../../_lib/fields";
 import { partyNotices, readNotices } from "../../_lib/notices";
 import { savePartyAction, savePartyAndPublishAction } from "../actions";
@@ -69,10 +70,10 @@ export default async function PanelPartyPage({ params, searchParams }: PageProps
       <header className={shell.header}>
         <Breadcrumbs items={crumbs} />
         <h1>{party.name}</h1>
-        <StatusLine status={party.status} publicUrl={`/partidos/${party.slug}`} />
+        <StatusLine status={party.status} publicUrl={`/partidos/${party.slug}`} record="party" />
         {party.isDemo && (
           <p className={shell.notice} role="note">
-            Partido de demostración: es ficticio, y la próxima carga de la demo deshará los cambios que se guarden aquí.
+            Partido de demostración: es ficticio, y la próxima carga de la demo deshará los cambios que se guarden aquí y borrará su historial.
           </p>
         )}
       </header>
@@ -107,6 +108,8 @@ export default async function PanelPartyPage({ params, searchParams }: PageProps
           notices={notices}
         />
       </EditForm>
+
+      <RevisionHistory revisions={party.revisions} record="party" idPrefix={notices.idPrefix} />
     </main>
   );
 }

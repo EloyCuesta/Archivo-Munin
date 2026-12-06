@@ -54,15 +54,15 @@ Una posición por tema nunca es una evidencia por sí misma: es un resumen que e
 - Pueden llevar temas (vivienda, sanidad…), que no son un dato de la fuente ni una posición (T14): no llevan fuente propia y la web los presenta como «Temas del archivo». Se asignarán con un criterio público, el mismo para todos los partidos y personas («Pendiente de decidir»). En la búsqueda, el filtro por partido usa el partido de la fecha de la cita, no el actual, y una cita cuyo partido de ese día no consta no sale con ningún partido (D-20).
 
 ## Estados de un dato
-Valen para las declaraciones y, desde T08, para las personas y los partidos. Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador.
+Valen para las declaraciones y, desde T08, para las personas y los partidos, salvo «Retirado», que por ahora solo tienen las citas (D-25). Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador.
 
 | Estado | Se ve en la web | Cuándo |
 | --- | --- | --- |
 | Borrador | No | Mientras se prepara o se revisa en el panel |
-| Publicado | Sí | Revisado y con fuente. Lo que se cambia después se ve al guardarlo |
-| Retirado | No (T09) | Deja de mostrarse en la ficha, las listas y el buscador; queda en el historial |
+| Publicado | Sí | Revisado y con fuente. Lo que se cambia después es una corrección: se ve al guardarla y necesita un motivo |
+| Retirado | No | Deja de mostrarse en la ficha, las listas y el buscador, con un motivo, y no tiene vuelta atrás. Se queda en el panel con su historial |
 
-Las correcciones se registran (T09) y las rectificaciones que pide alguien se tramitan desde el panel (T21).
+Cada cambio del panel queda en su historial (D-25): la cuenta que lo hizo, cuándo, qué campos cambiaron y cómo eran antes y, al corregir algo publicado o retirar una cita, el motivo. El historial solo se ve en el panel. En la web, una cita corregida después de publicarse lleva la fecha de su última corrección («Corregida en el archivo»), con el mismo criterio para todas: cuenta cualquier cambio guardado mientras está publicada (el texto, la fecha, la fuente o la referencia), también el que solo renueva la fecha de consulta de la fuente o el que se hizo con su persona en borrador. Si una cita se atribuyó a quien no la dijo, se crea otra con quien la dijo y se retira la primera, con el número de la nueva en el motivo (el panel lo muestra en su título: «Cita n.º 9»); la nueva no lleva marca de corrección. Las rectificaciones que pide alguien de fuera se tramitarán desde el panel (T21).
 
 ## Textos fijos para lo que falta
 | Texto | Cuándo se usa |
@@ -81,18 +81,17 @@ Se usan siempre con estas mismas palabras.
 - Si falta un importe, se conserva la ausencia: «Sin dato publicado», nunca 0.
 
 ## Datos personales
-- Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros.
+- Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros, tampoco en los motivos del historial del panel, que no se editan.
 - Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica.
 - Antes de cargar documentos institucionales se revisan sus condiciones de reutilización. Lo que no se pueda redistribuir no entra en Git.
 
 ## Datos de demostración
 - Son ficticios y se nota: `IsDemo`, la palabra «demo» o «ficticio» en el propio texto y URL bajo `example.org`.
 - Nunca imitan a una persona, un partido o un documento reales.
-- Solo los carga `cargar-demo` (`api/AGENTS.md`).
+- Solo los carga `cargar-demo` (`api/AGENTS.md`). El panel puede corregir o retirar las citas de la demo, pero no crea otras ni les cambia la persona, y la siguiente carga las deja como estaban, también las retiradas, y borra su historial (D-25).
 
 ## Pendiente de decidir
 Cuestiones que el calendario no fija y que decide la persona responsable antes de la tarea indicada:
 - Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales (antes de T12).
 - Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12). El directorio (`/politicos` y `/partidos`) avisa de que no es una lista completa y enlazará ese criterio cuando exista.
-- Cómo se muestra en la web el historial de correcciones de un dato (T09).
 - Qué criterio escrito se usa para asignar un tema a una cita, qué abarca cada tema, quién lo asigna y en qué tarea (antes de T12: la fila de T09 no lo incluye).

@@ -38,7 +38,9 @@ public sealed record PublicAffiliation(
 
 /// <summary>
 /// Una declaración publicada, con el grupo y el partido que tenía la persona ese día y sus
-/// temas, por orden alfabético (puede no tener ninguno).
+/// temas, por orden alfabético (puede no tener ninguno). <c>correctedOn</c> es el día (en la
+/// España peninsular) de su última corrección desde que se publicó, o null si no se ha
+/// corregido (D-25).
 /// </summary>
 public sealed record PublicStatement(
     int Id,
@@ -49,7 +51,8 @@ public sealed record PublicStatement(
     PublicSource Source,
     PublicAffiliation ParliamentaryGroup,
     PublicAffiliation Party,
-    IReadOnlyList<PublicTopic> Topics);
+    IReadOnlyList<PublicTopic> Topics,
+    DateOnly? CorrectedOn);
 
 /// <summary>Un cargo, con su institución, su legislatura, su periodo y su fuente.</summary>
 public sealed record PublicPosition(

@@ -6,8 +6,8 @@ ASP.NET Core 10 con minimal APIs y EF Core 10 sobre `MySql.EntityFrameworkCore` 
 
 - `ArchivoMunin.Api/Program.cs` arranca el servicio, registra las rutas (las públicas, en un grupo abierto), atiende `cargar-demo` y `crear-cuenta` y comprueba que ninguna escritura quede abierta.
 - `ArchivoMunin.Api/Public/` reúne las rutas públicas y sus respuestas. `StatementsEndpoints.cs` comparte con la ficha la consulta de declaraciones publicadas. `Affiliations.cs` resuelve grupo y partido por fecha (D-18). `Slugs.cs` valida y genera los enlaces.
-- `ArchivoMunin.Api/Panel/` reúne el panel (D-23): `SessionAuthentication.cs` (el esquema `Sesion` y la política que exige sesión en toda ruta), `EndpointGuard.cs` (la comprobación de arranque y `AllowAnonymousWrite`), `AuthEndpoints.cs` (entrar, la sesión y salir), `Accounts.cs`, `SessionTokens.cs` y `CreateAccountCommand.cs`. Desde T08 (D-24), `PartiesPanelEndpoints.cs`, `PeoplePanelEndpoints.cs` y sus reglas comunes en `DirectoryEditing.cs` (textos, fuente, enlace y errores por campo).
-- `ArchivoMunin.Api/MuninDbContext.cs` configura las entidades de `ArchivoMunin.Api/Model/`. La demo vive en `ArchivoMunin.Api/DemoData.cs`. `ArchivoMunin.Api/Texts.cs` quita las tildes para la búsqueda y los enlaces.
+- `ArchivoMunin.Api/Panel/` reúne el panel (D-23): `SessionAuthentication.cs` (el esquema `Sesion` y la política que exige sesión en toda ruta), `EndpointGuard.cs` (la comprobación de arranque y `AllowAnonymousWrite`), `AuthEndpoints.cs` (entrar, la sesión y salir), `Accounts.cs`, `SessionTokens.cs` y `CreateAccountCommand.cs`. Desde T08 (D-24), `PartiesPanelEndpoints.cs`, `PeoplePanelEndpoints.cs` y sus reglas comunes en `DirectoryEditing.cs` (textos, fuente, enlace, versión y errores por campo). Desde T09 (D-25), `StatementsPanelEndpoints.cs` (las citas) y `Revisions.cs`, el historial de cambios, que escriben las tres.
+- `ArchivoMunin.Api/MuninDbContext.cs` configura las entidades de `ArchivoMunin.Api/Model/` (el historial, en `ArchivoMunin.Api/Model/Historial.cs`). La demo vive en `ArchivoMunin.Api/DemoData.cs`. `ArchivoMunin.Api/Texts.cs` quita las tildes para la búsqueda y los enlaces, y `ArchivoMunin.Api/Dates.cs` da el día de la España peninsular.
 
 ## Configuración
 
@@ -27,10 +27,14 @@ ASP.NET Core 10 con minimal APIs y EF Core 10 sobre `MySql.EntityFrameworkCore` 
 | `GET /auth/session` | La cuenta y la caducidad de la sesión. |
 | `POST /auth/logout` | 204: el token deja de valer. |
 | `GET /panel/parties` y `GET /panel/people` | Todos, publicados o en borrador. |
-| `GET /panel/parties/{id}` y `GET /panel/people/{id}` | El registro y la fuente de su nombre. 404 si no existe. |
+| `GET /panel/parties/{id}` y `GET /panel/people/{id}` | El registro, la fuente de su nombre y su historial. 404 si no existe. |
 | `POST /panel/parties` y `POST /panel/people` | Crea un borrador: 201, o 400 por campo. |
-| `PUT /panel/parties/{id}` y `PUT /panel/people/{id}` | Guarda: 200, o 400 por campo. Un enlace publicado no cambia y la fuente no se puede quitar. 409 si otra petición lo ha cambiado mientras tanto. |
+| `PUT /panel/parties/{id}` y `PUT /panel/people/{id}` | Guarda: 200, o 400 por campo. Un enlace publicado no cambia, la fuente no se puede quitar y corregir algo publicado exige el motivo. 409 si otra petición lo ha cambiado desde que se leyó o mientras tanto. |
 | `POST /panel/parties/{id}/publish` y `POST /panel/people/{id}/publish` | Publica: 200, 400 si no tiene fuente o 409 como el anterior. |
+| `GET /panel/statements` y `GET /panel/statements/{id}` | Las citas en cualquier estado; una, con su fuente, sus temas y su historial. |
+| `POST /panel/statements` y `PUT /panel/statements/{id}` | Crea un borrador (201) o guarda (200), o 400 por campo. En una publicada es una corrección, con motivo, y la persona no cambia. 409 como en partidos, o si está retirada. |
+| `POST /panel/statements/{id}/publish` | Publica: 200, 400 si no tiene fuente o 409. |
+| `POST /panel/statements/{id}/retire` | Retira con un motivo: 200, 400 sin motivo o 409. No tiene vuelta atrás. |
 
 Las rutas hasta `/statements` y `POST /auth/login` son públicas; el resto exige sesión. Sin ella, la API responde 401 a cualquier otra ruta, exista o no (D-23).
 
@@ -39,7 +43,8 @@ Consulta el [contrato](../docs/api.md) para cuerpos, filtros y códigos. Usa una
 ## Reglas que no se rompen
 
 - Filtra en la consulta los borradores y datos retirados, y lo que depende de una persona o un partido en borrador: sus citas y sus pertenencias (D-24). Conserva la trazabilidad de [fuentes y evidencias](../docs/fuentes-y-evidencias.md).
-- Publicar exige fuente. Conserva `ck_statements_published_has_source`, `ck_parties_published_has_source` y `ck_people_published_has_source`. La API lo comprueba en partidos y personas (D-24); T09 añade la comprobación en las citas.
+- Publicar exige fuente. Conserva `ck_statements_published_has_source`, `ck_parties_published_has_source` y `ck_people_published_has_source`. La API lo comprueba en partidos, personas (D-24) y citas (D-25).
+- Cada cambio del panel deja su entrada en el historial con `Revisions.Add`, en el mismo `SaveChanges` que el cambio: entran los dos o ninguno. Corregir algo publicado y retirar una cita exigen el motivo; una cita retirada no se edita ni se vuelve a publicar (D-25).
 - Toda escritura exige una sesión del panel, incluidas las peticiones directas. La API está cerrada por defecto y no arranca si una ruta que no es GET o HEAD queda abierta (`EndpointGuard`). No uses `AllowAnonymous` fuera del grupo de rutas públicas; `AllowAnonymousWrite` es solo para entrar (D-23).
 - El registro lleva el id de la cuenta, nunca el nombre que se escribió al entrar, la contraseña, su hash ni el token. Las contraseñas solo entran por `crear-cuenta` y por `POST /auth/login`.
 - Configura las tablas en minúsculas con `ToTable` y da longitudes explícitas a los textos indexados. Usa `DateOnly` para fechas de calendario y `DateTime` en UTC para altas y cambios. El contexto asigna estas últimas al guardar.
@@ -56,7 +61,8 @@ Consulta el [contrato](../docs/api.md) para cuerpos, filtros y códigos. Usa una
 - Sin `AllowAnonymous`, la política por defecto también se aplica a lo que no casa con ninguna ruta: sin sesión, una ruta inexistente, un método no admitido o un `Content-Type` que la ruta no acepta dan 401, no 404, 405 o 415.
 - El panel nunca cambia una fuente que ya existe: si los datos del formulario no coinciden con la actual, crea otra (`DirectoryEditing.Resolve`). Puede citarla otra fila, y su fecha de consulta vale para todo lo que la cita (D-18, D-24).
 - `ExecuteUpdateAsync` no pasa por `SaveChanges`, así que `MuninDbContext` no pone `UpdatedAt`: ponlo en la misma orden (`AuthEndpoints.LogOut`).
-- En `parties` y `people`, `UpdatedAt` es el control de concurrencia: un guardado que leyó la fila antes de que otra petición la cambiara no la pisa (`DbUpdateConcurrencyException`, 409). Un cambio por SQL en esas tablas también debe cambiar `UpdatedAt`, o un guardado del panel que ya la había leído lo pisará sin avisar (D-24).
+- En `parties`, `people` y `statements`, `UpdatedAt` es el control de concurrencia: un guardado que leyó la fila antes de que otra petición la cambiara no la pisa (`DbUpdateConcurrencyException`, 409). El formulario envía además la versión que leyó (`updatedAt`) y `DirectoryEditing.CheckVersion` la compara antes de guardar. Un cambio por SQL en esas tablas también debe cambiar `UpdatedAt`, o un guardado del panel que ya la había leído lo pisará sin avisar (D-24 y D-25).
+- `MuninDbContext` trunca `CreatedAt` y `UpdatedAt` a microsegundos, lo que guarda `datetime(6)`: así el `updatedAt` que devuelve un guardado es el mismo que leerá la página después, y la versión coincide.
 - Un choque con un índice único llega como `DbUpdateException` con un `MySqlException` 1062 dentro, cuyo mensaje nombra el índice: `DirectoryEditing.Duplicate` lo traduce al campo. Cualquier otro error de la base se deja subir, en lugar de presentarlo como un dato que corregir.
 - `PasswordHasher` y la autenticación vienen con el framework de ASP.NET Core (`Microsoft.AspNetCore.App`): no hace falta ningún paquete NuGet.
 

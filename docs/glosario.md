@@ -31,11 +31,13 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Declaración de bienes | Documento fechado en que una persona declara su patrimonio, por categorías | Llega con T19 |
 | Borrador | Dato en preparación, invisible en la web | `StatementStatus.Draft` en las declaraciones; `PublicationStatus.Draft` en personas y partidos |
 | Publicado | Dato revisado y con fuente, visible en la web | `StatementStatus.Published`; `PublicationStatus.Published` |
-| Retirado | Dato que deja de mostrarse y queda en el historial | Llega con T09 |
-| Rectificación | Petición externa para corregir un dato, tramitada en el panel | Llega con T21 |
+| Retirado | Dato que deja de mostrarse en la web, con un motivo y sin vuelta atrás, y se queda en el panel con su historial. Por ahora, solo las declaraciones (D-25) | `StatementStatus.Retired` |
+| Corrección | Cambio que hace el archivo en algo ya publicado, con un motivo que queda en el historial. En la web, una declaración corregida lleva la fecha de su última corrección. No es una rectificación | `RevisionAction.Corrected` |
+| Historial de cambios | Lo que el panel registra de cada cambio en una declaración, una persona o un partido: la cuenta, cuándo, qué campos cambiaron y su valor antes y después, y el motivo. Solo se ve en el panel | `Revision`, tabla `revisions` |
+| Rectificación | Petición externa para corregir un dato, tramitada en el panel. Si se acepta, el cambio es una corrección | Llega con T21 |
 | Demo | Dato ficticio de demostración, marcado y visible como tal | `IsDemo` |
 | Slug | Identificador estable de una persona, un partido o un tema en su URL pública. El de una persona o un partido se propone a partir de su nombre al crearlo, se puede cambiar mientras es borrador y queda fijo desde que se publica. En el panel se llama «enlace» | `Slug` |
-| Panel | La parte privada de la web donde se crean, revisan y publican datos. Desde T08, personas y partidos; las declaraciones llegan con T09 | `web/app/panel/` |
+| Panel | La parte privada de la web donde se crean, revisan, publican, corrigen y retiran datos. Desde T08, personas y partidos; desde T09, las declaraciones (en el panel, «citas») | `web/app/panel/` |
 | Cuenta interna | La de una persona del equipo que entra en el panel. No es un dato publicable | `Account`, tabla `accounts`; se crea con `crear-cuenta` |
 | Sesión | El acceso abierto al entrar en el panel: dura 8 horas o hasta que se cierra | `AccountSession`, tabla `account_sessions`; cookie `munin_sesion` |
 | Roadmap | La vista con el avance de un plan: `/roadmap` para las 25 tareas de la beta y `/roadmap/cantabria` para las 12 del piloto de Cantabria | `web/app/roadmap/` |

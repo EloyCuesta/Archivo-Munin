@@ -48,14 +48,25 @@ function PanelBody({ check }: { check: SessionCheck }) {
                   <Link href="/panel/partidos">Partidos</Link>
                 </span>
                 <span className={shell.recordLine}>
-                  Crear, corregir y publicar partidos, con la fuente de su nombre y sus siglas.
+                  Crear, corregir y publicar partidos, con la fuente de su nombre y sus siglas y el historial de cada
+                  cambio.
                 </span>
               </li>
               <li>
                 <span className={shell.recordTitle}>
                   <Link href="/panel/personas">Personas</Link>
                 </span>
-                <span className={shell.recordLine}>Crear, corregir y publicar personas, con la fuente de su nombre.</span>
+                <span className={shell.recordLine}>
+                  Crear, corregir y publicar personas, con la fuente de su nombre y el historial de cada cambio.
+                </span>
+              </li>
+              <li>
+                <span className={shell.recordTitle}>
+                  <Link href="/panel/citas">Citas</Link>
+                </span>
+                <span className={shell.recordLine}>
+                  Crear, publicar, corregir y retirar citas, con su fuente y el historial de cada cambio.
+                </span>
               </li>
             </ul>
           </nav>

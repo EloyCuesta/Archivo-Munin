@@ -33,7 +33,8 @@ internal sealed record StatementRow(
     string? Reference,
     bool IsDemo,
     PublicSource Source,
-    IReadOnlyList<PublicTopic> Topics)
+    IReadOnlyList<PublicTopic> Topics,
+    DateTime? CorrectedAt)
 {
     /// <summary>La declaración pública, con el grupo y el partido de su fecha según las pertenencias de su persona.</summary>
     public PublicStatement ToPublic(IEnumerable<CoveredPeriod> periods) => new(
@@ -45,7 +46,8 @@ internal sealed record StatementRow(
         Source,
         Affiliations.On(periods, Affiliations.GroupKind, StatedOn),
         Affiliations.On(periods, Affiliations.PartyKind, StatedOn),
-        Topics);
+        Topics,
+        CorrectedAt is { } corrected ? Dates.MadridDate(corrected) : null);
 }
 
 /// <summary>Las declaraciones que se pueden mostrar y cómo se leen, para la ficha de persona y la búsqueda.</summary>
@@ -82,12 +84,17 @@ internal static class PublishedStatements
                     .ThenBy(t => t.Slug)
                     .Select(t => new PublicTopic(t.Slug, t.Name))
                     .ToList(),
+                // La última corrección desde el panel, si la hubo (D-25). Ni el motivo ni la
+                // cuenta salen de él.
+                CorrectedAt = s.Revisions
+                    .Where(r => r.Action == RevisionAction.Corrected)
+                    .Max(r => (DateTime?)r.CreatedAt),
             })
             .ToListAsync(cancellationToken);
 
         return rows
             .Select(r => new StatementRow(
-                r.Id, r.PersonId, r.Person, r.Text, r.StatedOn, r.Reference, r.IsDemo, r.Source, r.Topics))
+                r.Id, r.PersonId, r.Person, r.Text, r.StatedOn, r.Reference, r.IsDemo, r.Source, r.Topics, r.CorrectedAt))
             .ToList();
     }
 }

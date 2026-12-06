@@ -73,8 +73,8 @@
         {
           "id": "T09",
           "title": "Revisar y publicar declaraciones",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-05"
         }
       ]
     },

@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { directoryCacheTag } from "@/lib/directory-cache";
 import { publishPanelParty, savePanelParty, type PartyInput } from "@/lib/panel-api";
-import { leaveOnFailure, readId, readSource, text } from "../_lib/actions";
+import { leaveOnFailure, readId, readRevision, readSource, text, unchanged } from "../_lib/actions";
 import { partyApiFields, sourceFieldNames } from "../_lib/fields";
 
 /*
@@ -30,11 +30,12 @@ function readParty(formData: FormData): PartyInput {
     slug: text(formData, "enlace"),
     source: readSource(formData),
     reference: text(formData, sourceFieldNames.reference),
+    ...readRevision(formData),
   };
 }
 
 /**
- * «Guardar borrador» o «Guardar cambios». Si el partido está publicado, el cambio sale en la web
+ * «Guardar borrador» o «Guardar corrección». Si el partido está publicado, el cambio sale en la web
  * en la siguiente visita: se invalida la caché del directorio.
  */
 export async function savePartyAction(formData: FormData): Promise<void> {
@@ -43,13 +44,17 @@ export async function savePartyAction(formData: FormData): Promise<void> {
     redirect("/panel/partidos");
   }
   const page = `/panel/partidos/${id}`;
-  const result = await savePanelParty(id, readParty(formData));
+  const input = readParty(formData);
+  const result = await savePanelParty(id, input);
   if (result.kind !== "ok") {
     leaveOnFailure(result, page, partyApiFields);
   }
+  if (unchanged(input.updatedAt ?? "", result.data)) {
+    redirect(`${page}?guardado=sin-cambios`);
+  }
   if (result.data.status === "published") {
     updateTag(directoryCacheTag);
-    redirect(`${page}?guardado=cambios`);
+    redirect(`${page}?guardado=correccion`);
   }
   redirect(`${page}?guardado=borrador`);
 }
@@ -66,7 +71,8 @@ export async function savePartyAndPublishAction(formData: FormData): Promise<voi
     leaveOnFailure(saved, page, partyApiFields);
   }
 
-  const published = await publishPanelParty(id);
+  // Con la versión recién guardada: si otra petición lo cambia entre medias, no se publica.
+  const published = await publishPanelParty(id, saved.data.updatedAt);
   if (published.kind === "invalid") {
     redirect(`${page}?error=publicar-sin-fuente`);
   }

@@ -6,14 +6,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Panel;
 
-/// <summary>Lo que envía el formulario de un partido. Los campos vacíos se guardan vacíos.</summary>
-public sealed record PartyInput(string? Name, string? ShortName, string? Slug, SourceInput? Source, string? Reference);
+/// <summary>
+/// Lo que envía el formulario de un partido. Los campos vacíos se guardan vacíos. <c>reason</c>
+/// explica la corrección de un partido publicado; <c>updatedAt</c> es la versión que leyó el
+/// formulario (D-25).
+/// </summary>
+public sealed record PartyInput(
+    string? Name,
+    string? ShortName,
+    string? Slug,
+    SourceInput? Source,
+    string? Reference,
+    string? Reason = null,
+    string? UpdatedAt = null);
 
 /// <summary>Un partido en la lista del panel, publicado o en borrador.</summary>
 public sealed record PanelPartySummary(
     int Id, string Slug, string Name, string? ShortName, string Status, bool IsDemo, DateTime UpdatedAt);
 
-/// <summary>Un partido en su formulario del panel, con la fuente de su nombre y sus siglas.</summary>
+/// <summary>Un partido en su formulario del panel, con la fuente de su nombre y sus siglas, y su historial.</summary>
 public sealed record PanelParty(
     int Id,
     string Slug,
@@ -23,7 +34,8 @@ public sealed record PanelParty(
     bool IsDemo,
     PanelSource? Source,
     string? Reference,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    IReadOnlyList<PanelRevision> Revisions);
 
 /// <summary>
 /// Las rutas del panel para los partidos (D-24). Como todo lo que no es público, exigen una
@@ -70,7 +82,7 @@ public static class PartiesPanelEndpoints
     private static async Task<IResult> Get(int id, MuninDbContext db, CancellationToken cancellationToken)
     {
         var party = await db.Parties.AsNoTracking().Include(p => p.Source).SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
-        return party is null ? NotFound(id) : Results.Ok(ToPanel(party));
+        return party is null ? NotFound(id) : Results.Ok(await ToPanelAsync(party, db, cancellationToken));
     }
 
     /// <summary>Crea un partido en borrador. Sin slug, lo genera a partir del nombre.</summary>
@@ -79,8 +91,8 @@ public static class PartiesPanelEndpoints
         SaveAsync(new Party { Slug = "", Name = "" }, input, db, user, loggerFactory, cancellationToken);
 
     /// <summary>
-    /// Guarda el partido. Si ya está publicado, el cambio se ve en la web al guardarlo, con las
-    /// mismas comprobaciones, y su enlace no cambia (D-24).
+    /// Guarda el partido. Si ya está publicado, es una corrección: se ve en la web al guardarla,
+    /// con las mismas comprobaciones, exige un motivo y su enlace no cambia (D-24 y D-25).
     /// </summary>
     private static async Task<IResult> Update(
         int id, PartyInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
@@ -91,12 +103,17 @@ public static class PartiesPanelEndpoints
 
     /// <summary>Publica el partido. Hace falta la fuente de su nombre y sus siglas.</summary>
     private static async Task<IResult> Publish(
-        int id, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
+        int id, PublishInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
         var party = await db.Parties.Include(p => p.Source).SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (party is null)
         {
             return NotFound(id);
+        }
+
+        if (DirectoryEditing.CheckVersion(input?.UpdatedAt, party.UpdatedAt, "este partido") is { } stale)
+        {
+            return stale;
         }
 
         if (party.SourceId is null)
@@ -108,7 +125,9 @@ public static class PartiesPanelEndpoints
 
         if (party.Status != PublicationStatus.Published)
         {
+            var before = Revisions.Of(party);
             party.Status = PublicationStatus.Published;
+            Revisions.Add(db, user, party, RevisionAction.Published, Revisions.Changes(before, Revisions.Of(party))!, null);
             try
             {
                 await db.SaveChangesAsync(cancellationToken);
@@ -122,13 +141,18 @@ public static class PartiesPanelEndpoints
                 "Partido {Partido} publicado por la cuenta {Cuenta}.", party.Id, DirectoryEditing.AccountId(user));
         }
 
-        return Results.Ok(ToPanel(party));
+        return Results.Ok(await ToPanelAsync(party, db, cancellationToken));
     }
 
     private static async Task<IResult> SaveAsync(
         Party party, PartyInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
         var isNew = party.Id == 0;
+        if (!isNew && DirectoryEditing.CheckVersion(input?.UpdatedAt, party.UpdatedAt, "este partido") is { } stale)
+        {
+            return stale;
+        }
+
         var published = party.Status == PublicationStatus.Published;
         var others = db.Parties.Where(p => p.Id != party.Id);
         var errors = new FormErrors();
@@ -158,6 +182,7 @@ public static class PartiesPanelEndpoints
         DirectoryEditing.CheckReplacement(errors, party.Source, source);
         var reference = DirectoryEditing.ReadText(
             errors, "reference", input?.Reference, DirectoryEditing.MaxReferenceLength, "La referencia", null);
+        var reason = Revisions.ReadReason(errors, input?.Reason);
         if (!errors.HasAny && published && source is null)
         {
             errors.Add("source", "Un partido publicado necesita la fuente de su nombre y sus siglas: no se puede quitar.");
@@ -168,6 +193,7 @@ public static class PartiesPanelEndpoints
             return errors.ToResult();
         }
 
+        var before = isNew ? null : Revisions.Of(party);
         party.Name = name!;
         party.ShortName = shortName;
         party.Slug = slug.Length > 0
@@ -175,10 +201,30 @@ public static class PartiesPanelEndpoints
             : await DirectoryEditing.FreeSlugAsync(db.Parties.Select(p => p.Slug), party.Name, "partido", cancellationToken);
         party.Source = DirectoryEditing.Resolve(party.Source, source, party.IsDemo);
         party.Reference = party.Source is null ? null : reference;
+
+        var changes = Revisions.Changes(before, Revisions.Of(party));
+        if (changes is null)
+        {
+            // Nada que guardar ni que anotar en el historial.
+            return Results.Ok(await ToPanelAsync(party, db, cancellationToken));
+        }
+
+        if (published && reason is null)
+        {
+            var missing = new FormErrors();
+            missing.Add("reason", "Para corregir un partido publicado hace falta el motivo: queda en el historial.");
+            return missing.ToResult();
+        }
+
         if (isNew)
         {
             db.Parties.Add(party);
         }
+
+        Revisions.Add(
+            db, user, party,
+            isNew ? RevisionAction.Created : published ? RevisionAction.Corrected : RevisionAction.Edited,
+            changes, reason);
 
         try
         {
@@ -199,14 +245,13 @@ public static class PartiesPanelEndpoints
 
         loggerFactory.CreateLogger("Panel.Partidos").LogInformation(
             "Partido {Partido} {Accion} por la cuenta {Cuenta}.",
-            party.Id, isNew ? "creado" : "guardado", DirectoryEditing.AccountId(user));
+            party.Id, isNew ? "creado" : published ? "corregido" : "guardado", DirectoryEditing.AccountId(user));
 
-        return isNew
-            ? Results.Created($"/panel/parties/{party.Id}", ToPanel(party))
-            : Results.Ok(ToPanel(party));
+        var saved = await ToPanelAsync(party, db, cancellationToken);
+        return isNew ? Results.Created($"/panel/parties/{party.Id}", saved) : Results.Ok(saved);
     }
 
-    private static PanelParty ToPanel(Party party) => new(
+    private static async Task<PanelParty> ToPanelAsync(Party party, MuninDbContext db, CancellationToken cancellationToken) => new(
         party.Id,
         party.Slug,
         party.Name,
@@ -215,7 +260,8 @@ public static class PartiesPanelEndpoints
         party.IsDemo,
         PanelSource.From(party.Source),
         party.Reference,
-        SessionAuthentication.AsUtc(party.UpdatedAt));
+        SessionAuthentication.AsUtc(party.UpdatedAt),
+        await Revisions.LoadAsync(db.Revisions.Where(r => r.PartyId == party.Id), cancellationToken));
 
     private static IResult NotFound(int id) => Results.Problem(
         statusCode: StatusCodes.Status404NotFound,
