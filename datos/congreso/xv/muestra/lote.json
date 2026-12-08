@@ -1,0 +1,38 @@
+{
+  "institution": "Congreso de los Diputados",
+  "legislature": {
+    "number": 15,
+    "startsOn": "2023-08-17",
+    "source": {
+      "url": "https://www.congreso.es/webpublica/opendata/diputados/Diput__20261208050125.json",
+      "note": "Columna FECHAINICIOLEGISLATURA de las filas de la «Leg. XV»: 17/08/2023. FECHAFINLEGISLATURA está vacía y LEGISLATURAACTUAL es «S»."
+    }
+  },
+  "accessedOn": "2026-12-08",
+  "note": "Muestra del lote completo, preparada con scripts/muestra-diputados.mjs. Ver LEEME.md.",
+  "files": [
+    {
+      "kind": "active",
+      "path": "DiputadosActivos.json",
+      "url": "https://www.congreso.es/webpublica/opendata/diputados/DiputadosActivos__20261208050006.json",
+      "lastModified": "2026-12-08T04:00:06Z",
+      "note": "La primera fila de cada grupo parlamentario del fichero original (9 de 137), sin la columna BIOGRAFIA. Lo demás, tal cual."
+    },
+    {
+      "kind": "left",
+      "path": "DiputadosDeBaja.json",
+      "url": "https://www.congreso.es/webpublica/opendata/diputados/DiputadosDeBaja__20261208050007.json",
+      "lastModified": "2026-12-08T04:00:07Z",
+      "note": "La primera fila de cada grupo parlamentario del fichero original (9 de 275), sin la columna BIOGRAFIA. Lo demás, tal cual."
+    },
+    {
+      "kind": "search",
+      "path": "BusquedaDiputados.json",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_resource_id=searchDiputados&p_p_cacheability=cacheLevelPage",
+      "method": "POST",
+      "body": "_diputadomodule_idLegislatura=15&_diputadomodule_genero=0&_diputadomodule_grupo=all&_diputadomodule_tipo=2&_diputadomodule_nombre=&_diputadomodule_apellidos=&_diputadomodule_formacion=all&_diputadomodule_filtroProvincias=[]&_diputadomodule_nombreCircunscripcion=",
+      "retrievedAt": "2026-12-08T13:41:42Z",
+      "note": "Las filas del buscador de esos 18 diputados (18 de 412), tal cual."
+    }
+  ]
+}

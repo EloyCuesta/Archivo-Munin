@@ -199,7 +199,14 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 table.HasCheckConstraint("ck_positions_dates", DatesInOrder));
             position.Property(p => p.Title).HasMaxLength(120);
             position.Property(p => p.Reference).HasMaxLength(200);
+            position.Property(p => p.ExternalId).HasMaxLength(40);
+            position.Property(p => p.ElectoralList).HasMaxLength(150);
             position.HasIndex(p => new { p.PersonId, p.StartsOn });
+
+            // El identificador de la institución no se repite en una legislatura: una importación
+            // repetida, o dos a la vez, no pueden dar dos cargos al mismo diputado (D-26). Los
+            // cargos sin identificador (NULL) no chocan entre sí.
+            position.HasIndex(p => new { p.LegislatureId, p.ExternalId }).IsUnique();
 
             position.HasOne(p => p.Person)
                 .WithMany(p => p.Positions)

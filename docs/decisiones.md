@@ -286,13 +286,45 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - La revisión de cargos y pertenencias antes de publicarlas, la validación de solapes y el registro de los cambios de periodo, que `docs/modelo-de-datos.md` situaba en T09, pasan a T10 y T11.
   - Asignar temas desde el panel no entra en T09 («Pendiente»).
 
+## D-26 · Diputados del Congreso por lotes de ficheros oficiales, con el `codParlamentario` como identificador
+*8 dic 2026 · T10*
+- **Contexto.** T10 pide elegir una legislatura según la disponibilidad oficial e importar por comando con el identificador de la institución, la URL y la fecha de consulta, empezando por una muestra reproducible. Los ficheros abiertos de diputados del Congreso no traen identificador. El `codParlamentario` solo está en el buscador de su web. Seguían pendientes las coaliciones, la fecha de comprobación de cada pertenencia y la skill de importación.
+- **Decisión.**
+  - **Legislatura.** La XV, la que los datos abiertos dan como actual (LEGISLATURAACTUAL «S» en el fichero de diputados de todas las legislaturas). La XVI no aparece en ellos. Su inicio sale de ese fichero, que no le da fecha de fin. El razonamiento y las columnas están en `docs/importacion.md`.
+  - **Lote.** Una carpeta con los ficheros de diputados en activo y de baja (JSON), la respuesta del buscador para la legislatura y `lote.json`, que da la URL oficial, la última actualización y la fecha de consulta. `importar-diputados carpeta` lo lee y lo comprueba entero antes de tocar la base, y escribe en una transacción.
+  - **Identificador.** Cada fila de los ficheros se empareja con la del buscador que tiene el mismo nombre, la misma circunscripción y la misma fecha de alta, y toma su `codParlamentario`. Va en `positions.ExternalId`, único con la legislatura: por él, repetir un lote no duplica nada. Una fila que no casa con exactamente una del buscador, o que no dice lo mismo, se rechaza. No se empareja solo por el nombre. En el lote del 8 dic 2026 casan las 412.
+  - **Qué crea.** Por cada fila nueva, una persona en borrador, su cargo («Diputada por Madrid», desde la condición plena hasta la baja), su grupo con sus fechas y una fuente: la ficha del diputado en congreso.es, con un título como el de la página (comprobado en tres fichas) y la fecha de consulta del lote. Esa fuente acredita el nombre, el cargo y el grupo, porque la ficha muestra los tres. Si no existen, crea también la institución, la legislatura y los grupos. Siguen sin fuente en la base, como en D-18: el inicio de la legislatura sale de `legislature.source` en `lote.json`, y los grupos, de los ficheros.
+  - **Formación electoral.** La candidatura, tal como figura en FORMACIONELECTORAL (un partido, una federación o una coalición), se guarda tal cual en el cargo (`positions.ElectoralList`). No es una pertenencia a un partido: no se crean partidos ni se modelan las coaliciones. Resuelve ese «Pendiente» para el Congreso.
+  - **Lo que ya está.** Una fila cuyo `codParlamentario` ya está en la legislatura no se toca. Una persona con el mismo nombre que otra de la base, o que otra fila nueva del lote, no se importa: queda retenida para la revisión de duplicados (T11).
+  - **Muestra.** `datos/congreso/xv/muestra`: de cada fichero, la primera fila de cada grupo (18 diputados) y sin la biografía, que no se importa. `scripts/muestra-diputados.mjs` la rehace desde el lote completo, que no se guarda en el repositorio.
+  - **Capas.** El importador va en `api/ArchivoMunin.Api/Import/`, aparte del panel. Comparte con él las reglas de texto y los enlaces, no los casos de uso: el panel valida un formulario y el importador, un fichero.
+  - **Skill.** No se extrae `importar-fuente-oficial`: el importador solo lee el formato del Congreso. Se valorará en CAN04, con la segunda fuente.
+- **Alternativas.**
+  - Citar el fichero de datos abiertos en lugar de la ficha: su URL lleva la fecha y la hora en que se generó y cambia cada día, así que no sirve para comprobar el dato después.
+  - Una legislatura cerrada, como la XIV, con todas las bajas: no es la actual, y las citas de T12 son de la XV.
+  - Leer cada ficha para tener los grupos anteriores: 412 páginas HTML por lote. Fuera del alcance de T10.
+  - Los ficheros CSV o XML: los mismos datos, y el JSON se lee sin dependencias.
+- **Consecuencias.**
+  - Los ficheros solo traen el grupo actual, o el último de quien causó baja. Una cita anterior a un cambio de grupo sale «Sin dato publicado» hasta que alguien añada el grupo anterior. Tampoco se importa a quién sustituye quien llegó por sustitución; su cargo sí, desde su condición plena.
+  - No se importa ningún partido: la formación electoral va en el cargo y no es una pertenencia. Mientras no se decida de dónde sale el partido de un diputado («Pendiente»), sus citas salen con el partido «Sin dato publicado» y el filtro por partido de la búsqueda no las encuentra (D-20). Es el mismo criterio para todos.
+  - La fecha de consulta de la ficha es la del lote: ese día se descargaron los ficheros abiertos, que dan el cargo y el último grupo de la ficha, no los anteriores. La ficha solo se abrió en tres filas (T10). Por eso una persona importada no se publica hasta que alguien abre su ficha, comprueba el nombre, el cargo y el grupo, y pone a su fuente la fecha de esa comprobación (`docs/fuentes-y-evidencias.md`).
+  - Cada persona importada tiene su propia fuente, así que renovar la consulta de una no alarga las pertenencias de otras (D-18). Para lo importado no hace falta una fecha de comprobación en cada pertenencia.
+  - Un cambio entre dos lotes (una baja, un cambio de grupo o de nombre) no se aplica, porque la fila ya importada no se toca. Tampoco se renueva la fecha de consulta, así que una cita posterior a la del primer lote sale «Sin dato publicado» en el grupo aunque el nuevo lo confirme (D-18). Comparar y revisar los cambios es de T11.
+  - El importador no escribe en el historial (`revisions`), que exige una cuenta del panel. Lo que hizo queda en su salida, y el registro de cada ejecución llega con T11.
+  - Las personas importadas son borradores: no se ven en la web, ni su cargo ni su grupo. No se publican antes de T11, que trae la revisión de cargos y pertenencias antes de publicar (D-18): hoy el panel no los muestra, y al publicar una persona aparecen a la vez, porque no tienen borrador.
+  - El buscador no es un fichero de datos abiertos, sino la respuesta que usa su propia página. Si cambia su formato, el lote no se lee y el comando lo dice.
+  - El orden de las fechas de cada fila se valida al importar: condición plena, grupo y baja, dentro de la legislatura. Lo que D-18 dejaba a la base sigue sin comprobarse en ella.
+
 ## Pendiente
-- Cómo se modelan las coaliciones. T04 no las incluye: se decidirá cuando una fuente las necesite, como muy tarde en T10. Mientras tanto, una coalición no se carga como partido.
-- Si cada pertenencia necesita su propia fecha de comprobación, en lugar de usar la de consulta de su fuente, que es compartida (D-18). Antes de T10, cuando lleguen las pertenencias reales.
-- Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado» (antes de T10).
+- Si cada pertenencia necesita su propia fecha de comprobación, en lugar de la de consulta de su fuente, que es compartida (D-18). Las importadas tienen una fuente por persona (D-26). Queda para cuando el panel edite pertenencias.
+- Cómo se renueva la fecha de consulta de la fuente de una persona importada después de abrir su ficha y comprobarla: el panel no cambia una fuente que ya existe, y no edita cargos ni pertenencias (D-24, D-26). Antes de publicar la primera persona importada.
+- De dónde sale el partido de un diputado importado, con el mismo criterio para todos, y si la web muestra la formación electoral rotulada como tal (D-26). Antes de T12: sin partido, sus citas salen con el partido «Sin dato publicado».
+- Si la web muestra junto a lo importado del Congreso la fecha de la última actualización de los ficheros, que pide su aviso legal. Hoy solo la guarda `lote.json` (D-26). Antes de publicar la primera persona importada.
+- Dar fuente a la institución, las legislaturas y los grupos, que D-18 esperaba de T10. Hoy su origen solo consta en `lote.json` y en D-26, y la URL del fichero de legislaturas cambia cada día. Para el inicio de la XV, una fuente estable sería el Diario de Sesiones de la sesión constitutiva. Cuando la web muestre esos catálogos con su fuente.
+- Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado». En la XV del Congreso todas las filas traen grupo (D-26). Antes de CAN04.
 - Si el directorio se ordena por apellido, lo que exigiría separarlo del nombre en el modelo (D-19). Antes de T12, con los perfiles reales.
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`).
-- Al planificar T10, si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote, para reutilizarla en CAN04.
+- Si se extrae una skill importar-fuente-oficial, con la trazabilidad del origen y la validación del lote. T10 no la extrae (D-26). Al planificar CAN04.
 - Dónde se despliega la preproducción y la beta (T23).
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
 - Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Antes de T12; la fila de T09 no lo incluye (`docs/fuentes-y-evidencias.md`).
@@ -302,5 +334,5 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Cómo se sirve el panel en producción: HTTPS obligatorio para la cookie, la API en modo `Production` (en `Development` responde a un JSON roto con la traza del error) y si la API queda accesible solo desde la web (D-23). En T23.
 - Retirar o borrar un partido o una persona, y qué pasa con sus pertenencias y sus citas (D-24). T09 solo retira citas (D-25).
 - Si los registros de demostración se bloquean en el panel o se les exige conservar «(ficticio)» en el nombre (D-24). Con los roles del panel.
-- Cómo se registra un cambio de denominación de un partido, o de nombre de una persona, para que las citas y pertenencias anteriores conserven el nombre de entonces (D-24). Hoy el panel solo corrige. Antes de T10, cuando lleguen los datos reales.
+- Cómo se registra un cambio de denominación de un partido, o de nombre de una persona, para que las citas y pertenencias anteriores conserven el nombre de entonces (D-24). Hoy el panel solo corrige, y el importador no cambia lo que ya importó (D-26). Con T11, que compara lotes.
 - Pruebas de accesibilidad en la CI con MySQL, la API y `cargar-demo` (D-21), para cubrir las fichas con citas, el formulario, los resultados y el error de fechas de la búsqueda, y las páginas del panel con sesión. Antes de T22.

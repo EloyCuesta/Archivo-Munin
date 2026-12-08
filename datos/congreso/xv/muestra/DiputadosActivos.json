@@ -1,0 +1,83 @@
+[
+  {
+    "NOMBRE": "Abascal Conde, Santiago",
+    "CIRCUNSCRIPCION": "Madrid",
+    "FORMACIONELECTORAL": "VOX",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "16/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario VOX",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "18/08/2023"
+  },
+  {
+    "NOMBRE": "Acedo Reyes, Sofía",
+    "CIRCUNSCRIPCION": "Melilla",
+    "FORMACIONELECTORAL": "PP",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "03/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Popular en el Congreso",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "18/08/2023"
+  },
+  {
+    "NOMBRE": "Aizpurua Arzallus, Mertxe",
+    "CIRCUNSCRIPCION": "Gipuzkoa",
+    "FORMACIONELECTORAL": "EH Bildu",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "14/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Euskal Herria Bildu",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "18/08/2023"
+  },
+  {
+    "NOMBRE": "Alfonso Cendón, Javier",
+    "CIRCUNSCRIPCION": "León",
+    "FORMACIONELECTORAL": "PSOE",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "10/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Socialista",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "28/08/2023"
+  },
+  {
+    "NOMBRE": "Andala Ubbi, Teslem",
+    "CIRCUNSCRIPCION": "Madrid",
+    "FORMACIONELECTORAL": "SUMAR",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "16/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Plurinacional SUMAR",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "28/08/2023"
+  },
+  {
+    "NOMBRE": "Belarra Urteaga, Ione",
+    "CIRCUNSCRIPCION": "Madrid",
+    "FORMACIONELECTORAL": "SUMAR",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "11/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Mixto",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "05/12/2023"
+  },
+  {
+    "NOMBRE": "Cruset Domènech, Josep Maria",
+    "CIRCUNSCRIPCION": "Tarragona",
+    "FORMACIONELECTORAL": "JxCAT-JUNTS",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "10/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Junts per Catalunya",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "28/08/2023"
+  },
+  {
+    "NOMBRE": "Jordà i Roura, Teresa",
+    "CIRCUNSCRIPCION": "Barcelona",
+    "FORMACIONELECTORAL": "ERC",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "10/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Republicano",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "28/08/2023"
+  },
+  {
+    "NOMBRE": "Legarda Uriarte, Mikel",
+    "CIRCUNSCRIPCION": "Araba/Álava",
+    "FORMACIONELECTORAL": "EAJ-PNV",
+    "FECHACONDICIONPLENA": "17/08/2023",
+    "FECHAALTA": "16/08/2023",
+    "GRUPOPARLAMENTARIO": "Grupo Parlamentario Vasco (EAJ-PNV)",
+    "FECHAALTAENGRUPOPARLAMENTARIO": "18/08/2023"
+  }
+]

@@ -84,7 +84,7 @@ public sealed class Position : ITimestamped
     public int LegislatureId { get; set; }
     public Legislature Legislature { get; set; } = null!;
 
-    /// <summary>El cargo tal como lo nombra la fuente, por ejemplo «Diputada».</summary>
+    /// <summary>El cargo tal como lo nombra la fuente, por ejemplo «Diputada por Madrid».</summary>
     public required string Title { get; set; }
 
     /// <summary>Inicio del cargo. Vacío si no consta en la fuente.</summary>
@@ -92,6 +92,20 @@ public sealed class Position : ITimestamped
 
     /// <summary>Fin del cargo. Vacío si la fuente no da fecha de fin.</summary>
     public DateOnly? EndsOn { get; set; }
+
+    /// <summary>
+    /// El identificador que da la institución a este cargo, si viene de una importación: en el
+    /// Congreso, el <c>codParlamentario</c> de la ficha del diputado en esa legislatura (D-26). Es
+    /// único dentro de la legislatura, y una importación reconoce por él lo que ya cargó.
+    /// </summary>
+    public string? ExternalId { get; set; }
+
+    /// <summary>
+    /// La formación electoral (la candidatura) por la que se obtuvo el cargo, tal como figura en
+    /// la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido
+    /// (D-26). Vacía si no consta o si el cargo no es electivo.
+    /// </summary>
+    public string? ElectoralList { get; set; }
 
     public int SourceId { get; set; }
     public Source Source { get; set; } = null!;

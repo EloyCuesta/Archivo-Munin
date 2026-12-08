@@ -13,6 +13,7 @@ Comprueba `git status --short --branch` y respeta los cambios previos. Consulta 
 | `web/` | [Guía web](web/AGENTS.md) y la guía de Next.js pertinente que indica. |
 | Estilos o componentes visibles | Skill `diseno-guion-tebeo`, [Diseño](docs/diseno.md) y `web/app/tokens.css`. |
 | Datos publicables o su presentación | [Fuentes y evidencias](docs/fuentes-y-evidencias.md) y [glosario](docs/glosario.md). |
+| `datos/`, el importador o un lote oficial | [Importación de diputados](docs/importacion.md) y [fuentes y evidencias](docs/fuentes-y-evidencias.md). |
 | Roadmap, script o calendarios | [Roadmap](#roadmap). |
 | Documentación o configuración de agentes | [Mantener la documentación](#mantener-la-documentación). |
 
@@ -58,6 +59,7 @@ Comprueba la aceptación en el navegador, la API o la base, según corresponda. 
 | Ruta, cuerpo o error de la API | `docs/api.md`, rutas de `api/AGENTS.md` y cliente en `web/lib/` |
 | Tabla, columna o migración | `docs/modelo-de-datos.md` |
 | Qué se publica, cómo se cita o un término | `docs/fuentes-y-evidencias.md` o `docs/glosario.md`, según el cambio |
+| Formato de un lote, columnas leídas o comando de importación | `docs/importacion.md` y, si cambia la muestra, `datos/congreso/xv/muestra/LEEME.md` |
 | Colores, tipografía, espacios o componentes | `web/app/tokens.css` y `docs/diseno.md` |
 | Decisión o dependencia | `docs/decisiones.md` |
 | Capas o comunicación web y API | `docs/arquitectura.md` |

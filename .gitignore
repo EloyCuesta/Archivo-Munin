@@ -7,6 +7,9 @@
 /.claude/worktrees/
 /.claude/settings.local.json
 
+# Ficheros oficiales completos de un lote, con biografías: van fuera del repositorio (docs/importacion.md)
+/datos/**/Diputados*__*
+
 # Bloqueo temporal de scripts/roadmap.mjs mientras escribe el JSON
 /web/app/roadmap/**/roadmap.json.lock
 

@@ -1,4 +1,5 @@
 using ArchivoMunin.Api;
+using ArchivoMunin.Api.Import;
 using ArchivoMunin.Api.Panel;
 using ArchivoMunin.Api.Public;
 using Microsoft.EntityFrameworkCore;
@@ -7,14 +8,17 @@ using Microsoft.EntityFrameworkCore;
 // Las variables de entorno que ya existan tienen prioridad sobre el archivo.
 var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.BaseDirectory);
 
-// Dos comandos que aplican las migraciones pendientes, hacen su trabajo y terminan sin servir
-// la API: «cargar-demo» carga la demo y «crear-cuenta nombre» crea una cuenta del panel o
-// cambia su contraseña. Cada uno se queda con sus argumentos y pasa el resto al host.
+// Tres comandos que aplican las migraciones pendientes, hacen su trabajo y terminan sin servir
+// la API: «cargar-demo» carga la demo, «crear-cuenta nombre» crea una cuenta del panel o
+// cambia su contraseña e «importar-diputados carpeta» importa un lote del Congreso (D-26).
+// Cada uno se queda con sus argumentos y pasa el resto al host.
 const string LoadDemoCommand = "cargar-demo";
-var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name ? args[0] : null;
-if (command == CreateAccountCommand.Name && args.Length < 2)
+var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
+    ? args[0]
+    : null;
+if (command is CreateAccountCommand.Name or ImportDeputiesCommand.Name && (args.Length < 2))
 {
-    Console.Error.WriteLine(CreateAccountCommand.Usage);
+    Console.Error.WriteLine(command == CreateAccountCommand.Name ? CreateAccountCommand.Usage : ImportDeputiesCommand.Usage);
     Environment.ExitCode = 1;
     return;
 }
@@ -22,7 +26,7 @@ if (command == CreateAccountCommand.Name && args.Length < 2)
 var builder = WebApplication.CreateBuilder(command switch
 {
     LoadDemoCommand => args[1..],
-    CreateAccountCommand.Name => args[2..],
+    CreateAccountCommand.Name or ImportDeputiesCommand.Name => args[2..],
     _ => args,
 });
 
@@ -72,6 +76,14 @@ if (command == CreateAccountCommand.Name)
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
     Environment.ExitCode = await CreateAccountCommand.RunAsync(db, args[1]);
+    return;
+}
+
+if (command == ImportDeputiesCommand.Name)
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
+    Environment.ExitCode = await ImportDeputiesCommand.RunAsync(db, args[1]);
     return;
 }
 

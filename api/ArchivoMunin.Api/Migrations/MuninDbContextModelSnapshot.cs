@@ -384,8 +384,16 @@ namespace ArchivoMunin.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("ElectoralList")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
                     b.Property<DateTime?>("EndsOn")
                         .HasColumnType("date");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
 
                     b.Property<bool>("IsDemo")
                         .HasColumnType("tinyint(1)");
@@ -416,9 +424,10 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LegislatureId");
-
                     b.HasIndex("SourceId");
+
+                    b.HasIndex("LegislatureId", "ExternalId")
+                        .IsUnique();
 
                     b.HasIndex("PersonId", "StartsOn");
 

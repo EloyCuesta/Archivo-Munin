@@ -85,8 +85,8 @@
         {
           "id": "T10",
           "title": "Importar el listado de diputados",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-08"
         },
         {
           "id": "T11",

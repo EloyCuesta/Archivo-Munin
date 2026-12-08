@@ -8,6 +8,8 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
 | `scripts/roadmap.mjs` | Consulta y actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
+| `datos/` | Muestras de datos oficiales para el importador, con su origen: hoy, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)) |
+| `scripts/muestra-diputados.mjs` | Rehace esa muestra a partir del lote completo |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 
@@ -114,6 +116,7 @@ dotnet tool restore
 | Crear o poner al día las tablas | `dotnet ef database update --project api/ArchivoMunin.Api` |
 | Lo mismo y, además, cargar la demo | `dotnet run --project api/ArchivoMunin.Api -- cargar-demo` |
 | Lo mismo y, además, crear una cuenta del panel o cambiar su contraseña | `dotnet run --project api/ArchivoMunin.Api -- crear-cuenta tu-nombre` |
+| Lo mismo y, además, importar un lote de diputados del Congreso, como borradores ([docs/importacion.md](docs/importacion.md)) | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados datos/congreso/xv/muestra` |
 | Ver qué migraciones están aplicadas | `dotnet ef migrations list --project api/ArchivoMunin.Api` |
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
@@ -173,6 +176,7 @@ En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuan
 | Qué significa cada término | [docs/glosario.md](docs/glosario.md) |
 | Cómo encajan la web, la API y la base | [docs/arquitectura.md](docs/arquitectura.md) |
 | Qué tablas hay y sus reglas | [docs/modelo-de-datos.md](docs/modelo-de-datos.md) |
+| Cómo se importan los diputados del Congreso | [docs/importacion.md](docs/importacion.md) |
 | Colores, tipografía, textos y accesibilidad | [docs/diseno.md](docs/diseno.md) |
 | Cómo se escribe el código y se usa Git | [docs/convenciones.md](docs/convenciones.md) |
 | Qué comprobar durante la implementación y al cerrar | [docs/verificacion.md](docs/verificacion.md) |

@@ -5,18 +5,22 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Término | Qué es en Archivo Munin | En el código |
 | --- | --- | --- |
 | Partido | Organización política que concurre a elecciones con sus siglas | `Party`, tabla `parties` |
-| Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | Aún sin modelar: se decidirá cuando una fuente la necesite («Pendiente» en `docs/decisiones.md`) |
+| Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | No se modela: si es la formación electoral de un cargo, se guarda tal cual en él (D-26) |
+| Formación electoral | La candidatura por la que una persona obtuvo el cargo, tal como figura en la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido | `Position.ElectoralList` |
 | Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | `ParliamentaryGroup`, tabla `parliamentary_groups` |
 | Persona | Alguien con un cargo público que la web documenta | `Person`, tabla `people` |
 | Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | `Position`, tabla `positions` |
 | Institución | Órgano donde se ejerce el cargo: Congreso, más adelante un parlamento autonómico | `Institution`, tabla `institutions` |
 | Legislatura | Periodo entre dos elecciones de una cámara | `Legislature`, tabla `legislatures` |
+| Condición plena | La condición de diputado que adquiere quien fue proclamado electo al cumplir los tres requisitos del artículo 20 del Reglamento del Congreso: presentar la credencial, presentar la declaración de actividades y prometer o jurar acatar la Constitución. Su fecha es el inicio del cargo de un diputado importado | `Position.StartsOn` |
+| Identificador de la institución | El que da la institución a un cargo. En el Congreso, el `codParlamentario` del diputado en una legislatura, que forma la dirección de su ficha | `Position.ExternalId` |
+| Lote de importación | Los ficheros oficiales que se importan juntos, con un `lote.json` que dice de dónde sale cada uno y cuándo se descargó | `importar-diputados`, `api/ArchivoMunin.Api/Import/` |
 | Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas, tal como consta en la fuente oficial del cargo (no la afiliación privada); una persona puede tener varias a lo largo del tiempo | `Membership`, tabla `memberships` |
 | Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe). Una fecha que no consta queda vacía | `StartsOn` y `EndsOn` |
 | Fuente | Documento original del que sale un dato, con su URL | `Source`, tabla `sources` |
 | Referencia | Lugar exacto dentro de la fuente: página, minuto o sección (en un nombre, el número de inscripción o la ficha) | `Statement.Reference`, `Position.Reference`, `Membership.Reference`, `Person.Reference`, `Party.Reference` |
 | Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |
-| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo | `Source.AccessedOn` |
+| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo. En un diputado importado, hasta que alguien abre su ficha, es el día del lote (`docs/fuentes-y-evidencias.md`, «Cargos y pertenencias») | `Source.AccessedOn` |
 | Evidencia | Cualquier dato verificable que respalda algo: una declaración, un voto, un programa | — |
 | Declaración | Una cita literal de una persona, con fecha y fuente. No confundir con la declaración de bienes | `Statement`, tabla `statements` |
 | Intervención | Turno de palabra en una sesión, registrado en el Diario de Sesiones; de ahí salen las citas | — |

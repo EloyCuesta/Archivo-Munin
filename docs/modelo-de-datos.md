@@ -120,15 +120,17 @@ Restricción `ck_legislatures_dates`: el fin no es anterior al inicio.
 | `Id` | int, autoincremental | Clave primaria |
 | `PersonId` | int | Foránea a `people`, `RESTRICT` |
 | `LegislatureId` | int | Foránea a `legislatures`, `RESTRICT`. La institución es la de la legislatura |
-| `Title` | varchar(120) | El cargo como lo nombra la fuente: «Diputada» |
+| `Title` | varchar(120) | El cargo como lo nombra la fuente: «Diputada por Madrid» |
 | `StartsOn` | date, nulo | Inicio; nulo si no consta en la fuente |
 | `EndsOn` | date, nulo | Fin; nulo si la fuente no da fecha de fin |
+| `ExternalId` | varchar(40), nulo | El identificador que da la institución al cargo, si se importó: en el Congreso, el `codParlamentario` del diputado en la legislatura (D-26) |
+| `ElectoralList` | varchar(150), nulo | La formación electoral por la que se obtuvo el cargo, tal como figura en la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido (D-26) |
 | `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
 | `Reference` | varchar(200), nulo | Página, sección o registro dentro de la fuente |
 | `IsDemo` | tinyint(1) | |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
 
-Índices: (`PersonId`, `StartsOn`), `LegislatureId` y `SourceId`. Restricción `ck_positions_dates`: el fin no es anterior al inicio.
+Índices: (`PersonId`, `StartsOn`), `SourceId` y (`LegislatureId`, `ExternalId`), único: un identificador de la institución no se repite en una legislatura, y los cargos sin él (nulo) no chocan. Restricción `ck_positions_dates`: el fin no es anterior al inicio.
 
 ### `memberships` — pertenencias a un partido o a un grupo
 | Columna | Tipo | Notas |
@@ -222,7 +224,8 @@ statements, people, parties 1 ──< revisions >── 1 accounts
 ## Lo que llega después
 | Tarea | Cambio previsto |
 | --- | --- |
-| T10 y T11 | Identificador y URL de origen de los datos importados, lotes de importación. Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente»). Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y periodos fuera de la legislatura, y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas (T09 no los incluye, D-25) |
+| T11 | Lotes con vista previa, revisión y registro de cada ejecución: altas, coincidencias y conflictos, sin pisar las correcciones del panel. Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas (T09 y T10 no los incluyen, D-25 y D-26) |
+| CAN04 | Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente»), si el Parlamento de Cantabria los necesita |
 | CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |
 | T14 y T15 | Programas y posiciones por tema, sobre el catálogo de `topics` |

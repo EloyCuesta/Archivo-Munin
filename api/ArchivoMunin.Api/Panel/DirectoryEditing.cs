@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Globalization;
 using System.Security.Claims;
 using System.Text;
@@ -162,7 +161,7 @@ internal static partial class DirectoryEditing
             return null;
         }
 
-        if (HasHiddenCharacters(text))
+        if (Texts.HasHiddenCharacters(text))
         {
             errors.Add(field, $"{label} no puede llevar saltos de línea, tabuladores ni caracteres invisibles o que cambien el orden del texto.");
             return null;
@@ -379,32 +378,4 @@ internal static partial class DirectoryEditing
         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
         && uri.Host.Length > 0
         && uri.UserInfo.Length == 0;
-
-    /// <summary>
-    /// Si el texto lleva algo que no se ve o que cambia cómo se lee: controles (saltos de línea,
-    /// tabuladores), formato (marcas de dirección como U+202E, espacios de ancho cero),
-    /// separadores de línea y de párrafo, uso privado, caracteres sin asignar o la mitad suelta
-    /// de un par sustituto. Se mira cada carácter Unicode entero, no cada mitad.
-    /// </summary>
-    private static bool HasHiddenCharacters(string text)
-    {
-        for (var i = 0; i < text.Length;)
-        {
-            if (Rune.DecodeFromUtf16(text.AsSpan(i), out var rune, out var used) != OperationStatus.Done)
-            {
-                return true;
-            }
-
-            if (Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.Format
-                or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
-                or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned)
-            {
-                return true;
-            }
-
-            i += used;
-        }
-
-        return false;
-    }
 }

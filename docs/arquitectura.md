@@ -32,7 +32,9 @@ Navegador ──cookie munin_sesion──► web (/panel) ──Authorization: B
 - **Escrituras:** toda ruta de la API exige sesión salvo las públicas, abiertas una a una, y la API no arranca si queda abierta una que escribe (D-23).
 
 ## API por dentro
-Hoy es una sola capa: `Program.cs` declara las rutas y cada una usa `MuninDbContext` directamente. Las que escriben datos (partidos y personas en T08, D-24; citas en T09, D-25) validan y guardan en la propia ruta, con las reglas comunes en `api/ArchivoMunin.Api/Panel/DirectoryEditing.cs` y el historial de cambios en `api/ArchivoMunin.Api/Panel/Revisions.cs`, que se escribe en el mismo guardado que el cambio. T09 mantuvo la capa única (D-25): se volverá a valorar separar casos de uso cuando el importador de T10 y T11 escriba datos fuera del panel.
+Hoy es una sola capa: `Program.cs` declara las rutas y cada una usa `MuninDbContext` directamente. Las que escriben datos (partidos y personas en T08, D-24; citas en T09, D-25) validan y guardan en la propia ruta, con las reglas comunes en `api/ArchivoMunin.Api/Panel/DirectoryEditing.cs` y el historial de cambios en `api/ArchivoMunin.Api/Panel/Revisions.cs`, que se escribe en el mismo guardado que el cambio. T09 mantuvo la capa única (D-25).
+
+Los comandos (`cargar-demo`, `crear-cuenta` e `importar-diputados`) se atienden en `Program.cs` antes de servir la API: aplican las migraciones, hacen su trabajo y terminan. El importador de diputados (T10, D-26) vive en `api/ArchivoMunin.Api/Import/`: lee y comprueba un lote de ficheros oficiales y escribe en una transacción. Comparte con el panel las reglas de texto y los enlaces, no los casos de uso. Se volverá a valorar separarlos cuando T11 compare los lotes con las correcciones del panel.
 
 ## Configuración por entorno
 | Entorno | Web | API | Base |

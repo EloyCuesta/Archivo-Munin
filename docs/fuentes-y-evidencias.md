@@ -14,7 +14,7 @@ Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para 
 | --- | --- | --- |
 | URL | El documento original, no una página que lo cite | Diario de Sesiones en congreso.es |
 | Fecha del hecho | Cuándo se dijo, se votó o se declaró | `StatedOn` de una declaración |
-| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo. Es de la fuente: cambiarla significa que se ha vuelto a comprobar todo lo que la cita | `AccessedOn` de una fuente |
+| Fecha de consulta | Cuándo se abrió la fuente para comprobarlo. Es de la fuente: cambiarla significa que se ha vuelto a comprobar todo lo que la cita. Lo importado del Congreso es la excepción hasta que se comprueba («Cargos y pertenencias») | `AccessedOn` de una fuente |
 | Referencia | Página, minuto o sección dentro de la fuente, cuando existe | «Página 12», «Minuto 01:23:45» |
 
 La fuente es un registro propio (`sources`) que varias evidencias pueden compartir. La referencia va en cada evidencia, porque dos citas del mismo diario están en páginas distintas.
@@ -31,6 +31,8 @@ El nombre se escribe como figura en la fuente. La ficha pública lo muestra bajo
 
 ## Cargos y pertenencias
 Los cargos y las pertenencias a un partido o grupo también guardan su fuente, obligatoria, y su referencia. Su fecha del hecho es su periodo (inicio y fin). Una fecha que no consta en la fuente queda vacía, no se deduce. La pertenencia a un partido es la que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
+
+Los diputados importados del Congreso citan su ficha en congreso.es como fuente de su nombre, su cargo y su grupo (D-26). La fuente lleva un título como el de la página y, como fecha de consulta, el día en que se descargó el lote: los datos salen de los ficheros abiertos, y la ficha no se abre al importar. Por eso una persona importada no se publica hasta que alguien abre su ficha, comprueba en ella el nombre, el cargo y el grupo, y pone a su fuente la fecha de esa comprobación. Tampoco antes de T11, que trae la revisión de cargos y pertenencias (D-18). La formación electoral por la que obtuvieron el escaño se guarda tal cual en el cargo, no como pertenencia a un partido, así que hoy no consta el partido de ningún diputado importado. Cómo se importa: `docs/importacion.md`.
 
 ## Tipos de evidencia
 Son distintos y no se mezclan, ni en los datos ni en la pantalla:
@@ -84,6 +86,7 @@ Se usan siempre con estas mismas palabras.
 - Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros, tampoco en los motivos del historial del panel, que no se editan.
 - Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica.
 - Antes de cargar documentos institucionales se revisan sus condiciones de reutilización. Lo que no se pueda redistribuir no entra en Git.
+- La biografía de los ficheros de diputados del Congreso no se importa ni entra en la muestra del repositorio (D-26).
 
 ## Datos de demostración
 - Son ficticios y se nota: `IsDemo`, la palabra «demo» o «ficticio» en el propio texto y URL bajo `example.org`.
@@ -95,3 +98,5 @@ Cuestiones que el calendario no fija y que decide la persona responsable antes d
 - Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales (antes de T12).
 - Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12). El directorio (`/politicos` y `/partidos`) avisa de que no es una lista completa y enlazará ese criterio cuando exista.
 - Qué criterio escrito se usa para asignar un tema a una cita, qué abarca cada tema, quién lo asigna y en qué tarea (antes de T12: la fila de T09 no lo incluye).
+- De dónde sale el partido de un diputado importado, y si la web muestra la formación electoral rotulada como tal (antes de T12; «Pendiente» en `docs/decisiones.md`).
+- Si la web muestra junto a lo importado del Congreso la fecha de la última actualización de sus ficheros, que pide su aviso legal (antes de publicar la primera persona importada; «Pendiente» en `docs/decisiones.md`).
