@@ -26,7 +26,7 @@ export default async function PanelPeoplePage() {
         <h1>Personas</h1>
         <p className={shell.lead}>
           Todas las personas, publicadas y en borrador. Un borrador no se ve en la web; para publicarlo hace falta la fuente
-          de su nombre.
+          de su nombre y, si tiene un cargo importado del Congreso, que conste la comprobación de su ficha.
         </p>
       </header>
 

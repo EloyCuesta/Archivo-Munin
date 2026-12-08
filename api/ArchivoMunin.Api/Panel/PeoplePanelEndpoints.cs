@@ -95,7 +95,10 @@ public static class PeoplePanelEndpoints
         return person is null ? NotFound(id) : await SaveAsync(person, input, db, user, loggerFactory, cancellationToken);
     }
 
-    /// <summary>Publica la persona. Hace falta la fuente de su nombre.</summary>
+    /// <summary>
+    /// Publica la persona. Hace falta la fuente de su nombre y, si tiene un cargo importado, que
+    /// alguien haya comprobado su ficha (D-27).
+    /// </summary>
     private static async Task<IResult> Publish(
         int id, PublishInput? input, MuninDbContext db, ClaimsPrincipal user, ILoggerFactory loggerFactory, CancellationToken cancellationToken)
     {
@@ -114,6 +117,18 @@ public static class PeoplePanelEndpoints
         {
             var errors = new FormErrors();
             errors.Add("source", "Para publicar una persona hace falta la fuente de su nombre.");
+            return errors.ToResult();
+        }
+
+        // Un cargo importado se ve en la web con la persona: antes, alguien tiene que haber abierto
+        // su ficha y haberla comparado con lo importado (importar-diputados comprobar).
+        if (person.Status != PublicationStatus.Published
+            && await db.Positions.AnyAsync(p => p.PersonId == person.Id && p.ExternalId != null && p.CheckedOn == null, cancellationToken))
+        {
+            var errors = new FormErrors();
+            errors.Add(
+                "positions",
+                "Tiene un cargo importado del Congreso y aún no consta que alguien haya comparado su ficha en congreso.es con lo importado: lo registra quien gestiona la importación, con «importar-diputados comprobar» (docs/importacion.md).");
             return errors.ToResult();
         }
 

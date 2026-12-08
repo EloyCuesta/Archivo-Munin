@@ -60,6 +60,16 @@ export const personApiFields: ReadonlyMap<string, string> = new Map([
   ["reason", revisionFieldNames.reason],
 ]);
 
+/**
+ * Por qué la API no publica una persona, con el código de su aviso: le falta la fuente de su
+ * nombre, o tiene un cargo importado cuya ficha nadie ha comprobado (D-27). No son campos del
+ * formulario; si la API da otro, se avisa como cualquier otro dato que no vale.
+ */
+export const personPublishErrors: ReadonlyMap<string, string> = new Map([
+  ["source", "publicar-sin-fuente"],
+  ["positions", "publicar-sin-comprobar"],
+]);
+
 export const statementApiFields: ReadonlyMap<string, string> = new Map([
   ["personId", statementFieldNames.person],
   ["text", statementFieldNames.text],

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { directoryCacheTag } from "@/lib/directory-cache";
 import { publishPanelPerson, savePanelPerson, type PersonInput } from "@/lib/panel-api";
 import { leaveOnFailure, readId, readRevision, readSource, text, unchanged } from "../_lib/actions";
-import { personApiFields, sourceFieldNames } from "../_lib/fields";
+import { personApiFields, personPublishErrors, sourceFieldNames } from "../_lib/fields";
 
 /*
  * Las acciones de los formularios de personas (D-24), como las de partidos
@@ -59,7 +59,10 @@ export async function savePersonAction(formData: FormData): Promise<void> {
   redirect(`${page}?guardado=borrador`);
 }
 
-/** «Guardar y publicar»: guarda el borrador y, si tiene fuente, lo publica. */
+/**
+ * «Guardar y publicar»: guarda el borrador y lo publica si tiene fuente y, si tiene un cargo
+ * importado, su ficha está comprobada (D-27).
+ */
 export async function savePersonAndPublishAction(formData: FormData): Promise<void> {
   const id = readId(formData);
   if (id === null) {
@@ -74,7 +77,12 @@ export async function savePersonAndPublishAction(formData: FormData): Promise<vo
   // Con la versión recién guardada: si otra petición lo cambia entre medias, no se publica.
   const published = await publishPanelPerson(id, saved.data.updatedAt);
   if (published.kind === "invalid") {
-    redirect(`${page}?error=publicar-sin-fuente`);
+    // La API comprueba de una en una y devuelve la primera que falta: un solo aviso. Si no es
+    // ninguna de estas, se avisa como cualquier otro dato que no vale (abajo).
+    const code = published.fields.map((field) => personPublishErrors.get(field)).find((known) => known !== undefined);
+    if (code !== undefined) {
+      redirect(`${page}?error=${code}`);
+    }
   }
   // Los cambios ya están guardados: estos avisos lo dicen, en lugar de «No se ha guardado nada».
   if (published.kind === "unavailable") {

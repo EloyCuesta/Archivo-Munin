@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -55,6 +56,9 @@ internal sealed class CongressBatch
     // Las longitudes de las columnas donde acaba cada dato: el nombre completo (200), el cargo
     // «Diputada por …» (120), la formación (150) y el grupo (200).
     private const int MaxNameLength = 200;
+
+    // Un nombre de fichero cabe en el origen de cada fila del registro («…, fila N»: 200).
+    private const int MaxFileNameLength = 150;
     private const int MaxConstituencyLength = 100;
     private const int MaxElectoralListLength = 150;
     private const int MaxGroupLength = 200;
@@ -86,11 +90,20 @@ internal sealed class CongressBatch
     /// <summary>Filas del buscador que no casan con ninguna de los ficheros.</summary>
     public required int UnmatchedSearchRows { get; init; }
 
+    /// <summary>
+    /// SHA-256 de <c>lote.json</c> y de los tres ficheros, en ese orden y en hexadecimal: el mismo
+    /// lote da siempre el mismo, y cualquier cambio en un fichero da otro (D-27).
+    /// </summary>
+    public required string Hash { get; init; }
+
     /// <summary>La legislatura en números romanos, como la escribe el Congreso: «XV».</summary>
     public string LegislatureNumeral => Roman(LegislatureNumber);
 
     /// <summary>Su nombre en la base: «XV legislatura».</summary>
-    public string LegislatureName => $"{LegislatureNumeral} legislatura";
+    public string LegislatureName => LegislatureNameOf(LegislatureNumber);
+
+    /// <summary>El nombre en la base de la legislatura con ese número: 15, «XV legislatura».</summary>
+    public static string LegislatureNameOf(int number) => $"{Roman(number)} legislatura";
 
     /// <summary>La ficha del diputado en la web del Congreso: la fuente que se cita de cada uno.</summary>
     public string ProfileUrl(string externalId) =>
@@ -106,6 +119,9 @@ internal sealed class CongressBatch
     /// </summary>
     public static async Task<(CongressBatch? Batch, IReadOnlyList<string> Errors)> ReadAsync(string requestedFolder, DateOnly today)
     {
+        // La huella se calcula con los mismos bytes que se leen, no volviendo a abrir los ficheros:
+        // así describe exactamente lo que se ha clasificado (D-27).
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         if (FindFolder(requestedFolder) is not { } folder)
         {
             return (null, [$"No existe la carpeta «{requestedFolder}», ni desde la carpeta actual ni desde la raíz del repositorio."]);
@@ -117,7 +133,7 @@ internal sealed class CongressBatch
             return (null, [$"Falta {ManifestName}, que dice de dónde sale cada fichero."]);
         }
 
-        var (manifest, manifestError) = await ReadJsonAsync<BatchManifest>(manifestPath, ManifestName, ManifestOptions);
+        var (manifest, manifestError) = await ReadJsonAsync<BatchManifest>(manifestPath, ManifestName, ManifestOptions, hash);
         if (manifest is null)
         {
             return (null, [manifestError ?? $"{ManifestName} está vacío."]);
@@ -165,7 +181,7 @@ internal sealed class CongressBatch
             }
             else if (!IsPlainFileName(file.Path) || !File.Exists(Path.Combine(folder, file.Path)))
             {
-                errors.Add($"{ManifestName}: el fichero «{file.Kind}» tiene que estar en la misma carpeta y «path» ser solo su nombre.");
+                errors.Add($"{ManifestName}: el fichero «{file.Kind}» tiene que estar en la misma carpeta y «path» ser solo su nombre, de hasta {MaxFileNameLength} caracteres.");
             }
             else if (new FileInfo(Path.Combine(folder, file.Path)).Length > MaxFileBytes)
             {
@@ -198,9 +214,9 @@ internal sealed class CongressBatch
         var activeFile = files[ActiveKind];
         var leftFile = files[LeftKind];
         var searchFile = files[SearchKind];
-        var (activeRows, activeError) = await ReadJsonAsync<List<OfficialRow?>>(Path.Combine(folder, activeFile.Path!), activeFile.Path!, OfficialOptions);
-        var (leftRows, leftError) = await ReadJsonAsync<List<OfficialRow?>>(Path.Combine(folder, leftFile.Path!), leftFile.Path!, OfficialOptions);
-        var (search, searchError) = await ReadJsonAsync<SearchResponse>(Path.Combine(folder, searchFile.Path!), searchFile.Path!, OfficialOptions);
+        var (activeRows, activeError) = await ReadJsonAsync<List<OfficialRow?>>(Path.Combine(folder, activeFile.Path!), activeFile.Path!, OfficialOptions, hash);
+        var (leftRows, leftError) = await ReadJsonAsync<List<OfficialRow?>>(Path.Combine(folder, leftFile.Path!), leftFile.Path!, OfficialOptions, hash);
+        var (search, searchError) = await ReadJsonAsync<SearchResponse>(Path.Combine(folder, searchFile.Path!), searchFile.Path!, OfficialOptions, hash);
         errors.AddRange(new[] { activeError, leftError, searchError }.OfType<string>());
         if (search is not null && search.Data is null)
         {
@@ -282,6 +298,7 @@ internal sealed class CongressBatch
             Deputies = deputies,
             Rejected = rejected,
             UnmatchedSearchRows = unkeyed + searchKeys.Count(k => !checker.MatchedKeys.Contains(k.Key)),
+            Hash = Convert.ToHexStringLower(hash.GetHashAndReset()),
         };
 
         return (batch, []);
@@ -345,6 +362,7 @@ internal sealed class CongressBatch
 
     private static bool IsPlainFileName([NotNullWhen(true)] string? path) =>
         !string.IsNullOrWhiteSpace(path)
+        && path.Length <= MaxFileNameLength
         && path == Path.GetFileName(path)
         && path is not ("." or "..")
         && path.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
@@ -362,12 +380,19 @@ internal sealed class CongressBatch
         return tens[number / 10] + units[number % 10];
     }
 
-    private static async Task<(T? Value, string? Error)> ReadJsonAsync<T>(string path, string name, JsonSerializerOptions options)
+    /// <summary>
+    /// Lee un fichero JSON una sola vez y añade sus bytes a <paramref name="hash"/>, la huella del
+    /// lote, en el orden en que se leen: <c>lote.json</c> y los tres ficheros.
+    /// </summary>
+    private static async Task<(T? Value, string? Error)> ReadJsonAsync<T>(
+        string path, string name, JsonSerializerOptions options, IncrementalHash hash)
         where T : class
     {
         try
         {
-            await using var stream = File.OpenRead(path);
+            var bytes = await File.ReadAllBytesAsync(path);
+            hash.AppendData(bytes);
+            using var stream = new MemoryStream(bytes, writable: false);
             var value = await JsonSerializer.DeserializeAsync<T>(stream, options);
             return value is null ? (null, $"{name} está vacío.") : (value, null);
         }

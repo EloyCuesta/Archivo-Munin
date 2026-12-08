@@ -31,6 +31,7 @@ export function EditForm({
   publicPath,
   sourceLegend,
   sourceHint,
+  publishHint = "Publicar lo pone en la web, y hace falta la fuente.",
   saveAction,
   publishAction,
   notices,
@@ -43,6 +44,8 @@ export function EditForm({
   publicPath: string;
   sourceLegend: string;
   sourceHint: string;
+  /** Qué hace falta para publicar, junto a los botones de un borrador. */
+  publishHint?: string;
   saveAction: Action;
   publishAction: Action;
   notices: PageNotices;
@@ -121,7 +124,7 @@ export function EditForm({
             Guardar y publicar
           </button>
           <span id={actionsHintId} className={styles.hint}>
-            Publicar lo pone en la web, y hace falta la fuente.
+            {publishHint}
           </span>
         </div>
       )}

@@ -389,13 +389,15 @@ Un guardado que no cambia nada responde 200 con el registro tal cual: no cambia 
 | --- | --- |
 | 200 | Leído, guardado o publicado. Devuelve el registro como `GET /panel/…/{id}` |
 | 201 | Creado (`POST /panel/parties` o `POST /panel/people`) |
-| 400 | Datos que no valen: `title` «Hay datos que corregir» y, en `errors`, un mensaje por campo (`name`, `fullName`, `shortName`, `slug`, `source`, `source.url`, `source.title`, `source.publisher`, `source.publishedOn`, `source.accessedOn`, `reference`, `reason`, `updatedAt`). No se guarda nada. También el cuerpo que no es JSON, `publish` sin fuente (`errors.source`), una corrección sin motivo (`errors.reason`) y un nombre, unas siglas o un enlace que otra petición ha ocupado a la vez (su campo) |
+| 400 | Datos que no valen: `title` «Hay datos que corregir» y, en `errors`, un mensaje por campo (`name`, `fullName`, `shortName`, `slug`, `source`, `source.url`, `source.title`, `source.publisher`, `source.publishedOn`, `source.accessedOn`, `reference`, `reason`, `updatedAt`). No se guarda nada. También el cuerpo que no es JSON, `publish` sin fuente (`errors.source`), el `publish` de una persona con un cargo importado cuya ficha nadie ha comprobado (`errors.positions`), una corrección sin motivo (`errors.reason`) y un nombre, unas siglas o un enlace que otra petición ha ocupado a la vez (su campo) |
 | 409 | Otra petición ha cambiado el registro desde que el formulario lo leyó (el `updatedAt` enviado ya no es el de la base) o mientras se guardaba; por ejemplo, lo ha publicado. No se guarda nada: hay que volver a leerlo. `UpdatedAt` es el control de concurrencia (D-24 y D-25) |
 | 413 | Un cuerpo de más de 64 KB |
 | 401 | Sin sesión (ver «Autenticación») |
 | 404 | No hay ningún registro con ese `id` |
 
 Un registro publicado no puede quedarse sin fuente (`errors.source`). La base también lo impide (`ck_parties_published_has_source` y `ck_people_published_has_source`).
+
+Una persona con un cargo importado del Congreso no se publica hasta que alguien abre la ficha de ese cargo, la compara con lo importado y lo registra con `importar-diputados comprobar` (`errors.positions`; [la importación](importacion.md), D-27). Lo comprueba la API, no la base, y solo al publicar: una persona ya publicada no deja de estarlo.
 
 ### Panel: citas
 Las rutas con las que el panel crea, publica, corrige y retira citas (D-25). Todas exigen sesión. Leen y escriben las citas en cualquier estado: `draft`, `published` o `retired`.

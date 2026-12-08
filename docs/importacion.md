@@ -1,6 +1,6 @@
 # Importación de diputados del Congreso
 
-Cómo entran en el archivo los diputados del Congreso: de qué legislatura y de qué ficheros, qué se lee de cada uno y qué se guarda (T10, D-26 en `docs/decisiones.md`). Cómo se cita lo importado está en [fuentes y evidencias](fuentes-y-evidencias.md).
+Cómo entran en el archivo los diputados del Congreso: de qué legislatura y de qué ficheros, qué se lee de cada uno, cómo se revisa un lote antes de aplicarlo y qué se guarda (T10 y T11, D-26 y D-27 en `docs/decisiones.md`). Cómo se cita lo importado está en [fuentes y evidencias](fuentes-y-evidencias.md).
 
 ## Legislatura
 
@@ -55,28 +55,81 @@ Una carpeta con los tres ficheros y `lote.json`, que dice de dónde sale cada un
 | --- | --- |
 | `institution` | «Congreso de los Diputados»: el comando solo lee ese formato |
 | `legislature` | Su número, su inicio (AAAA-MM-DD) y de dónde sale el inicio (`source.url` y una nota) |
-| `accessedOn` | El día en que se descargaron los ficheros. Es la fecha de consulta de las fuentes que se crean, aunque la ficha no se abra al importar (ver «Qué se guarda») |
-| `files` | Cada fichero: `kind` (`active`, `left` o `search`), `path` (su nombre en la carpeta), `url` (la oficial) y, si constan, `lastModified` (su última actualización), `retrievedAt`, `method`, `body` y `note` |
+| `accessedOn` | El día en que se descargaron los ficheros. Es la fecha de consulta de las fuentes que se crean, aunque la ficha no se abra al importar, hasta que alguien la compruebe (ver «Comprobar la ficha») |
+| `files` | Cada fichero: `kind` (`active`, `left` o `search`), `path` (su nombre en la carpeta, de hasta 150 caracteres), `url` (la oficial) y, si constan, `lastModified` (su última actualización), `retrievedAt`, `method`, `body` y `note` |
 
 Un campo desconocido en `lote.json`, un fichero que falta o una URL que no es de `https://www.congreso.es` paran el lote entero.
 
-## Importar
+## Revisar e importar un lote
+
+Un lote se importa en pasos separados (D-27): la vista previa no cambia ningún dato, las decisiones resuelven los posibles duplicados y la aplicación crea solo lo que se revisó.
 
 ```bash
-dotnet run --project api/ArchivoMunin.Api -- importar-diputados datos/congreso/xv/muestra
+# 1. Vista previa: clasifica cada fila frente a la base y da su número.
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados vista-previa datos/congreso/xv/muestra
+# 2. Decisiones: una por cada retenida, en esa vista previa.
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados decidir número-de-vista-previa codParlamentario misma-persona enlace-de-la-persona
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados decidir número-de-vista-previa codParlamentario otra-persona
+# 3. Aplicación de esa vista previa.
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados aplicar datos/congreso/xv/muestra número-de-vista-previa
 ```
 
-La carpeta se busca desde la carpeta actual y, si no está, desde la raíz del repositorio, porque `dotnet run` arranca la API en la carpeta del proyecto. El comando aplica las migraciones pendientes, lee y comprueba el lote entero antes de tocar la base y escribe todo en una transacción. Para usar otra base, pon `MYSQL_DATABASE` en el entorno (consulta la [configuración](../README.md#configuración)).
+La carpeta se busca desde la carpeta actual y, si no está, desde la raíz del repositorio, porque `dotnet run` arranca la API en la carpeta del proyecto. Cada orden aplica antes las migraciones pendientes. Para usar otra base, pon `MYSQL_DATABASE` en el entorno o como argumento después de la orden (`--MYSQL_DATABASE=nombre`): lo que empieza por «--» es del host (consulta la [configuración](../README.md#configuración)).
 
-| Código de salida | Qué pasó |
+### Vista previa
+
+Lee y comprueba el lote entero, y clasifica cada fila:
+
+| Clase | Cuándo | Al aplicar |
+| --- | --- | --- |
+| Alta | Su `codParlamentario` no está en la legislatura y nadie de la base tiene su nombre | Se crea en borrador |
+| Coincidencia | Ya importada, y la base dice lo mismo: nombre, cargo, formación electoral, inicio y fin del cargo, grupo y sus fechas | Nada |
+| Conflicto | Ya importada, y la base dice otra cosa: un cambio oficial entre dos lotes o una corrección del panel. La salida da cada campo, los dos valores y, si el nombre se cambió en el panel, lo dice | Nada: la base conserva lo suyo |
+| Retenida | Una persona de la base, u otra fila nueva del lote, tiene su nombre, sin distinguir tildes ni mayúsculas. No se empareja solo por el nombre | Lo que decida la revisión; sin decisión, nada |
+| Rechazada | Tiene algún problema («Cuándo se rechaza una fila») | Nada |
+
+La vista previa dice también si faltan en la base la institución, la legislatura o algún grupo, que se crean al aplicar si se importa alguna fila. Solo escribe en el registro de importaciones.
+
+### Decidir las retenidas
+
+Cada retenida espera una decisión, que se guarda en la vista previa y se puede cambiar antes de aplicarla. Cada decisión queda además en el registro, también la que no se guarda:
+- `misma-persona enlace-de-la-persona`: la fila es de esa persona, que tiene que llamarse exactamente igual que en la ficha, con las mismas tildes y mayúsculas (si solo difiere en eso, corrige antes su nombre en el panel y vuelve a decidir), estar en borrador, no ser de la demo ni tener ya un cargo importado en la legislatura. Al aplicar, se le añaden el cargo y el grupo, con la ficha como fuente; su nombre y la fuente de su nombre no cambian.
+- `otra-persona`: es otra persona con el mismo nombre. Al aplicar, se da de alta aparte, con otro enlace.
+
+Una persona ya publicada no se une a una fila importada: su cargo y su grupo se verían antes de comprobar la ficha. Esa fila se queda sin decidir y sin importar.
+
+### Aplicación
+
+Aplica la vista previa si no se ha aplicado ya, si el lote es el mismo (la huella SHA-256 de `lote.json` y de los tres ficheros) y si la base da a cada fila la misma clase, frente a la misma persona. Si no, no hace nada y pide otra vista previa; tampoco si, mientras aplica, el panel cambia una persona a la que se añade un cargo. Crea las altas y las retenidas decididas en una transacción, y nunca cambia lo que ya estaba: un conflicto se queda como está y sigue saliendo en cada vista previa mientras la base y el lote no coincidan. Si la base tiene razón (un cambio deliberado en el panel), no desaparece; un cambio oficial de nombre, cargo o grupo entre dos lotes aún no tiene cómo aplicarse («Pendiente» en `docs/decisiones.md`).
+
+| Código de salida | Vista previa y aplicación |
 | --- | --- |
-| 0 | Todo el lote está en la base: importado ahora o antes |
-| 2 | Se ha importado lo válido y hay filas rechazadas o retenidas por posible duplicado: la salida dice cuáles y por qué |
-| 1 | No se ha importado nada: el lote no se puede leer, no tiene filas válidas, la legislatura ya está con otro inicio o otra escritura chocó con la importación. Las migraciones pendientes sí quedan aplicadas |
+| 0 | No queda nada por revisar |
+| 2 | Quedan conflictos, retenidas sin decidir o rechazadas: la salida dice cuáles y por qué. En la aplicación, lo demás ya está creado |
+| 1 | No se ha hecho nada: el lote no se puede leer, no encaja con la base (la legislatura ya está con otro inicio), la vista previa no vale o la base ha cambiado. Las migraciones pendientes sí quedan aplicadas |
+
+`decidir` y `comprobar` devuelven 0 si han hecho lo pedido y 1 si no.
+
+### Registro de importaciones
+
+Cada vista previa, decisión, aplicación y comprobación con fecha queda en `import_runs`, también la que no hizo nada, con el motivo; `comprobar` sin fecha solo muestra y no queda. Cada fila, con su clase y su detalle, queda en `import_run_items` (`docs/modelo-de-datos.md`). El importador no escribe en el historial de cambios del panel, que exige una cuenta, y el registro no guarda quién ejecutó la orden («Pendiente» en `docs/decisiones.md`).
+
+### Comprobar la ficha
+
+```bash
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados comprobar 15 codParlamentario
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados comprobar 15 codParlamentario AAAA-MM-DD
+```
+
+Sin fecha, muestra la dirección de la ficha y lo importado: nombre, cargo, formación electoral y grupo, con sus fechas. Quien abre la ficha y ve que coincide registra la comprobación con la fecha en que la abrió, que no puede ser posterior a hoy ni anterior a la consulta que ya consta. Si no coincide, no registra nada: la diferencia queda pendiente, como un conflicto. El comando no abre la ficha: la comprobación la hace una persona.
+
+Antes de registrarla, el comando revisa lo que D-18 dejaba para la revisión (que ningún otro registro cite esa fuente, que las pertenencias de la persona no se solapen y que su grupo no se salga de la legislatura) y que la última vista previa que trae ese cargo no dé un conflicto. La fecha pasa a ser la de consulta de la fuente de la ficha, que en una persona creada por el importador es también la de su nombre, y queda en `positions.CheckedOn`. También cambia la versión de la persona: un formulario del panel abierto antes no la pisa, sino que avisa de que ha cambiado. En una persona ya publicada, la nueva fecha se ve en la web en cuanto se registra, sin motivo ni historial: es la excepción a la regla de las correcciones (D-27).
+
+La comprobación es necesaria para publicar a la persona, pero no suficiente: antes de publicar la primera persona importada hay que decidir cómo muestra la web la fecha de última actualización que pide el aviso legal (ver «Condiciones de reutilización»).
 
 ### Cuándo se rechaza una fila
 
-Una fila rechazada no deja nada en la base. La salida da su fichero, su número de fila y cada problema:
+Una fila rechazada no se importa: solo queda en el registro. La salida da su fichero, su número de fila y cada problema:
 - falta NOMBRE, CIRCUNSCRIPCION, FECHACONDICIONPLENA o FECHAALTA, o NOMBRE no tiene la forma «Apellidos, Nombre»;
 - un texto lleva saltos de línea, tabuladores o caracteres invisibles, o no cabe en su columna;
 - una fecha no es DD/MM/AAAA, es posterior a `accessedOn` o el orden no cuadra: condición plena antes del inicio de la legislatura, baja antes de la condición plena, alta en el grupo antes de la condición plena, o baja en el grupo antes del alta en el grupo o después de la baja;
@@ -92,12 +145,12 @@ Una fila rechazada no deja nada en la base. La salida da su fichero, su número 
 | Persona, en borrador | «Nombre Apellidos» de NOMBRE. El enlace se propone a partir del nombre, como en el panel |
 | Cargo | «Diputado por …» o «Diputada por …», desde la condición plena hasta la baja, con el `codParlamentario` (`ExternalId`) y la formación electoral (`ElectoralList`) |
 | Pertenencia al grupo | El grupo del fichero, con sus fechas de alta y baja |
-| Fuente | La ficha del diputado en congreso.es, con un título como el de la página (comprobado en tres fichas), «Congreso de los Diputados» como editor y `accessedOn` como fecha de consulta: la ficha no se abre al importar. Acredita el nombre, el cargo y el grupo |
+| Fuente | La ficha del diputado en congreso.es, con un título como el de la página (comprobado en tres fichas), «Congreso de los Diputados» como editor y `accessedOn` como fecha de consulta, hasta que `comprobar` la renueva: la ficha no se abre al importar. Acredita el nombre, el cargo y el grupo |
 | Institución, legislatura y grupos | Se crean si no existen, sin fuente en la base (D-18): el inicio de la legislatura sale de `legislature.source` en `lote.json`, y los grupos, de los ficheros |
 
-Una persona importada no se publica hasta que alguien abre su ficha, comprueba el nombre, el cargo y el grupo, y pone a su fuente la fecha de esa comprobación, ni antes de la revisión de T11 ([fuentes y evidencias](fuentes-y-evidencias.md#cargos-y-pertenencias)).
+La API no publica a una persona con un cargo importado sin la comprobación de su ficha («Comprobar la ficha»), y el panel lo avisa al publicar.
 
-Al repetir un lote, una fila cuyo `codParlamentario` ya está en la legislatura no se toca. Una persona con el mismo nombre que otra de la base, o que otra fila nueva del lote, no se importa: queda retenida como posible duplicado.
+Al repetir un lote, una fila cuyo `codParlamentario` ya está en la legislatura no se toca: es una coincidencia o un conflicto. Una persona con el mismo nombre que otra de la base, o que otra fila nueva del lote, queda retenida hasta que se decida.
 
 ## Límites
 
@@ -105,8 +158,7 @@ Al repetir un lote, una fila cuyo `codParlamentario` ya está en la legislatura 
 - No se importa ningún partido: la formación electoral va en el cargo y no es una pertenencia (D-26). Hasta que se decida de dónde sale el partido, en las citas de estas personas el partido sale «Sin dato publicado», y el filtro por partido de la búsqueda no las encuentra.
 - No se importa a quién sustituye quien llegó por sustitución; su cargo sí, desde su condición plena. Tampoco la biografía.
 - Se guarda un cargo por `codParlamentario` y legislatura. Si alguien se fuera y volviera con el mismo identificador, sus filas se rechazarían para revisarlas a mano. En el lote de la XV del 8 dic 2026 ningún nombre se repite entre las 412 filas.
-- Un cambio entre dos lotes (una baja, un cambio de grupo o de nombre) no se aplica: la fila ya importada no se toca. Tampoco se renueva la fecha de consulta: una cita posterior a la del primer lote sale «Sin dato publicado» en el grupo aunque el nuevo lote lo confirme (D-18). Comparar lotes y revisar los cambios es de T11.
-- El importador no escribe en el historial de cambios, que es del panel y exige una cuenta. Lo que hizo queda en su salida. El registro de cada ejecución llega con T11.
+- Un cambio entre dos lotes (una baja, un cambio de grupo o de nombre) sale como conflicto y no se aplica, y cómo se registra está pendiente («Pendiente» en `docs/decisiones.md`): el panel no edita cargos ni pertenencias, y corregir un nombre no es registrar un cambio de nombre (D-24). Mientras dure el conflicto, `comprobar` no registra la ficha de ese cargo. Un lote nuevo tampoco renueva la fecha de consulta; la renueva `comprobar`, tras abrir la ficha.
 - El buscador no es un fichero de datos abiertos, sino la respuesta que usa la propia página. Si cambia su formato, el lote no se lee y el comando lo dice.
 
 ## La muestra
@@ -121,4 +173,4 @@ El lote completo se prepara igual que la muestra, con los ficheros tal como se d
 
 ## Condiciones de reutilización
 
-El [aviso legal del Congreso](https://www.congreso.es/es/cem/aviso-legal) permite reutilizar la información de su web con cinco condiciones: no alterar su contenido, no desnaturalizar su sentido, citar la fuente, mencionar la fecha de la última actualización y hacer un uso diligente. El importador copia los valores tal cual, salvo el orden del nombre, que pasa a «Nombre Apellidos» como en la ficha. La muestra declara qué filas toma y qué columna quita, y cada dato importado cita la ficha oficial. La última actualización de cada fichero queda en `lote.json`; la base no la guarda, y si la web debe mostrarla está en «Pendiente» (D-26).
+El [aviso legal del Congreso](https://www.congreso.es/es/cem/aviso-legal) permite reutilizar la información de su web con cinco condiciones: no alterar su contenido, no desnaturalizar su sentido, citar la fuente, mencionar la fecha de la última actualización y hacer un uso diligente. El importador copia los valores tal cual, salvo el orden del nombre, que pasa a «Nombre Apellidos» como en la ficha. La muestra declara qué filas toma y qué columna quita, y cada dato importado cita la ficha oficial. La última actualización de cada fichero queda en `lote.json`; la base no la guarda, y si la web debe mostrarla está en «Pendiente» (D-26). Hasta decidirlo, no se publica ninguna persona importada, aunque su ficha esté comprobada.

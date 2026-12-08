@@ -96,6 +96,117 @@ namespace ArchivoMunin.Api.Migrations
                     b.ToTable("account_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRun", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("AccessedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("BatchHash")
+                        .HasColumnType("char(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ExitCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Folder")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int?>("LegislatureNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PreviewRunId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PreviewRunId");
+
+                    b.ToTable("import_runs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_import_runs_exit_code", "`ExitCode` IN (0, 1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRunItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Decision")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int?>("DecisionPersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int?>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RunId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecisionPersonId");
+
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("RunId", "ExternalId");
+
+                    b.ToTable("import_run_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_import_run_items_decision", "`Decision` IS NULL OR `Outcome` = 'Held'");
+
+                            t.HasCheckConstraint("ck_import_run_items_decision_person", "(COALESCE(`Decision`, '') = 'SamePerson') = (`DecisionPersonId` IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
                 {
                     b.Property<int>("Id")
@@ -381,6 +492,9 @@ namespace ArchivoMunin.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("CheckedOn")
+                        .HasColumnType("date");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -433,6 +547,8 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.ToTable("positions", null, t =>
                         {
+                            t.HasCheckConstraint("ck_positions_checked_imported", "`CheckedOn` IS NULL OR `ExternalId` IS NOT NULL");
+
                             t.HasCheckConstraint("ck_positions_dates", "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`");
                         });
                 });
@@ -672,6 +788,41 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRun", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.ImportRun", "PreviewRun")
+                        .WithMany()
+                        .HasForeignKey("PreviewRunId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("PreviewRun");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRunItem", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "DecisionPerson")
+                        .WithMany()
+                        .HasForeignKey("DecisionPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.ImportRun", "Run")
+                        .WithMany("Items")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DecisionPerson");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Run");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Institution", "Institution")
@@ -842,6 +993,11 @@ namespace ArchivoMunin.Api.Migrations
             modelBuilder.Entity("ArchivoMunin.Api.Model.Account", b =>
                 {
                     b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRun", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>

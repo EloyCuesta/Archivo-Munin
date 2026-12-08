@@ -86,6 +86,7 @@ export default async function PanelPersonPage({ params, searchParams }: PageProp
         publicPath="/politicos"
         sourceLegend="Fuente del nombre"
         sourceHint="La ficha oficial de su cargo en la institución o el BOE. Para publicar hacen falta la URL, el título y la fecha de consulta."
+        publishHint="Publicar lo pone en la web. Hace falta la fuente y, si tiene un cargo importado del Congreso, que conste la comprobación de su ficha en congreso.es."
         saveAction={savePersonAction}
         publishAction={savePersonAndPublishAction}
         notices={notices}

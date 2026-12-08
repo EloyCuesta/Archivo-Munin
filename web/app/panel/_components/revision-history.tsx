@@ -148,8 +148,8 @@ export function RevisionHistory({
       <h2 id={headingId}>Historial de cambios</h2>
       {revisions.length === 0 ? (
         <p className={shell.empty}>
-          No hay cambios registrados. El historial recoge lo que se hace en el panel desde que existe; lo anterior y la
-          carga de la demo no quedan en él.
+          No hay cambios registrados. El historial recoge lo que se hace en el panel desde que existe; lo anterior, la
+          carga de la demo y las importaciones del Congreso no quedan en él.
         </p>
       ) : (
         <>

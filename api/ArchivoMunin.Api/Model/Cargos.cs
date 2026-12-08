@@ -107,6 +107,13 @@ public sealed class Position : ITimestamped
     /// </summary>
     public string? ElectoralList { get; set; }
 
+    /// <summary>
+    /// En un cargo importado, el último día en que alguien abrió su ficha y la comparó con lo
+    /// importado (<c>importar-diputados comprobar</c>, D-27). Vacío hasta entonces: la persona no
+    /// se puede publicar.
+    /// </summary>
+    public DateOnly? CheckedOn { get; set; }
+
     public int SourceId { get; set; }
     public Source Source { get; set; } = null!;
 

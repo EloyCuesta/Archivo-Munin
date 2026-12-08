@@ -29,6 +29,8 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<AccountSession> AccountSessions => Set<AccountSession>();
     public DbSet<Revision> Revisions => Set<Revision>();
+    public DbSet<ImportRun> ImportRuns => Set<ImportRun>();
+    public DbSet<ImportRunItem> ImportRunItems => Set<ImportRunItem>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -196,7 +198,12 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
         modelBuilder.Entity<Position>(position =>
         {
             position.ToTable("positions", table =>
-                table.HasCheckConstraint("ck_positions_dates", DatesInOrder));
+            {
+                table.HasCheckConstraint("ck_positions_dates", DatesInOrder);
+
+                // Solo se comprueba la ficha de un cargo importado (D-27).
+                table.HasCheckConstraint("ck_positions_checked_imported", "`CheckedOn` IS NULL OR `ExternalId` IS NOT NULL");
+            });
             position.Property(p => p.Title).HasMaxLength(120);
             position.Property(p => p.Reference).HasMaxLength(200);
             position.Property(p => p.ExternalId).HasMaxLength(40);
@@ -318,6 +325,57 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             revision.HasOne(r => r.Account)
                 .WithMany()
                 .HasForeignKey(r => r.AccountId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // El registro de las importaciones (D-27): cada ejecución y cómo quedó cada fila.
+        modelBuilder.Entity<ImportRun>(run =>
+        {
+            // 0, nada pendiente; 2, filas por revisar o sin importar; 1, no se hizo nada.
+            run.ToTable("import_runs", table =>
+                table.HasCheckConstraint("ck_import_runs_exit_code", "`ExitCode` IN (0, 1, 2)"));
+            run.Property(r => r.Action).HasConversion<string>().HasMaxLength(20);
+            run.Property(r => r.Folder).HasMaxLength(500);
+            run.Property(r => r.BatchHash).HasColumnType("char(64)");
+            run.Property(r => r.Error).HasColumnType("text");
+
+            run.HasOne(r => r.PreviewRun)
+                .WithMany()
+                .HasForeignKey(r => r.PreviewRunId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ImportRunItem>(item =>
+        {
+            item.ToTable("import_run_items", table =>
+            {
+                // Solo se decide sobre una fila retenida, y la persona elegida va solo con «la misma persona».
+                table.HasCheckConstraint("ck_import_run_items_decision", "`Decision` IS NULL OR `Outcome` = 'Held'");
+                table.HasCheckConstraint(
+                    "ck_import_run_items_decision_person",
+                    "(COALESCE(`Decision`, '') = 'SamePerson') = (`DecisionPersonId` IS NOT NULL)");
+            });
+            item.Property(i => i.Origin).HasMaxLength(200);
+            item.Property(i => i.ExternalId).HasMaxLength(40);
+            item.Property(i => i.Name).HasMaxLength(200);
+            item.Property(i => i.Outcome).HasConversion<string>().HasMaxLength(20);
+            item.Property(i => i.Detail).HasColumnType("text");
+            item.Property(i => i.Decision).HasConversion<string>().HasMaxLength(20);
+            item.HasIndex(i => new { i.RunId, i.ExternalId });
+
+            item.HasOne(i => i.Run)
+                .WithMany(r => r.Items)
+                .HasForeignKey(i => i.RunId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            item.HasOne(i => i.Person)
+                .WithMany()
+                .HasForeignKey(i => i.PersonId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            item.HasOne(i => i.DecisionPerson)
+                .WithMany()
+                .HasForeignKey(i => i.DecisionPersonId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

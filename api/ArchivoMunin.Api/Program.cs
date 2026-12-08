@@ -10,13 +10,16 @@ var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.Base
 
 // Tres comandos que aplican las migraciones pendientes, hacen su trabajo y terminan sin servir
 // la API: «cargar-demo» carga la demo, «crear-cuenta nombre» crea una cuenta del panel o
-// cambia su contraseña e «importar-diputados carpeta» importa un lote del Congreso (D-26).
-// Cada uno se queda con sus argumentos y pasa el resto al host.
+// cambia su contraseña e «importar-diputados orden …» revisa e importa un lote del Congreso
+// (D-26, D-27). Cada uno se queda con sus argumentos y pasa el resto al host: los de
+// «importar-diputados» llegan hasta el primero que empieza por «--».
 const string LoadDemoCommand = "cargar-demo";
 var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
     ? args[0]
     : null;
-if (command is CreateAccountCommand.Name or ImportDeputiesCommand.Name && (args.Length < 2))
+string[] importArguments = command == ImportDeputiesCommand.Name ? ImportDeputiesCommand.OwnArguments(args) : [];
+if ((command == CreateAccountCommand.Name && args.Length < 2)
+    || (command == ImportDeputiesCommand.Name && !ImportDeputiesCommand.IsValid(importArguments)))
 {
     Console.Error.WriteLine(command == CreateAccountCommand.Name ? CreateAccountCommand.Usage : ImportDeputiesCommand.Usage);
     Environment.ExitCode = 1;
@@ -26,7 +29,8 @@ if (command is CreateAccountCommand.Name or ImportDeputiesCommand.Name && (args.
 var builder = WebApplication.CreateBuilder(command switch
 {
     LoadDemoCommand => args[1..],
-    CreateAccountCommand.Name or ImportDeputiesCommand.Name => args[2..],
+    CreateAccountCommand.Name => args[2..],
+    ImportDeputiesCommand.Name => args[(1 + importArguments.Length)..],
     _ => args,
 });
 
@@ -83,7 +87,7 @@ if (command == ImportDeputiesCommand.Name)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
-    Environment.ExitCode = await ImportDeputiesCommand.RunAsync(db, args[1]);
+    Environment.ExitCode = await ImportDeputiesCommand.RunAsync(db, importArguments);
     return;
 }
 

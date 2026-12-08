@@ -125,12 +125,15 @@ Restricción `ck_legislatures_dates`: el fin no es anterior al inicio.
 | `EndsOn` | date, nulo | Fin; nulo si la fuente no da fecha de fin |
 | `ExternalId` | varchar(40), nulo | El identificador que da la institución al cargo, si se importó: en el Congreso, el `codParlamentario` del diputado en la legislatura (D-26) |
 | `ElectoralList` | varchar(150), nulo | La formación electoral por la que se obtuvo el cargo, tal como figura en la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido (D-26) |
+| `CheckedOn` | date, nulo | En un cargo importado, el último día en que alguien abrió su ficha y la comparó con lo importado (`importar-diputados comprobar`). Nulo hasta entonces: la API no publica a la persona (D-27) |
 | `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
 | `Reference` | varchar(200), nulo | Página, sección o registro dentro de la fuente |
 | `IsDemo` | tinyint(1) | |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
 
-Índices: (`PersonId`, `StartsOn`), `SourceId` y (`LegislatureId`, `ExternalId`), único: un identificador de la institución no se repite en una legislatura, y los cargos sin él (nulo) no chocan. Restricción `ck_positions_dates`: el fin no es anterior al inicio.
+Índices: (`PersonId`, `StartsOn`), `SourceId` y (`LegislatureId`, `ExternalId`), único: un identificador de la institución no se repite en una legislatura, y los cargos sin él (nulo) no chocan. Restricciones:
+- `ck_positions_dates`: el fin no es anterior al inicio.
+- `ck_positions_checked_imported`: solo un cargo importado (con `ExternalId`) tiene `CheckedOn`.
 
 ### `memberships` — pertenencias a un partido o a un grupo
 | Columna | Tipo | Notas |
@@ -200,6 +203,43 @@ Cada cambio que el panel guarda en una cita, una persona o un partido (D-25). No
 
 `cargar-demo` borra las entradas de los registros de la demo al volver a cargarlos.
 
+### `import_runs` — ejecuciones de `importar-diputados`
+Cada vista previa, decisión, aplicación o comprobación con fecha, también la que no hizo nada (D-27). Es el registro de lo que cambian las importaciones, que no pasan por el historial del panel. No es un dato publicable: sin fuente ni `IsDemo`, y ninguna ruta lo devuelve.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria. Es el número de la vista previa que piden `decidir` y `aplicar` |
+| `Action` | varchar(20) | `Preview`, `Decide`, `Apply` o `Check` (como texto) |
+| `Folder` | varchar(500), nulo | La carpeta del lote, como se escribió |
+| `LegislatureNumber` | int, nulo | El número de la legislatura del lote o del cargo comprobado |
+| `AccessedOn` | date, nulo | El `accessedOn` del lote o, en una comprobación, el día en que se abrió la ficha |
+| `BatchHash` | char(64), nulo | El SHA-256 de `lote.json` y de los tres ficheros, en hexadecimal: aplicar exige el mismo que en la vista previa |
+| `PreviewRunId` | int, nulo | En una aplicación o una decisión, la vista previa a la que se refiere. Foránea a `import_runs`, `RESTRICT` |
+| `ExitCode` | int | 0, nada pendiente; 2, quedan filas por revisar o sin importar; 1, no se hizo nada |
+| `Error` | text, nulo | Por qué no se hizo nada, si fue así |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índice: `PreviewRunId`. Restricción `ck_import_runs_exit_code`: `ExitCode IN (0, 1, 2)`.
+
+### `import_run_items` — cada fila de una ejecución
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `RunId` | int | Foránea a `import_runs`, `RESTRICT` |
+| `Origin` | varchar(200) | Dónde está la fila: «DiputadosActivos….json, fila 3» o, en una comprobación, «ficha del Congreso, XV legislatura» |
+| `ExternalId` | varchar(40), nulo | El `codParlamentario`, si se pudo leer |
+| `Name` | varchar(200), nulo | El nombre de la fila, si se pudo leer |
+| `Outcome` | varchar(20) | `New` (alta), `Match` (coincidencia), `Conflict`, `Held` (retenida), `Rejected`, `Linked` (unida a una persona que ya estaba) o `Checked` |
+| `Detail` | text, nulo | Los problemas de una rechazada, las diferencias de un conflicto, el motivo de una retención, lo que se decidió sobre ella o la fecha de consulta que cambió |
+| `PersonId` | int, nulo | La persona creada, la que ya estaba o la que tiene el mismo nombre. Foránea a `people`, `RESTRICT` |
+| `Decision` | varchar(20), nulo | En una vista previa, la decisión vigente sobre una retenida; en una decisión, la que se tomó: `SamePerson` u `OtherPerson` |
+| `DecisionPersonId` | int, nulo | Con `SamePerson`, la persona elegida. Foránea a `people`, `RESTRICT` |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | `UpdatedAt` cambia al decidir |
+
+Índices: (`RunId`, `ExternalId`), `PersonId` y `DecisionPersonId`. Restricciones:
+- `ck_import_run_items_decision`: solo se decide sobre una fila `Held`.
+- `ck_import_run_items_decision_person`: `DecisionPersonId` va con `SamePerson`, y solo con él.
+
 ## Relaciones
 ```
 people, parties >── 0..1 sources              (la fuente del nombre)
@@ -211,6 +251,8 @@ people 1 ──< memberships >── 0..1 parties
 positions, memberships >── 1 sources
 accounts 1 ──< account_sessions
 statements, people, parties 1 ──< revisions >── 1 accounts
+import_runs 1 ──< import_run_items >── 0..1 people   (la persona y la elegida)
+import_runs >── 0..1 import_runs                    (la vista previa que aplica)
 ```
 
 ## Reglas del esquema
@@ -224,7 +266,6 @@ statements, people, parties 1 ──< revisions >── 1 accounts
 ## Lo que llega después
 | Tarea | Cambio previsto |
 | --- | --- |
-| T11 | Lotes con vista previa, revisión y registro de cada ejecución: altas, coincidencias y conflictos, sin pisar las correcciones del panel. Según D-18, la revisión de cargos y pertenencias antes de publicarlas (hoy no tienen borrador), la validación de solapes y el registro de los cambios de periodo, porque cambian el grupo que muestran citas ya publicadas (T09 y T10 no los incluyen, D-25 y D-26) |
 | CAN04 | Cómo se registran «no adscrito» y «sin partido» (D-18, «Pendiente»), si el Parlamento de Cantabria los necesita |
 | CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |

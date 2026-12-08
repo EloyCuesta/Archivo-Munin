@@ -116,7 +116,8 @@ dotnet tool restore
 | Crear o poner al día las tablas | `dotnet ef database update --project api/ArchivoMunin.Api` |
 | Lo mismo y, además, cargar la demo | `dotnet run --project api/ArchivoMunin.Api -- cargar-demo` |
 | Lo mismo y, además, crear una cuenta del panel o cambiar su contraseña | `dotnet run --project api/ArchivoMunin.Api -- crear-cuenta tu-nombre` |
-| Lo mismo y, además, importar un lote de diputados del Congreso, como borradores ([docs/importacion.md](docs/importacion.md)) | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados datos/congreso/xv/muestra` |
+| Lo mismo y, además, comparar un lote de diputados del Congreso con la base, sin importar nada todavía ([docs/importacion.md](docs/importacion.md)) | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados vista-previa datos/congreso/xv/muestra` |
+| Importar como borradores lo que revisó esa vista previa, con el número que dio | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados aplicar datos/congreso/xv/muestra número-de-vista-previa` |
 | Ver qué migraciones están aplicadas | `dotnet ef migrations list --project api/ArchivoMunin.Api` |
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
