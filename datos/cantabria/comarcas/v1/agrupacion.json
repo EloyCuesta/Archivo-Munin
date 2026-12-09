@@ -1,0 +1,97 @@
+{
+  "version": "1",
+  "title": "Agrupación comarcal editorial de los municipios de Cantabria",
+  "preparedOn": "2026-12-09",
+  "notice": "Agrupación editorial para navegar por el archivo. No es una división administrativa oficial ni una comarca constituida por ley (Ley 8/1999, de 28 de abril, de Comarcas de Cantabria), y una comarca de esta agrupación no es un órgano político. Los municipios sin acuerdo entre las fuentes quedan pendientes de revisión.",
+  "catalog": "datos/ine/municipios/2026",
+  "cartography": "datos/ign/unidades-administrativas/2026-12-09",
+  "criterion": "Base: las diez comarcas tradicionales del anexo de Wikipedia, en una revisión fija. Contraste: las zonas turísticas del INE que publica el ICANE. Un municipio queda asignado solo si las dos fuentes lo ponen en la misma comarca, según las equivalencias declaradas. Si no, queda pendiente de revisión, sin comarca, hasta que una revisión editorial con evidencia lo resuelva en «reviews».",
+  "groups": [
+    { "id": "ason-aguera", "name": "Asón-Agüera" },
+    { "id": "besaya", "name": "Besaya" },
+    { "id": "campoo-los-valles", "name": "Campoo-Los Valles" },
+    { "id": "costa-occidental", "name": "Costa Occidental" },
+    { "id": "costa-oriental", "name": "Costa Oriental" },
+    { "id": "liebana", "name": "Liébana" },
+    { "id": "saja-nansa", "name": "Saja-Nansa" },
+    { "id": "santander", "name": "Santander" },
+    { "id": "trasmiera", "name": "Trasmiera" },
+    { "id": "valles-pasiegos", "name": "Valles Pasiegos" }
+  ],
+  "aliases": {
+    "Villaverde de Trucíos": "39101"
+  },
+  "sources": [
+    {
+      "id": "anexo",
+      "role": "base",
+      "publisher": "Wikipedia en español (colaboradores)",
+      "title": "Anexo:Municipios y comarcas de Cantabria",
+      "url": "https://es.wikipedia.org/w/index.php?title=Anexo:Municipios_y_comarcas_de_Cantabria&oldid=169234758",
+      "revisionDate": "2025-08-29",
+      "accessedOn": "2026-12-09",
+      "license": "CC BY-SA 4.0",
+      "nature": "Comarcas tradicionales, sin carácter administrativo según el propio artículo «Comarcas de Cantabria». La página no cita de dónde sale la agrupación y fecha los nombres a 1 de enero de 2010. Fuente secundaria: sirve de base editorial, no de prueba.",
+      "note": "El anexo incluye en Saja-Nansa la Comunidad de Campoo y Cabuérniga (territorio sin municipio); no se asigna.",
+      "equivalences": {
+        "Comarca de Asón-Agüera": "ason-aguera",
+        "Comarca del Besaya": "besaya",
+        "Comarca de Campoo-Los Valles": "campoo-los-valles",
+        "Comarca de la Costa Occidental": "costa-occidental",
+        "Comarca de la Costa Oriental": "costa-oriental",
+        "Comarca de Liébana": "liebana",
+        "Comarca de Saja-Nansa": "saja-nansa",
+        "Comarca de Santander": "santander",
+        "Comarca de Trasmiera": "trasmiera",
+        "Comarca de los Valles Pasiegos": "valles-pasiegos"
+      },
+      "lists": {
+        "Comarca de Asón-Agüera": ["Ampuero", "Arredondo", "Guriezo", "Limpias", "Ramales de la Victoria", "Rasines", "Ruesga", "Soba", "Valle de Villaverde"],
+        "Comarca del Besaya": ["Anievas", "Arenas de Iguña", "Bárcena de Pie de Concha", "Cartes", "Cieza", "Los Corrales de Buelna", "Molledo", "Polanco", "San Felices de Buelna", "Suances", "Torrelavega"],
+        "Comarca de Campoo-Los Valles": ["Campoo de Enmedio", "Campoo de Yuso", "Hermandad de Campoo de Suso", "Pesquera", "Reinosa", "Las Rozas de Valdearroyo", "San Miguel de Aguayo", "Santiurde de Reinosa", "Valdeolea", "Valdeprado del Río", "Valderredible"],
+        "Comarca de la Costa Occidental": ["Alfoz de Lloredo", "Comillas", "Ruiloba", "San Vicente de la Barquera", "Santillana del Mar", "Udías", "Val de San Vicente", "Valdáliga"],
+        "Comarca de la Costa Oriental": ["Castro Urdiales", "Colindres", "Laredo", "Liendo"],
+        "Comarca de Liébana": ["Cabezón de Liébana", "Camaleño", "Cillorigo de Liébana", "Pesaguero", "Potes", "Tresviso", "Vega de Liébana"],
+        "Comarca de Saja-Nansa": ["Cabezón de la Sal", "Cabuérniga", "Herrerías", "Lamasón", "Mazcuerras", "Peñarrubia", "Polaciones", "Reocín", "Rionansa", "Ruente", "Los Tojos", "Tudanca"],
+        "Comarca de Santander": ["El Astillero", "Camargo", "Miengo", "Penagos", "Piélagos", "Santa Cruz de Bezana", "Santander", "Villaescusa"],
+        "Comarca de Trasmiera": ["Argoños", "Arnuero", "Bárcena de Cicero", "Bareyo", "Entrambasaguas", "Escalante", "Hazas de Cesto", "Liérganes", "Marina de Cudeyo", "Medio Cudeyo", "Meruelo", "Miera", "Noja", "Ribamontán al Mar", "Ribamontán al Monte", "Riotuerto", "Santoña", "Solórzano", "Voto"],
+        "Comarca de los Valles Pasiegos": ["Castañeda", "Corvera de Toranzo", "Luena", "Puente Viesgo", "San Pedro del Romeral", "San Roque de Riomiera", "Santa María de Cayón", "Santiurde de Toranzo", "Saro", "Selaya", "Vega de Pas", "Villacarriedo", "Villafufre"]
+      }
+    },
+    {
+      "id": "icane",
+      "role": "contraste",
+      "publisher": "Instituto Cántabro de Estadística (ICANE)",
+      "title": "Datos de turismo rural por zonas turísticas (nota al pie: municipios de cada zona)",
+      "url": "https://www.icane.es/data/rural-tourism-area-zones",
+      "lastUpdated": "2026-10-09T11:46:58Z",
+      "accessedOn": "2026-12-09",
+      "license": "No consta en la página",
+      "nature": "Zonas turísticas de la Encuesta de ocupación en alojamientos de turismo rural del INE, que el ICANE difunde. Organismo oficial, pero son zonas estadísticas de turismo, no comarcas: sirven para contrastar, no para fijar.",
+      "note": "«Costa Central» no tiene equivalente entre las diez comarcas: sus municipios quedan pendientes. «Villaverde de Trucíos» es el nombre histórico de Valle de Villaverde (39101).",
+      "equivalences": {
+        "Asón-Agüera": "ason-aguera",
+        "Besaya": "besaya",
+        "Campoo": "campoo-los-valles",
+        "Costa Central": null,
+        "Liébana": "liebana",
+        "Saja-Nansa": "saja-nansa",
+        "Santander": "santander",
+        "Trasmiera": "trasmiera",
+        "Valles Pasiegos": "valles-pasiegos"
+      },
+      "lists": {
+        "Asón-Agüera": ["Ampuero", "Arredondo", "Castro-Urdiales", "Colindres", "Guriezo", "Laredo", "Liendo", "Limpias", "Ramales de la Victoria", "Rasines", "Ruesga", "Soba", "Villaverde de Trucíos"],
+        "Besaya": ["Anievas", "Arenas de Iguña", "Bárcena de Pie de Concha", "Cartes", "Cieza", "Los Corrales de Buelna", "Molledo", "San Felices de Buelna", "Torrelavega"],
+        "Campoo": ["Campoo de Yuso", "Campoo de Enmedio", "Hermandad de Campoo de Suso", "Pesquera", "Reinosa", "Las Rozas de Valdearroyo", "San Miguel de Aguayo", "Santiurde de Reinosa", "Valdeolea", "Valdeprado del Rio", "Valderredible"],
+        "Costa Central": ["Alfoz de Lloredo", "Cabezón de la Sal", "Comillas", "Mazcuerras", "Miengo", "Polanco", "Reocín", "Ruiloba", "Santillana del Mar", "Suances", "Udias"],
+        "Liébana": ["Cabezón de Liébana", "Camaleño", "Cillorigo de Liébana", "Pesaguero", "Potes", "Tresviso", "Vega de Liébana"],
+        "Saja-Nansa": ["Cabuerniga", "Herrerias", "Lamason", "Peñarrubia", "Polaciones", "Rionansa", "Ruente", "San Vicente de la Barquera", "Los Tojos", "Tudanca", "Valdaliga", "Val de San Vicente"],
+        "Santander": ["El Astillero", "Camargo", "Piélagos", "Santa Cruz de Bezana", "Santander", "Villaescusa"],
+        "Trasmiera": ["Argoños", "Arnuero", "Barcena de Cicero", "Bareyo", "Entrambasaguas", "Escalante", "Hazas de Cesto", "Marina de Cudeyo", "Medio Cudeyo", "Meruelo", "Noja", "Ribamontán al Mar", "Ribamontan al Monte", "Riotuerto", "Santoña", "Solorzano", "Voto"],
+        "Valles Pasiegos": ["Castañeda", "Corvera de Toranzo", "Lierganes", "Luena", "Miera", "Penagos", "Puente Viesgo", "San Pedro del Romeral", "San Roque de Riomiera", "Santa Maria de Cayón", "Santiurde de Toranzo", "Saro", "Selaya", "Vega de Pas", "Villacarriedo", "Villafufre"]
+      }
+    }
+  ],
+  "reviews": {}
+}

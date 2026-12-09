@@ -1,0 +1,30 @@
+{
+  "publisher": "Instituto Geográfico Nacional (IGN), Centro Nacional de Información Geográfica (CNIG)",
+  "title": "Unidades administrativas de España (servicio WFS INSPIRE), unidades con código nacional de la provincia de Cantabria",
+  "accessedOn": "2026-12-09",
+  "province": "39",
+  "crs": "ETRS89 geográficas (EPSG:4258), longitud y latitud",
+  "license": "CC BY 4.0",
+  "attribution": "CC BY 4.0 ign.es",
+  "licenseSource": "https://www.ign.es/wfs-inspire/unidades-administrativas?service=WFS&request=GetCapabilities",
+  "service": {
+    "capabilities": "https://www.ign.es/wfs-inspire/unidades-administrativas?service=WFS&request=GetCapabilities",
+    "capabilitiesLastModified": "2026-12-03T19:08:55Z",
+    "typeName": "au:AdministrativeUnit",
+    "filter": "au:nationalCode como 340639* (España 34, Cantabria 06, provincia 39)"
+  },
+  "file": {
+    "path": "cantabria.geojson",
+    "url": "https://www.ign.es/wfs-inspire/unidades-administrativas?service=WFS&version=2.0.0&request=GetFeature&typeNames=au%3AAdministrativeUnit&outputFormat=application%2Fgeo%2Bjson&srsName=EPSG%3A4258&filter=%3Cfes%3AFilter+xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22+xmlns%3Aau%3D%22http%3A%2F%2Finspire.ec.europa.eu%2Fschemas%2Fau%2F4.0%22%3E%3Cfes%3APropertyIsLike+wildCard%3D%22*%22+singleChar%3D%22.%22+escapeChar%3D%22%21%22%3E%3Cfes%3AValueReference%3Eau%3AnationalCode%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E340639*%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsLike%3E%3C%2Ffes%3AFilter%3E",
+    "downloadedAt": "2026-12-09T14:45:02Z",
+    "sha256": "f34658a75c1fa6c3844e741ef8589fd1718189d0c423799d749abfd89ecfd836"
+  },
+  "nonMunicipal": [
+    {
+      "nationalCode": "34063953072",
+      "name": "Comunidad de Campoo y Cabuérniga",
+      "note": "Territorio sin municipio, de aprovechamiento común de Hermandad de Campoo de Suso, Cabuérniga, Los Tojos y Ruente. No está en la relación del INE ni tiene código INE de municipio."
+    }
+  ],
+  "note": "Respuesta del servicio sin alterar. El servicio no da fecha de los datos (beginLifespanVersion vacío): la fecha es la de la descarga (cabecera Last-Modified de la respuesta, generada al pedirla). Ver LEEME.md."
+}

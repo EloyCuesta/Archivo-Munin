@@ -8,8 +8,9 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
 | `scripts/roadmap.mjs` | Consulta y actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
-| `datos/` | Datos oficiales con su origen: la muestra del importador, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)), las citas del piloto, `datos/congreso/xv/citas-piloto` (consulta su [LEEME](datos/congreso/xv/citas-piloto/LEEME.md)), y la relación de municipios del INE, `datos/ine/municipios/2026` (consulta [docs/municipios.md](docs/municipios.md)) |
+| `datos/` | Datos oficiales con su origen: la muestra del importador, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)), las citas del piloto, `datos/congreso/xv/citas-piloto` (consulta su [LEEME](datos/congreso/xv/citas-piloto/LEEME.md)), la relación de municipios del INE, `datos/ine/municipios/2026`, y su agrupación comarcal editorial con los polígonos del IGN, `datos/cantabria/comarcas/v1` (consulta [docs/municipios.md](docs/municipios.md)) |
 | `scripts/muestra-diputados.mjs` | Rehace esa muestra a partir del lote completo |
+| `scripts/comarcas-cantabria.mjs` | Comprueba y prepara la agrupación comarcal y su cartografía |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
 

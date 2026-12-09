@@ -390,7 +390,30 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Una fusión o un cambio de nombre entre dos relaciones no tienen aún cómo aplicarse («Pendiente»).
   - La web no muestra el catálogo hasta MUN03, que citará la fuente como pide el INE.
 
+## D-30 · Agrupación comarcal editorial contrastada entre dos fuentes y polígonos del IGN unidos por código INE
+*9 dic 2026 · MUN02*
+- **Contexto.** MUN02, del [plan municipal](plan-cantabria-municipios.md), pide versionar una agrupación comarcal editorial y vincular los polígonos municipales del CNIG, contrastar la agrupación con fuentes, dar a cada municipio una comarca o un estado de revisión explícito, validar la unión por código, las geometrías, la procedencia y la atribución, y no presentar la agrupación como división oficial. Pide verificar también la capa de municipios del Gobierno de Cantabria. Depende de MUN01 (D-29). MUN aún no está en el script del roadmap.
+- **Decisión.**
+  - **Ficheros, no base.** La agrupación y la cartografía son ficheros versionados en `datos/`, con un script de Node sin dependencias (`scripts/comarcas-cantabria.mjs`) que comprueba y prepara los derivados. Lee el catálogo del mismo fichero del INE de MUN01, comprobando su SHA-256, no de la base. MUN03 decidirá cómo llegan a la web.
+  - **Cartografía.** El WFS INSPIRE de unidades administrativas del IGN y el CNIG, con licencia CC BY 4.0: una petición reproducible que devuelve solo Cantabria y da el código nacional, del que sale el código INE. Se guarda la respuesta sin alterar con su `lote.json`. La Comunidad de Campoo y Cabuérniga, sin código INE, se conserva como territorio sin municipio.
+  - **Agrupación.** Las diez comarcas tradicionales del anexo de Wikipedia, en una revisión fija, contrastadas con las zonas turísticas del INE que publica el ICANE. Las listas se copian tal cual y el script asigna: un municipio solo tiene comarca si las dos fuentes coinciden según las equivalencias declaradas. Si no, queda `pendiente_revision` sin comarca, hasta una revisión con motivo, fecha y evidencia. Resultado: 81 contrastados y 21 pendientes.
+  - **Versiones.** Un cambio de fuentes, equivalencias, revisiones o cartografía es una carpeta nueva (`v2`), y la anterior se conserva.
+- **Alternativas.**
+  - La capa del Gobierno de Cantabria: licencia no comercial (Decreto 87/2013), atribución contradictoria y código numérico.
+  - La descarga del Centro de Descargas del CNIG: los mismos datos, pero detrás de un formulario y para toda España.
+  - Tomar el anexo sin contraste: es una fuente secundaria que no cita su origen.
+  - Tomar las zonas turísticas como comarcas: son zonas estadísticas de turismo y no tienen las dos comarcas costeras.
+  - Asignar los casos dudosos por criterio propio: sería inventar la asignación.
+  - Guardar la agrupación y los polígonos en MySQL ya: sería adelantar MUN03 sin saber qué necesita el mapa.
+- **Consecuencias.**
+  - Costa Occidental y Costa Oriental quedan vacías y 21 municipios sin comarca, entre ellos Cabezón de la Sal, uno de los pilotos («Pendiente»).
+  - La web tendrá que mostrar la atribución del IGN y el aviso de que la agrupación es editorial.
+  - El repositorio guarda 6,9 MB de la respuesta del IGN y 1,1 MB del derivado.
+  - Las pruebas del script no están en la integración continua: se ejecutan con `node --test scripts/comarcas-cantabria.test.mjs`.
+
 ## Pendiente
+- Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
+- Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.
 - Cómo se aplica una relación del INE de otro año: un cambio de denominación, una fusión o un municipio nuevo, sin perder el enlace ni lo que dependa del municipio (D-29). Hoy sale como conflicto o como municipio que no está en el lote. Antes de importar la relación a 1 de enero de 2027.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de la de consulta de su fuente, que es compartida (D-18). Las importadas tienen una fuente por persona (D-26). Queda para cuando el panel edite pertenencias.
 - Cómo se resuelve un conflicto de cargo o de grupo entre dos lotes (una baja, un cambio de grupo), y cómo se registran esos cambios de periodo, que cambian el grupo de citas ya publicadas (D-18). El importador no sobrescribe y el panel no edita cargos ni pertenencias (D-27). Antes de aplicar un segundo lote de la XV.

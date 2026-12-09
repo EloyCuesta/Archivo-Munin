@@ -24,6 +24,8 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe). Una fecha que no consta queda vacía | `StartsOn` y `EndsOn` |
 | Municipio | Entidad local territorial tal como la inscribe el Registro de Entidades Locales y la codifica el INE. Es territorio: no es el ayuntamiento, la corporación ni un cargo (D-29) | `Municipality`, tabla `municipalities` |
 | Código INE | El código de cinco cifras de un municipio: dos de la provincia y tres del municipio («39075», Santander). Se guarda como texto; el dígito de control solo se comprueba | `Municipality.IneCode` |
+| Comarca editorial | Grupo de municipios que el archivo usa para navegar. No es una comarca constituida por ley ni un órgano político; cada municipio tiene una o queda pendiente de revisión (D-30) | `datos/cantabria/comarcas/`, `comarca_id` |
+| Territorio sin municipio | Superficie que no pertenece a ningún término municipal, como la Comunidad de Campoo y Cabuérniga. Tiene polígono, pero no código INE ni comarca (D-30) | `tipo: territorio_sin_municipio` |
 | Fuente | Documento original del que sale un dato, con su URL | `Source`, tabla `sources` |
 | Referencia | Lugar exacto dentro de la fuente: página, minuto o sección (en un nombre, el número de inscripción o la ficha) | `Statement.Reference`, `Position.Reference`, `Membership.Reference`, `Person.Reference`, `Party.Reference` |
 | Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |
