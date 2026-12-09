@@ -4,10 +4,16 @@ Cómo se ve y cómo habla Archivo Munin. Los valores viven en `web/app/tokens.cs
 
 ## Principios
 1. **El dato y su fuente, juntos.** Cada dato publicado se ve con su fecha y un enlace a su fuente al lado, no en una nota aparte.
-2. **Sobrio y legible.** Fondos limpios, un solo color de marca, texto con buen contraste. La web informa; no adorna ni dramatiza.
+2. **Ilustrado y legible.** La portada tiene humor y personalidad; las fichas priorizan lectura, contraste y evidencia. La ilustración nunca es necesaria para entender un dato.
 3. **Lo que falta, se ve.** «Sin dato publicado» o «Pendiente de revisar» tienen su propio estilo discreto; nunca un hueco vacío ni un cero (`docs/fuentes-y-evidencias.md`).
 4. **Igual para todos.** Ningún partido ni persona tiene un color, un orden o un tamaño que lo destaque.
 5. **Claro y oscuro, móvil y escritorio.** Todo funciona en los cuatro casos desde el primer día.
+
+## Dirección visual: tebeo contemporáneo
+
+La portada invita a curiosear; la ficha explica sin obligar a entender el dibujo. Usa tinta gruesa de forma puntual, figuras redondeadas, fondo crema, tinta azul oscuro y naranja como acento en la versión clara. Define valores solo en `web/app/tokens.css`, con su equivalente oscuro y contraste comprobado. Reserva la textura de impresión para ilustraciones, nunca detrás del texto. No imites personajes, marcas ni portadas existentes.
+
+El cuervo con bufanda y el quiosco de barrio dan identidad sin banderas ni estética institucional. Utiliza pocos marcos ilustrados: que una composición remita a un tebeo no obliga a convertir cada bloque en una viñeta. Conserva etiquetas directas y fuentes junto a cada hecho. Para el guion, la sátira y la revisión, sigue `docs/procedimientos/diseno-guion-tebeo.md`.
 
 ## Tokens
 Todos los colores se escriben con un token. Los tamaños, espacios y radios también, salvo ajustes finos de una sola pieza (una altura de 0,625 rem en una barra, por ejemplo). `scripts/check-docs.mjs` rechaza colores escritos a mano fuera de `tokens.css`.

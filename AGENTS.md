@@ -11,7 +11,7 @@ Comprueba `git status --short --branch` y respeta los cambios previos. Consulta 
 | `api/` | [Guía de la API](api/AGENTS.md). Para cambios entre capas, [arquitectura](docs/arquitectura.md). |
 | Modelo o migraciones | Skill `nueva-migracion` y [modelo de datos](docs/modelo-de-datos.md). |
 | `web/` | [Guía web](web/AGENTS.md) y la guía de Next.js pertinente que indica. |
-| Estilos o componentes visibles | [Diseño](docs/diseno.md) y `web/app/tokens.css`. |
+| Estilos o componentes visibles | Skill `diseno-guion-tebeo`, [Diseño](docs/diseno.md) y `web/app/tokens.css`. |
 | Datos publicables o su presentación | [Fuentes y evidencias](docs/fuentes-y-evidencias.md) y [glosario](docs/glosario.md). |
 | Roadmap, script o calendarios | [Roadmap](#roadmap). |
 | Documentación o configuración de agentes | [Mantener la documentación](#mantener-la-documentación). |
