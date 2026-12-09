@@ -26,6 +26,8 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Referencia | Lugar exacto dentro de la fuente: página, minuto o sección (en un nombre, el número de inscripción o la ficha) | `Statement.Reference`, `Position.Reference`, `Membership.Reference`, `Person.Reference`, `Party.Reference` |
 | Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |
 | Fecha de consulta | Cuándo se abrió la fuente para comprobarlo. En un diputado importado, es el día del lote hasta que se registra la comprobación de su ficha (`docs/fuentes-y-evidencias.md`, «Cargos y pertenencias») | `Source.AccessedOn` |
+| Fecha de actualización | La última actualización de los datos según quien los publica, si la da; no es la fecha del documento ni la de consulta. En lo importado del Congreso, la de los ficheros abiertos de los que sale, que su aviso legal pide mencionar. La web la muestra como «datos actualizados el …» (D-28) | `Source.LastUpdatedOn` |
+| Perfil piloto | Cada una de las 13 personas con que empieza la beta: los portavoces de los grupos de la XV del Congreso, con la regla de `docs/fuentes-y-evidencias.md`, «Perfiles y citas del piloto» (D-28) | — |
 | Evidencia | Cualquier dato verificable que respalda algo: una declaración, un voto, un programa | — |
 | Declaración | Una cita literal de una persona, con fecha y fuente. No confundir con la declaración de bienes | `Statement`, tabla `statements` |
 | Intervención | Turno de palabra en una sesión, registrado en el Diario de Sesiones; de ahí salen las citas | — |

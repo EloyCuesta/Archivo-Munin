@@ -370,13 +370,15 @@ public static class ImportDeputiesCommand
                 db.Entry(existing!).Property(p => p.UpdatedAt).IsModified = true;
             }
 
-            // La ficha del diputado: la fuente de su nombre (si es nuevo), de su cargo y de su grupo.
+            // La ficha del diputado: la fuente de su nombre (si es nuevo), de su cargo y de su grupo,
+            // con la última actualización del fichero del que sale la fila (D-28).
             var source = new Source
             {
                 Url = batch.ProfileUrl(deputy.ExternalId),
                 Title = batch.ProfileTitle(deputy.FullName),
                 Publisher = CongressBatch.InstitutionName,
                 AccessedOn = batch.AccessedOn,
+                LastUpdatedOn = deputy.FileUpdatedOn,
             };
             var person = existing ?? new Person
             {
@@ -725,7 +727,8 @@ public static class ImportDeputiesCommand
             $"Lote de «{folder}»: {CongressBatch.InstitutionName}, {batch.LegislatureName}, consultado el {CongressBatch.Show(batch.AccessedOn)}.");
         foreach (var file in batch.Files)
         {
-            Console.WriteLine($"  {file.Path}: {file.Rows} filas ({file.Url}).");
+            var updated = file.UpdatedOn is { } day ? $", actualizado el {CongressBatch.Show(day)}" : "";
+            Console.WriteLine($"  {file.Path}: {file.Rows} filas{updated} ({file.Url}).");
         }
 
         if (batch.UnmatchedSearchRows > 0)

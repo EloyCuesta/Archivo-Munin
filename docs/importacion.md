@@ -1,6 +1,6 @@
 # Importación de diputados del Congreso
 
-Cómo entran en el archivo los diputados del Congreso: de qué legislatura y de qué ficheros, qué se lee de cada uno, cómo se revisa un lote antes de aplicarlo y qué se guarda (T10 y T11, D-26 y D-27 en `docs/decisiones.md`). Cómo se cita lo importado está en [fuentes y evidencias](fuentes-y-evidencias.md).
+Cómo entran en el archivo los diputados del Congreso: de qué legislatura y de qué ficheros, qué se lee de cada uno, cómo se revisa un lote antes de aplicarlo y qué se guarda (T10 a T12; D-26, D-27 y, para la fecha de actualización, D-28 en `docs/decisiones.md`). Cómo se cita lo importado está en [fuentes y evidencias](fuentes-y-evidencias.md).
 
 ## Legislatura
 
@@ -56,9 +56,10 @@ Una carpeta con los tres ficheros y `lote.json`, que dice de dónde sale cada un
 | `institution` | «Congreso de los Diputados»: el comando solo lee ese formato |
 | `legislature` | Su número, su inicio (AAAA-MM-DD) y de dónde sale el inicio (`source.url` y una nota) |
 | `accessedOn` | El día en que se descargaron los ficheros. Es la fecha de consulta de las fuentes que se crean, aunque la ficha no se abra al importar, hasta que alguien la compruebe (ver «Comprobar la ficha») |
-| `files` | Cada fichero: `kind` (`active`, `left` o `search`), `path` (su nombre en la carpeta, de hasta 150 caracteres), `url` (la oficial) y, si constan, `lastModified` (su última actualización), `retrievedAt`, `method`, `body` y `note` |
+| `files` | Cada fichero: `kind` (`active`, `left` o `search`), `path` (su nombre en la carpeta, de hasta 150 caracteres), `url` (la oficial) y, si constan, `lastModified`, `retrievedAt`, `method`, `body` y `note` |
+| `files[].lastModified` | La última actualización del fichero: la cabecera `Last-Modified` de su descarga, en ISO 8601 (`2026-12-08T04:00:06Z`). Obligatoria en los ficheros de diputados (`active` y `left`). En cualquier fichero, no puede ser de un día posterior a `accessedOn`. Es la fecha de actualización de las fuentes que se crean (ver «Qué se guarda»). La respuesta del buscador no la da |
 
-Un campo desconocido en `lote.json`, un fichero que falta o una URL que no es de `https://www.congreso.es` paran el lote entero.
+Un campo desconocido en `lote.json`, un fichero que falta, un fichero de diputados sin `lastModified` o una URL que no es de `https://www.congreso.es` paran el lote entero.
 
 ## Revisar e importar un lote
 
@@ -78,7 +79,7 @@ La carpeta se busca desde la carpeta actual y, si no está, desde la raíz del r
 
 ### Vista previa
 
-Lee y comprueba el lote entero, y clasifica cada fila:
+Lee y comprueba el lote entero (la salida da primero cada fichero, con sus filas, su última actualización y su URL), y clasifica cada fila:
 
 | Clase | Cuándo | Al aplicar |
 | --- | --- | --- |
@@ -125,7 +126,7 @@ Sin fecha, muestra la dirección de la ficha y lo importado: nombre, cargo, form
 
 Antes de registrarla, el comando revisa lo que D-18 dejaba para la revisión (que ningún otro registro cite esa fuente, que las pertenencias de la persona no se solapen y que su grupo no se salga de la legislatura) y que la última vista previa que trae ese cargo no dé un conflicto. La fecha pasa a ser la de consulta de la fuente de la ficha, que en una persona creada por el importador es también la de su nombre, y queda en `positions.CheckedOn`. También cambia la versión de la persona: un formulario del panel abierto antes no la pisa, sino que avisa de que ha cambiado. En una persona ya publicada, la nueva fecha se ve en la web en cuanto se registra, sin motivo ni historial: es la excepción a la regla de las correcciones (D-27).
 
-La comprobación es necesaria para publicar a la persona, pero no suficiente: antes de publicar la primera persona importada hay que decidir cómo muestra la web la fecha de última actualización que pide el aviso legal (ver «Condiciones de reutilización»).
+Con la ficha comprobada, la persona ya se puede publicar desde el panel. La web muestra entonces su nombre, su cargo y su grupo con la fuente, la fecha de consulta y la de actualización de los ficheros (ver «Condiciones de reutilización»), que el importador guarda desde T12 (lo importado antes, en «Límites»).
 
 ### Cuándo se rechaza una fila
 
@@ -145,7 +146,7 @@ Una fila rechazada no se importa: solo queda en el registro. La salida da su fic
 | Persona, en borrador | «Nombre Apellidos» de NOMBRE. El enlace se propone a partir del nombre, como en el panel |
 | Cargo | «Diputado por …» o «Diputada por …», desde la condición plena hasta la baja, con el `codParlamentario` (`ExternalId`) y la formación electoral (`ElectoralList`) |
 | Pertenencia al grupo | El grupo del fichero, con sus fechas de alta y baja |
-| Fuente | La ficha del diputado en congreso.es, con un título como el de la página (comprobado en tres fichas), «Congreso de los Diputados» como editor y `accessedOn` como fecha de consulta, hasta que `comprobar` la renueva: la ficha no se abre al importar. Acredita el nombre, el cargo y el grupo |
+| Fuente | La ficha del diputado en congreso.es, con un título como el de la página (comprobado en tres fichas), «Congreso de los Diputados» como editor y `accessedOn` como fecha de consulta, hasta que `comprobar` la renueva: la ficha no se abre al importar. Su fecha de actualización (`LastUpdatedOn`) es el día, en hora peninsular, del `lastModified` del fichero del que sale la fila (D-28). Acredita el nombre, el cargo y el grupo |
 | Institución, legislatura y grupos | Se crean si no existen, sin fuente en la base (D-18): el inicio de la legislatura sale de `legislature.source` en `lote.json`, y los grupos, de los ficheros |
 
 La API no publica a una persona con un cargo importado sin la comprobación de su ficha («Comprobar la ficha»), y el panel lo avisa al publicar.
@@ -158,7 +159,7 @@ Al repetir un lote, una fila cuyo `codParlamentario` ya está en la legislatura 
 - No se importa ningún partido: la formación electoral va en el cargo y no es una pertenencia (D-26). Hasta que se decida de dónde sale el partido, en las citas de estas personas el partido sale «Sin dato publicado», y el filtro por partido de la búsqueda no las encuentra.
 - No se importa a quién sustituye quien llegó por sustitución; su cargo sí, desde su condición plena. Tampoco la biografía.
 - Se guarda un cargo por `codParlamentario` y legislatura. Si alguien se fuera y volviera con el mismo identificador, sus filas se rechazarían para revisarlas a mano. En el lote de la XV del 8 dic 2026 ningún nombre se repite entre las 412 filas.
-- Un cambio entre dos lotes (una baja, un cambio de grupo o de nombre) sale como conflicto y no se aplica, y cómo se registra está pendiente («Pendiente» en `docs/decisiones.md`): el panel no edita cargos ni pertenencias, y corregir un nombre no es registrar un cambio de nombre (D-24). Mientras dure el conflicto, `comprobar` no registra la ficha de ese cargo. Un lote nuevo tampoco renueva la fecha de consulta; la renueva `comprobar`, tras abrir la ficha.
+- Un cambio entre dos lotes (una baja, un cambio de grupo o de nombre) sale como conflicto y no se aplica, y cómo se registra está pendiente («Pendiente» en `docs/decisiones.md`): el panel no edita cargos ni pertenencias, y corregir un nombre no es registrar un cambio de nombre (D-24). Mientras dure el conflicto, `comprobar` no registra la ficha de ese cargo. Un lote nuevo tampoco renueva la fecha de consulta; la renueva `comprobar`, tras abrir la ficha. La fecha de actualización no la renueva nada: la fuente conserva la del lote con que se creó (D-28). Lo importado antes de T12 no la tiene, porque la migración no la rellena: antes de publicar a esas personas hay que rellenarla con el `lastModified` del lote, como se hizo en la base de pruebas de T12. La API no lo comprueba al publicar.
 - El buscador no es un fichero de datos abiertos, sino la respuesta que usa la propia página. Si cambia su formato, el lote no se lee y el comando lo dice.
 
 ## La muestra
@@ -173,4 +174,4 @@ El lote completo se prepara igual que la muestra, con los ficheros tal como se d
 
 ## Condiciones de reutilización
 
-El [aviso legal del Congreso](https://www.congreso.es/es/cem/aviso-legal) permite reutilizar la información de su web con cinco condiciones: no alterar su contenido, no desnaturalizar su sentido, citar la fuente, mencionar la fecha de la última actualización y hacer un uso diligente. El importador copia los valores tal cual, salvo el orden del nombre, que pasa a «Nombre Apellidos» como en la ficha. La muestra declara qué filas toma y qué columna quita, y cada dato importado cita la ficha oficial. La última actualización de cada fichero queda en `lote.json`; la base no la guarda, y si la web debe mostrarla está en «Pendiente» (D-26). Hasta decidirlo, no se publica ninguna persona importada, aunque su ficha esté comprobada.
+El [aviso legal del Congreso](https://www.congreso.es/es/cem/aviso-legal) permite reutilizar la información de su web con cinco condiciones: no alterar su contenido, no desnaturalizar su sentido, citar la fuente, mencionar la fecha de la última actualización y hacer un uso diligente. El importador copia los valores tal cual, salvo el orden del nombre, que pasa a «Nombre Apellidos» como en la ficha. La muestra declara qué filas toma y qué columna quita, y cada dato importado cita la ficha oficial. La última actualización de cada fichero va en `lote.json` (`lastModified`), y el importador la guarda en la fuente de cada fila como su fecha de actualización. La web la muestra tras la fecha de consulta del nombre, el cargo y el grupo: «consultada el 8 dic 2026 · datos actualizados el 8 dic 2026» (D-28).

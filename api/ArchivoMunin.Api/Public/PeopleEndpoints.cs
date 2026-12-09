@@ -3,13 +3,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Public;
 
-/// <summary>La fuente de un dato publicado (una declaración, un cargo, una pertenencia).</summary>
+/// <summary>
+/// La fuente de un dato publicado (una declaración, un cargo, una pertenencia). <c>LastUpdatedOn</c>
+/// es la última actualización de los datos según la institución, si la da (D-28).
+/// </summary>
 public sealed record PublicSource(
     string Url,
     string Title,
     string? Publisher,
     DateOnly? PublishedOn,
     DateOnly AccessedOn,
+    DateOnly? LastUpdatedOn,
     bool IsDemo);
 
 /// <summary>Un partido, tal como se nombra junto a una persona o una cita.</summary>
@@ -141,7 +145,7 @@ public static class PeopleEndpoints
                     ? null
                     : new PublicSource(
                         p.Source.Url, p.Source.Title, p.Source.Publisher,
-                        p.Source.PublishedOn, p.Source.AccessedOn, p.Source.IsDemo),
+                        p.Source.PublishedOn, p.Source.AccessedOn, p.Source.LastUpdatedOn, p.Source.IsDemo),
                 p.Reference,
             })
             .SingleOrDefaultAsync(cancellationToken);
@@ -165,7 +169,7 @@ public static class PeopleEndpoints
                 p.IsDemo,
                 new PublicSource(
                     p.Source.Url, p.Source.Title, p.Source.Publisher,
-                    p.Source.PublishedOn, p.Source.AccessedOn, p.Source.IsDemo)))
+                    p.Source.PublishedOn, p.Source.AccessedOn, p.Source.LastUpdatedOn, p.Source.IsDemo)))
             .ToListAsync(cancellationToken);
 
         var periods = await Affiliations.LoadAsync(

@@ -10,6 +10,8 @@ export type PublicSource = {
   publisher: string | null;
   publishedOn: string | null;
   accessedOn: string;
+  /** La última actualización de los datos según la institución, si la da (D-28). */
+  lastUpdatedOn: string | null;
   isDemo: boolean;
 };
 

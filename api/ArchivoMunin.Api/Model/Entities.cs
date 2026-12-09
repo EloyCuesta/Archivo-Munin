@@ -114,6 +114,13 @@ public sealed class Source : ITimestamped
     /// <summary>Fecha en que se consultó la fuente.</summary>
     public DateOnly AccessedOn { get; set; }
 
+    /// <summary>
+    /// La última actualización de los datos según la institución que los publica, si la da. En lo
+    /// importado del Congreso, la de los ficheros abiertos de los que sale, que su aviso legal pide
+    /// mencionar (D-28). El panel no la escribe.
+    /// </summary>
+    public DateOnly? LastUpdatedOn { get; set; }
+
     /// <summary>Fuente ficticia de demostración.</summary>
     public bool IsDemo { get; set; }
 

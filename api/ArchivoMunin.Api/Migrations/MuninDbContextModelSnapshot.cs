@@ -623,6 +623,9 @@ namespace ArchivoMunin.Api.Migrations
                     b.Property<bool>("IsDemo")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime?>("LastUpdatedOn")
+                        .HasColumnType("date");
+
                     b.Property<DateTime?>("PublishedOn")
                         .HasColumnType("date");
 

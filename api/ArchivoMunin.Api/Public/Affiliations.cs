@@ -73,7 +73,7 @@ internal static class Affiliations
                     m.IsDemo,
                     new PublicSource(
                         m.Source.Url, m.Source.Title, m.Source.Publisher,
-                        m.Source.PublishedOn, m.Source.AccessedOn, m.Source.IsDemo)),
+                        m.Source.PublishedOn, m.Source.AccessedOn, m.Source.LastUpdatedOn, m.Source.IsDemo)),
                 // Las fechas de la legislatura del grupo: un grupo no existe fuera de ellas.
                 LegislatureStartsOn = m.ParliamentaryGroup == null
                     ? (DateOnly?)null

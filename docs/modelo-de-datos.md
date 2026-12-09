@@ -41,6 +41,7 @@ El esquema de MySQL tal como lo crean las migraciones de `api/ArchivoMunin.Api/M
 | `Publisher` | varchar(200), nulo | Quién publica el documento |
 | `PublishedOn` | date, nulo | Fecha del documento |
 | `AccessedOn` | date | Fecha de consulta |
+| `LastUpdatedOn` | date, nulo | Fecha de actualización: la última actualización de los datos según quien los publica, si la da. En lo importado del Congreso, el día (hora peninsular) del `lastModified` del fichero del que sale la fila (D-28). El panel no la escribe; en las demás fuentes queda vacía |
 | `IsDemo` | tinyint(1) | |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
 

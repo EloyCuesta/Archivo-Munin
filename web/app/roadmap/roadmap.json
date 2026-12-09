@@ -97,8 +97,8 @@
         {
           "id": "T12",
           "title": "Verificar las primeras citas parlamentarias",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-09"
         }
       ]
     },

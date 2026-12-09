@@ -10,6 +10,8 @@ namespace ArchivoMunin.Api.Import;
 /// <summary>
 /// Un diputado o una diputada del lote, ya comprobado: lo que se importa de una fila de los
 /// ficheros abiertos del Congreso, con el <c>codParlamentario</c> que le da el buscador (D-26).
+/// <paramref name="FileUpdatedOn"/> es el día de la última actualización del fichero del que sale
+/// la fila (D-28).
 /// </summary>
 internal sealed record CongressDeputy(
     string Origin,
@@ -22,7 +24,8 @@ internal sealed record CongressDeputy(
     DateOnly? LeftOn,
     string? Group,
     DateOnly? GroupStartsOn,
-    DateOnly? GroupEndsOn)
+    DateOnly? GroupEndsOn,
+    DateOnly FileUpdatedOn)
 {
     /// <summary>El cargo como lo nombra su ficha: «Diputada por Madrid».</summary>
     public string Title => $"{(IsWoman ? "Diputada" : "Diputado")} por {Constituency}";
@@ -31,8 +34,11 @@ internal sealed record CongressDeputy(
 /// <summary>Una fila que no se importa: dónde está, su nombre si se pudo leer y cada problema.</summary>
 internal sealed record RejectedRow(string Origin, string? Name, IReadOnlyList<string> Problems);
 
-/// <summary>Un fichero del lote: su tipo, su nombre en la carpeta, su URL oficial y cuántas filas trae.</summary>
-internal sealed record BatchFile(string Kind, string Path, string Url, int Rows);
+/// <summary>
+/// Un fichero del lote: su tipo, su nombre en la carpeta, su URL oficial, cuántas filas trae y el
+/// día de su última actualización, que el buscador no da.
+/// </summary>
+internal sealed record BatchFile(string Kind, string Path, string Url, int Rows, DateOnly? UpdatedOn);
 
 /// <summary>
 /// Un lote de diputados del Congreso (D-26): <c>lote.json</c>, que dice de dónde sale cada
@@ -195,6 +201,16 @@ internal sealed class CongressBatch
             {
                 errors.Add($"{ManifestName}: «lastModified» y «retrievedAt» del fichero «{file.Kind}», si están, van en ISO 8601 (2026-12-08T04:00:06Z).");
             }
+            else if (file.Kind is ActiveKind or LeftKind && file.LastModified is null)
+            {
+                // El aviso legal del Congreso pide mencionar la fecha de la última actualización
+                // de lo que se reutiliza: la web la muestra junto a la fuente de cada dato (D-28).
+                errors.Add($"{ManifestName}: el fichero «{file.Kind}» necesita «lastModified», su última actualización (la cabecera Last-Modified de la descarga): la web la muestra junto a lo importado, como pide el aviso legal del Congreso.");
+            }
+            else if (UpdatedOn(file) > accessedOn)
+            {
+                errors.Add($"{ManifestName}: «lastModified» del fichero «{file.Kind}» es posterior a «accessedOn», el día en que se descargó.");
+            }
         }
 
         foreach (var kind in new[] { ActiveKind, LeftKind, SearchKind })
@@ -214,6 +230,8 @@ internal sealed class CongressBatch
         var activeFile = files[ActiveKind];
         var leftFile = files[LeftKind];
         var searchFile = files[SearchKind];
+        var activeUpdatedOn = UpdatedOn(activeFile)!.Value;
+        var leftUpdatedOn = UpdatedOn(leftFile)!.Value;
         var (activeRows, activeError) = await ReadJsonAsync<List<OfficialRow?>>(Path.Combine(folder, activeFile.Path!), activeFile.Path!, OfficialOptions, hash);
         var (leftRows, leftError) = await ReadJsonAsync<List<OfficialRow?>>(Path.Combine(folder, leftFile.Path!), leftFile.Path!, OfficialOptions, hash);
         var (search, searchError) = await ReadJsonAsync<SearchResponse>(Path.Combine(folder, searchFile.Path!), searchFile.Path!, OfficialOptions, hash);
@@ -247,13 +265,17 @@ internal sealed class CongressBatch
         var checker = new RowChecker(legislatureNumber, legislatureStartsOn, accessed, searchKeys.ToLookup(k => k.Key, k => k.Row));
         var deputies = new List<CongressDeputy>();
         var rejected = new List<RejectedRow>();
-        foreach (var (file, rows, isLeftFile) in new[] { (activeFile, activeRows, false), (leftFile, leftRows, true) })
+        foreach (var (file, rows, isLeftFile, updatedOn) in new[]
+                 {
+                     (activeFile, activeRows, false, activeUpdatedOn),
+                     (leftFile, leftRows, true, leftUpdatedOn),
+                 })
         {
             for (var i = 0; i < rows.Count; i++)
             {
                 var origin = $"{file.Path}, fila {i + 1}";
                 var problems = new List<string>();
-                var deputy = checker.Check(rows[i], origin, isLeftFile, problems, out var shownName);
+                var deputy = checker.Check(rows[i], origin, isLeftFile, updatedOn, problems, out var shownName);
                 if (deputy is null)
                 {
                     rejected.Add(new RejectedRow(origin, shownName, problems));
@@ -291,9 +313,9 @@ internal sealed class CongressBatch
             AccessedOn = accessed,
             Files =
             [
-                new BatchFile(ActiveKind, activeFile.Path!, activeFile.Url!, activeRows.Count),
-                new BatchFile(LeftKind, leftFile.Path!, leftFile.Url!, leftRows.Count),
-                new BatchFile(SearchKind, searchFile.Path!, searchFile.Url!, search.Data.Count),
+                new BatchFile(ActiveKind, activeFile.Path!, activeFile.Url!, activeRows.Count, activeUpdatedOn),
+                new BatchFile(LeftKind, leftFile.Path!, leftFile.Url!, leftRows.Count, leftUpdatedOn),
+                new BatchFile(SearchKind, searchFile.Path!, searchFile.Url!, search.Data.Count, UpdatedOn(searchFile)),
             ],
             Deputies = deputies,
             Rejected = rejected,
@@ -347,11 +369,21 @@ internal sealed class CongressBatch
             : null;
 
     /// <summary>Un instante ISO 8601 con zona («2026-12-08T04:00:06Z»), o nada.</summary>
-    private static bool IsTimestamp(string? text) =>
-        text is null
-        || DateTimeOffset.TryParseExact(
+    private static bool IsTimestamp(string? text) => text is null || Timestamp(text) is not null;
+
+    private static DateTimeOffset? Timestamp(string? text) =>
+        DateTimeOffset.TryParseExact(
             text, ["yyyy-MM-dd'T'HH:mm:ssK", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK"], CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out _);
+            DateTimeStyles.None, out var instant)
+            ? instant
+            : null;
+
+    /// <summary>
+    /// El día de la España peninsular en que se actualizó el fichero por última vez (su
+    /// «lastModified»), o null si no consta o no es un instante.
+    /// </summary>
+    private static DateOnly? UpdatedOn(ManifestFile file) =>
+        Timestamp(file.LastModified) is { } instant ? Dates.MadridDate(instant.UtcDateTime) : null;
 
     /// <summary>Una fecha en los mensajes, como la escribe el Congreso.</summary>
     internal static string Show(DateOnly date) => date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
@@ -419,8 +451,10 @@ internal sealed class CongressBatch
         /// <summary>
         /// El diputado de la fila, o null si tiene algún problema: entonces quedan todos en
         /// <paramref name="problems"/>. <paramref name="shownName"/> es su NOMBRE, si se pudo leer.
+        /// <paramref name="fileUpdatedOn"/> es la última actualización de su fichero.
         /// </summary>
-        public CongressDeputy? Check(OfficialRow? row, string origin, bool isLeftFile, List<string> problems, out string? shownName)
+        public CongressDeputy? Check(
+            OfficialRow? row, string origin, bool isLeftFile, DateOnly fileUpdatedOn, List<string> problems, out string? shownName)
         {
             shownName = null;
             if (row is null)
@@ -553,7 +587,8 @@ internal sealed class CongressBatch
                 leftOn,
                 group,
                 groupStartsOn,
-                groupEndsOn);
+                groupEndsOn,
+                fileUpdatedOn);
         }
 
         private void CheckOrder(
@@ -697,7 +732,10 @@ internal sealed class CongressBatch
 
         public string? Body { get; init; }
 
-        /// <summary>La fecha de la última actualización del fichero (Last-Modified), si la da.</summary>
+        /// <summary>
+        /// La fecha de la última actualización del fichero (Last-Modified). Obligatoria en los de
+        /// diputados: pasa a la fuente de cada ficha (D-28).
+        /// </summary>
         public string? LastModified { get; init; }
 
         /// <summary>Cuándo se descargó (la cabecera Date de la respuesta).</summary>

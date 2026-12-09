@@ -1,0 +1,687 @@
+{
+  "institution": "Congreso de los Diputados",
+  "legislature": 15,
+  "note": "Citas del piloto de T12 (D-28): regla, comprobación y cobertura en LEEME.md.",
+  "profilesSource": {
+    "url": "https://www.congreso.es/es/junta-de-portavoces",
+    "accessedOn": "2026-12-08"
+  },
+  "profiles": [
+    {
+      "codParlamentario": "28",
+      "fullName": "Ester Muñoz de la Iglesia",
+      "group": "Grupo Parlamentario Popular en el Congreso",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=28&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "315",
+      "fullName": "Cayetana Álvarez de Toledo Peralta-Ramos",
+      "group": "Grupo Parlamentario Popular en el Congreso",
+      "role": "portavoz adjunta",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=315&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "120",
+      "fullName": "Patxi López Álvarez",
+      "group": "Grupo Parlamentario Socialista",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=120&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "252",
+      "fullName": "Javier Alfonso Cendón",
+      "group": "Grupo Parlamentario Socialista",
+      "role": "portavoz adjunto",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=252&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "344",
+      "fullName": "María José Rodríguez de Millán Parro",
+      "group": "Grupo Parlamentario VOX",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=344&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "193",
+      "fullName": "José María Figaredo Álvarez-Sala",
+      "group": "Grupo Parlamentario VOX",
+      "role": "portavoz adjunto",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=193&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "310",
+      "fullName": "Verónica Martínez Barbero",
+      "group": "Grupo Parlamentario Plurinacional SUMAR",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=310&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "165",
+      "fullName": "Alberto Ibáñez Mezquita",
+      "group": "Grupo Parlamentario Plurinacional SUMAR",
+      "role": "portavoz adjunto",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=165&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "312",
+      "fullName": "Gabriel Rufián Romero",
+      "group": "Grupo Parlamentario Republicano",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=312&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "241",
+      "fullName": "Míriam Nogueras i Camero",
+      "group": "Grupo Parlamentario Junts per Catalunya",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=241&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "300",
+      "fullName": "Mertxe Aizpurua Arzallus",
+      "group": "Grupo Parlamentario Euskal Herria Bildu",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=300&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "303",
+      "fullName": "Maribel Vaquero Montero",
+      "group": "Grupo Parlamentario Vasco (EAJ-PNV)",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=303&idLegislatura=XV"
+    },
+    {
+      "codParlamentario": "238",
+      "fullName": "Néstor Rego Candamil",
+      "group": "Grupo Parlamentario Mixto",
+      "role": "portavoz",
+      "url": "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario=238&idLegislatura=XV"
+    }
+  ],
+  "sources": [
+    {
+      "issue": 191,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-191.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-191.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 191, de 11 de junio de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-06-11",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 199,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-199.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-199.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 199, de 23 de julio de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-07-23",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 201,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-201.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-201.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 201, de 3 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-03",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 202,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-202.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-202.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 202, de 9 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-09",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 204,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-204.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-204.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 204, de 15 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-15",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 205,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-205.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-205.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 205, de 16 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-16",
+      "accessedOn": "2026-12-09"
+    },
+    {
+      "issue": 207,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-207.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-207.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 207, de 23 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-23",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 208,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-208.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-208.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 208, de 29 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-29",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 209,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-209.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-209.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 209, de 30 de septiembre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-09-30",
+      "accessedOn": "2026-12-08"
+    },
+    {
+      "issue": 210,
+      "url": "https://www.congreso.es/es/busqueda-de-publicaciones?p_p_id=publicaciones&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_publicaciones_mode=mostrarTextoIntegro&_publicaciones_legislatura=XV&_publicaciones_id_texto=(DSCD-15-PL-210.CODI.)",
+      "pdf": "https://www.congreso.es/public_oficiales/L15/CONG/DS/PL/DSCD-15-PL-210.PDF",
+      "title": "Diario de Sesiones del Congreso de los Diputados. Pleno y Diputación Permanente, núm. 210, de 2 de octubre de 2026",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-10-02",
+      "accessedOn": "2026-12-08"
+    }
+  ],
+  "statements": [
+    {
+      "codParlamentario": "28",
+      "person": "Ester Muñoz de la Iglesia",
+      "statedOn": "2026-09-23",
+      "issue": 207,
+      "pages": [
+        11
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001177"
+      ],
+      "reference": "Página 11 · Pregunta oral en Pleno al ministro de la Presidencia, Justicia y Relaciones con las Cortes, expediente 180/001177",
+      "skipped": [
+        "Gracias."
+      ],
+      "text": "Señor Bolaños, amaños de contratos, dinero público para contratar a mujeres prostituidas para ministros, los dos hombres fuertes del presidente del Gobierno en prisión. Los hemos visto grabarse, los hemos visto chivarse, hemos visto hasta contrabando de joyas. […]"
+    },
+    {
+      "codParlamentario": "28",
+      "person": "Ester Muñoz de la Iglesia",
+      "statedOn": "2026-09-30",
+      "issue": 209,
+      "pages": [
+        12
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001194"
+      ],
+      "reference": "Página 12 · Pregunta oral en Pleno al vicepresidente primero y ministro de Economía, Comercio y Empresa, expediente 180/001194",
+      "skipped": [
+        "Gracias."
+      ],
+      "text": "Señor Cuerpo, justamente hoy, hace dos meses, comenzaba la invasión en Ceuta, y en el primer Pleno tras la vuelta del verano yo le pregunté a usted por las mentiras y las incoherencias del Gobierno desde entonces. Usted, por supuesto, no me contestó a nada. Me habló de que el Gobierno estaba en la vuelta a la normalidad en Ceuta y en recuperar el optimismo. ¿Normalidad en Ceuta? ¿Optimismo? ¿Pero usted sabe lo que está ocurriendo allí?"
+    },
+    {
+      "codParlamentario": "315",
+      "person": "Cayetana Álvarez de Toledo Peralta-Ramos",
+      "statedOn": "2026-09-16",
+      "issue": 205,
+      "pages": [
+        22
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001162"
+      ],
+      "reference": "Página 22 · Pregunta oral en Pleno al ministro de Asuntos Exteriores, Unión Europea y Cooperación, expediente 180/001162",
+      "skipped": [
+        "Gracias."
+      ],
+      "text": "Señor Albares, lleva cuatro años diciendo que Ucrania es el corazón de Europa y ahora le pone precio: el catalán, lengua oficial, o no hay ampliación. ¿Van a vetar la entrada de Ucrania para pagar a Puigdemont? (Aplausos)."
+    },
+    {
+      "codParlamentario": "315",
+      "person": "Cayetana Álvarez de Toledo Peralta-Ramos",
+      "statedOn": "2026-09-30",
+      "issue": 209,
+      "pages": [
+        24
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001199"
+      ],
+      "reference": "Página 24 · Pregunta oral en Pleno al ministro de la Presidencia, Justicia y Relaciones con las Cortes, expediente 180/001199",
+      "skipped": [],
+      "text": "¿Se da cuenta de que usted no ha contestado? ¿Usted está implicado en el acoso a una juez o simplemente quiere saltar del barco, señor Bolaños? (Rumores)."
+    },
+    {
+      "codParlamentario": "120",
+      "person": "Patxi López Álvarez",
+      "statedOn": "2026-09-03",
+      "issue": 201,
+      "pages": [
+        54
+      ],
+      "section": "Comparecencia del Gobierno ante el Pleno de la Cámara, de conformidad con lo dispuesto por el artículo 203 del Reglamento",
+      "initiatives": [
+        "210/000160",
+        "210/000163"
+      ],
+      "reference": "Página 54 · Comparecencia del presidente del Gobierno sobre la situación en Ceuta, expedientes 210/000160 y 210/000163",
+      "skipped": [
+        "Gracias, presidenta."
+      ],
+      "text": "Gracias, presidente, por esta nueva comparecencia y, sobre todo, por el contenido de su intervención sobre un asunto complejo -muy complejo, con muchas derivadas-, que seguramente no era fácil, pero que ha hecho alejada del histrionismo de algunos, de los bulos, de las descalificaciones y de las conspiraciones inventadas por otros, y la ha hecho referida a datos, a hechos, a actuaciones, respuestas y propuestas, que es lo que hay que hacer cuando se trata de una cuestión que, como llevamos diciendo desde su inicio, tiene dos vertientes que resultan igual de imprescindibles: la legal, como no podía ser de otra manera -el respeto a la ley es lo que hace democráticamente fuerte a un país-, y la humanitaria, como tampoco podía ser de otra manera para cualquiera que tenga un mínimo de sensibilidad, porque de cómo se trate a los más vulnerables depende el valor de un país decente. […]",
+      "checkInPdf": "Incisos entre guiones («-muy complejo, con muchas derivadas-», «-el respeto a la ley es lo que hace democráticamente fuerte a un país-»): el HTML muestra así las rayas"
+    },
+    {
+      "codParlamentario": "120",
+      "person": "Patxi López Álvarez",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        25
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000055"
+      ],
+      "reference": "Página 25 · Convalidación o derogación del Real Decreto-ley 26/2026, sobre la función social de la vivienda, expediente 130/000055",
+      "skipped": [
+        "Gracias, presidente."
+      ],
+      "text": "La ministra ha explicado claramente esta mañana el significado profundo de un decreto que -al igual que el siguiente, señora Nogueras- este Gobierno no piensa retirar.",
+      "checkInPdf": "Inciso entre guiones («-al igual que el siguiente, señora Nogueras-»): el HTML muestra así las rayas"
+    },
+    {
+      "codParlamentario": "252",
+      "person": "Javier Alfonso Cendón",
+      "statedOn": "2026-06-11",
+      "issue": 191,
+      "pages": [
+        39
+      ],
+      "section": "Dictámenes de comisiones sobre iniciativas legislativas",
+      "initiatives": [
+        "122/000143"
+      ],
+      "reference": "Página 39 · Dictamen de comisión sobre la proposición de ley de modificación de la Ley General de la Seguridad Social en relación con las mutualidades alternativas, expediente 122/000143",
+      "skipped": [
+        "Muchas gracias, presidenta."
+      ],
+      "text": "Señorías, hoy el Congreso de los Diputados tiene la obligación, la oportunidad y el deber de hacer justicia con mayúsculas, justicia con miles de profesionales mutualistas de nuestro país que durante demasiados años han vivido con una losa encima de los hombros, con la angustia insoportable de no saber qué iba a ser de su futuro después de toda una vida entregada al trabajo. […]"
+    },
+    {
+      "codParlamentario": "252",
+      "person": "Javier Alfonso Cendón",
+      "statedOn": "2026-07-23",
+      "issue": 199,
+      "pages": [
+        100
+      ],
+      "section": "Enmiendas del Senado",
+      "initiatives": [
+        "122/000143"
+      ],
+      "reference": "Página 100 · Enmiendas del Senado a la proposición de ley de modificación de la Ley General de la Seguridad Social en relación con las mutualidades alternativas, expediente 122/000143",
+      "skipped": [
+        "Muchas gracias, presidenta."
+      ],
+      "text": "Señorías, con la aprobación de esta ley, este Parlamento no solo cierra un largo y complejo itinerario legislativo. Abre, sobre todo, un tiempo nuevo de certezas, de equidad y de dignidad para miles de profesionales de este país. Subo a esta tribuna con la responsabilidad de saber que hoy venimos a cumplir con un deber fundamental: hacer justicia con miles de profesionales mutualistas de España. Hablamos de hombres y mujeres que durante décadas han cargado con una incertidumbre insoportable. […]"
+    },
+    {
+      "codParlamentario": "344",
+      "person": "María José Rodríguez de Millán Parro",
+      "statedOn": "2026-09-23",
+      "issue": 207,
+      "pages": [
+        13
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001176"
+      ],
+      "reference": "Página 13 · Pregunta oral en Pleno al ministro de la Presidencia, Justicia y Relaciones con las Cortes, expediente 180/001176",
+      "skipped": [],
+      "text": "¿Hasta dónde piensa llegar su Gobierno en sus actos contra la nación, señor ministro?"
+    },
+    {
+      "codParlamentario": "344",
+      "person": "María José Rodríguez de Millán Parro",
+      "statedOn": "2026-09-30",
+      "issue": 209,
+      "pages": [
+        25
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001192"
+      ],
+      "reference": "Página 25 · Pregunta oral en Pleno al ministro de la Presidencia, Justicia y Relaciones con las Cortes, expediente 180/001192",
+      "skipped": [],
+      "text": "¿Cree que los españoles están mejor que hace ocho años?"
+    },
+    {
+      "codParlamentario": "193",
+      "person": "José María Figaredo Álvarez-Sala",
+      "statedOn": "2026-09-30",
+      "issue": 209,
+      "pages": [
+        17
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001193"
+      ],
+      "reference": "Página 17 · Pregunta oral en Pleno al vicepresidente primero y ministro de Economía, Comercio y Empresa, expediente 180/001193",
+      "skipped": [],
+      "text": "Señor ministro, ¿qué medidas van a adoptar ustedes para aplacar esta inflación que está devorando la riqueza y el crecimiento de los españoles? ¿Cuáles son los motivos de esta inflación? ¿Cuáles son los errores que han cometido ustedes? ¿Por qué estamos en esta situación?"
+    },
+    {
+      "codParlamentario": "193",
+      "person": "José María Figaredo Álvarez-Sala",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        46
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000056"
+      ],
+      "reference": "Página 46 · Convalidación o derogación del Real Decreto-ley 27/2026, sobre los contratos de arrendamiento de vivienda habitual, expediente 130/000056",
+      "skipped": [],
+      "text": "Estamos ante el Gobierno más mentiroso de la historia de España y, precisamente, también ante el Gobierno que más perjuicios ha provocado a los españoles. La Ley de Arrendamientos Urbanos que garantizaba la supervivencia de la renta antigua se derogó en el año 1994. El señor Bustinduy se dedica a señalar a los familiares de los diputados de VOX: su madre estaba sentada en ese Consejo de Ministros que derogó la Ley de Arrendamientos urbanos que garantizaba la renta antigua. (Aplausos). […]"
+    },
+    {
+      "codParlamentario": "310",
+      "person": "Verónica Martínez Barbero",
+      "statedOn": "2026-09-29",
+      "issue": 208,
+      "pages": [
+        19
+      ],
+      "section": "Toma en consideración de proposiciones de ley",
+      "initiatives": [
+        "122/000287"
+      ],
+      "reference": "Página 19 · Toma en consideración de la proposición de ley del Grupo Parlamentario Popular en el Congreso, de modificación del artículo 307 de la Ley Orgánica del Poder Judicial, expediente 122/000287",
+      "skipped": [
+        "Muchas gracias, presidenta."
+      ],
+      "text": "Antes de empezar con el tema objeto del debate, hoy quería celebrar una victoria, quería celebrar la victoria de los cientos de personas que llevan meses organizándose y movilizándose para decirnos que la vivienda es un derecho y no un activo financiero. (Aplausos). […]"
+    },
+    {
+      "codParlamentario": "310",
+      "person": "Verónica Martínez Barbero",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        53
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000056"
+      ],
+      "reference": "Página 53 · Convalidación o derogación del Real Decreto-ley 27/2026, sobre los contratos de arrendamiento de vivienda habitual, expediente 130/000056",
+      "skipped": [
+        "Muchas gracias, presidenta."
+      ],
+      "text": "Creo que hoy este hemiciclo ha tenido la oportunidad de debatir sobre las dos normas en materia de vivienda más ambiciosas de la historia de la democracia de España (risas) a favor de las personas inquilinas. Eso es lo que hemos visto hoy. […]"
+    },
+    {
+      "codParlamentario": "165",
+      "person": "Alberto Ibáñez Mezquita",
+      "statedOn": "2026-09-15",
+      "issue": 204,
+      "pages": [
+        20
+      ],
+      "section": "Toma en consideración de proposiciones de ley",
+      "initiatives": [
+        "122/000251"
+      ],
+      "reference": "Página 20 · Toma en consideración de la proposición de ley del Grupo Parlamentario Plurinacional SUMAR, para la modificación de la Ley por el Derecho a la Vivienda, expediente 122/000251",
+      "skipped": [
+        "Moltes gràcies, senyora presidenta."
+      ],
+      "text": "Hoy, compañeros y compañeras, tenemos una segunda oportunidad, aunque por el camino nos hemos dejado a mucha gente, a demasiada; demasiada gente que no ha tenido una segunda oportunidad cuando fondos buitre, cuando sociedades, cuando bancos les han echado sin ningún tipo de contemplación de sus casas. […]"
+    },
+    {
+      "codParlamentario": "165",
+      "person": "Alberto Ibáñez Mezquita",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        22,
+        23
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000055"
+      ],
+      "reference": "Páginas 22 y 23 · Convalidación o derogación del Real Decreto-ley 26/2026, sobre la función social de la vivienda, expediente 130/000055",
+      "skipped": [
+        "Moltes gràcies, president."
+      ],
+      "text": "Señorías, hoy defendemos con orgullo de clase, con la rabia de saber que llegamos tarde, pero también con la esperanza de que este decreto sirve para parar que desahucien a una mujer de noventa años, a familias con niños, a personas con discapacidad, a cualquier persona, porque frente a ello lo que hay es una trampa, vacío de seguridad jurídica, que simplemente lo que hace es permitir que parásitos, especuladores, buitres puedan echar a la calle a nuestras gentes. […]"
+    },
+    {
+      "codParlamentario": "312",
+      "person": "Gabriel Rufián Romero",
+      "statedOn": "2026-09-09",
+      "issue": 202,
+      "pages": [
+        10
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001136"
+      ],
+      "reference": "Página 10 · Pregunta oral en Pleno al presidente del Gobierno, expediente 180/001136",
+      "skipped": [
+        "Muchas gracias, presidenta.",
+        "Buenos días, señor presidente."
+      ],
+      "text": "¿Cómo afronta lo que queda de legislatura?"
+    },
+    {
+      "codParlamentario": "312",
+      "person": "Gabriel Rufián Romero",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        20
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000055"
+      ],
+      "reference": "Página 20 · Convalidación o derogación del Real Decreto-ley 26/2026, sobre la función social de la vivienda, expediente 130/000055",
+      "skipped": [
+        "Estos son... (depositando con fuerza un fajo de papeles sobre la tribuna.-Rumores). [frase incompleta; sigue tras «Silencio, señorías» de la Vicepresidencia]"
+      ],
+      "text": "Supongo que habrán recibido todos ustedes mensajes, correos de gente pidiendo que se vote a favor de esto. Estos son los míos. (Coge el fajo y de nuevo lo deposita con fuerza sobre la tribuna). ¡Los míos! (Rumores). Incluso, aquí también hay catalanes y catalanas."
+    },
+    {
+      "codParlamentario": "241",
+      "person": "Míriam Nogueras i Camero",
+      "statedOn": "2026-09-16",
+      "issue": 205,
+      "pages": [
+        11
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001153"
+      ],
+      "originalLanguage": "catalán",
+      "reference": "Página 11 · Pregunta oral en Pleno al presidente del Gobierno, expediente 180/001153 · Traducción del Diario de Sesiones; original en catalán",
+      "skipped": [
+        "Gràcies, presidenta.",
+        "[el resto del original en catalán]",
+        "Gracias, presidenta."
+      ],
+      "text": "La realidad, señor Sánchez, es que, hoy, trabajar ya no es garantía de vivir bien. ¿Qué les diría usted a todas aquellas personas, también a muchos jóvenes, que se preguntan si realmente vale la pena trabajar?",
+      "checkInPdf": "Traducción: que el texto citado es la traducción al castellano que publica el diario, y compararla con el original en catalán de la misma página"
+    },
+    {
+      "codParlamentario": "241",
+      "person": "Míriam Nogueras i Camero",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        17
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000055"
+      ],
+      "originalLanguage": "catalán",
+      "reference": "Página 17 · Convalidación o derogación del Real Decreto-ley 26/2026, sobre la función social de la vivienda, expediente 130/000055 · Traducción del Diario de Sesiones; original en catalán",
+      "skipped": [
+        "Gràcies, senyora ministra.",
+        "Gràcies, presidenta.",
+        "[el resto del original en catalán]",
+        "Gracias, señora ministra.",
+        "Gracias, presidenta."
+      ],
+      "text": "Usted hoy, señora ministra, ha tenido tiempo ilimitado para poder defender al detalle sus engaños. Nosotros solo tendremos siete minutos para defender la verdad. (Protestas).",
+      "checkInPdf": "Traducción: que el texto citado es la traducción al castellano que publica el diario, y compararla con el original en catalán de la misma página"
+    },
+    {
+      "codParlamentario": "300",
+      "person": "Mertxe Aizpurua Arzallus",
+      "statedOn": "2026-09-03",
+      "issue": 201,
+      "pages": [
+        37
+      ],
+      "section": "Comparecencia del Gobierno ante el Pleno de la Cámara, de conformidad con lo dispuesto por el artículo 203 del Reglamento",
+      "initiatives": [
+        "210/000160",
+        "210/000163"
+      ],
+      "reference": "Página 37 · Comparecencia del presidente del Gobierno sobre la situación en Ceuta, expedientes 210/000160 y 210/000163",
+      "skipped": [
+        "Egun on, señorías, señor Sánchez.",
+        "[interrupción de la Presidencia: «Silencio, por favor.»]"
+      ],
+      "text": "Comienzo mostrando nuestra preocupación por la situación generada en Ceuta y nuestra solidaridad con todas las personas que están sufriendo de una u otra forma esta crisis humanitaria. […]"
+    },
+    {
+      "codParlamentario": "300",
+      "person": "Mertxe Aizpurua Arzallus",
+      "statedOn": "2026-09-16",
+      "issue": 205,
+      "pages": [
+        13
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001168"
+      ],
+      "reference": "Página 13 · Pregunta oral en Pleno al presidente del Gobierno, expediente 180/001168",
+      "skipped": [
+        "Egun on."
+      ],
+      "text": "Señor Sánchez, la vida cada vez más cara, la inflación disparada, suben los alquileres, los alimentos, los carburantes, la electricidad. Todo sube; todo menos los salarios. Hay grandes datos macroeconómicos, ganancias récords en las empresas, se está generando mucha riqueza, sí, pero esta se acumula en pocas manos y no llega a la clase trabajadora, una clase trabajadora que ve cómo los salarios no dan y los derechos laborales arrebatados por la derecha no vuelven. […]"
+    },
+    {
+      "codParlamentario": "303",
+      "person": "Maribel Vaquero Montero",
+      "statedOn": "2026-09-30",
+      "issue": 209,
+      "pages": [
+        32
+      ],
+      "section": "Preguntas",
+      "initiatives": [
+        "180/001190"
+      ],
+      "reference": "Página 32 · Pregunta oral en Pleno a la ministra de Vivienda y Agenda Urbana, expediente 180/001190",
+      "skipped": [
+        "Mila esker."
+      ],
+      "text": "Ministra, voy a ser clara. Hay que acabar con los abusos y proteger a las personas vulnerables, pero sin convertir al pequeño propietario en el enemigo. Se puede y se debe defender al inquilino sin criminalizar a quien pone una vivienda en alquiler. En Euskadi los pequeños propietarios aportan el 90 % de la oferta de alquiler, y mientras no dispongamos de un parque público suficiente los necesitamos. […]"
+    },
+    {
+      "codParlamentario": "303",
+      "person": "Maribel Vaquero Montero",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        13
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000055"
+      ],
+      "originalLanguage": "euskera",
+      "reference": "Página 13 · Convalidación o derogación del Real Decreto-ley 26/2026, sobre la función social de la vivienda, expediente 130/000055 · Traducción del Diario de Sesiones; original en euskera",
+      "skipped": [
+        "Bueno, ba, eguerdion guztioi.",
+        "[el resto del original en euskera]",
+        "Muy buenas tardes."
+      ],
+      "text": "En primer lugar, me gustaría hacer dos reflexiones. La primera: esta no es la manera más adecuada de funcionar de un Poder Legislativo en un Estado democrático. Con toda probabilidad estos decretos leyes que se van a votar hoy aquí se analizarán en las facultades de Derecho como ejemplo de lo que no se debe hacer. Llevamos toda la legislatura diciendo que el tema de la vivienda exige una perspectiva integral. […]",
+      "checkInPdf": "«decretos leyes»: el HTML pierde el guion de «decretos-leyes». Traducción: que el texto citado es la traducción al castellano que publica el diario, y compararla con el original en euskera de la misma página"
+    },
+    {
+      "codParlamentario": "238",
+      "person": "Néstor Rego Candamil",
+      "statedOn": "2026-09-30",
+      "issue": 209,
+      "pages": [
+        78,
+        79
+      ],
+      "section": "Debates de totalidad de iniciativas legislativas",
+      "initiatives": [
+        "121/000106"
+      ],
+      "originalLanguage": "gallego",
+      "reference": "Páginas 78 y 79 · Debate de totalidad del Proyecto de Ley Orgánica de medidas en materia de violencia vicaria, expediente 121/000106 · Traducción del Diario de Sesiones; original en gallego",
+      "skipped": [
+        "Grazas, señor presidente.",
+        "Moi boa tarde.",
+        "[el resto del original en gallego]",
+        "Gracias, señor presidente. Muy buenas tardes."
+      ],
+      "text": "¿Por qué no nos sorprende que VOX presente una enmienda a la totalidad de esta ley? No nos sorprende porque todo lo que sea desproteger a los sectores más vulnerables, todo lo que sea limitar derechos sociales, derechos de cualquier tipo, está en la agenda de VOX. Son negacionistas de la violencia de género, sí, pero no solo. Son cómplices, porque ustedes, con su discurso, amparan ese tipo de comportamientos. (Rumores). […]",
+      "checkInPdf": "Traducción: que el texto citado es la traducción al castellano que publica el diario, y compararla con el original en gallego de la misma página"
+    },
+    {
+      "codParlamentario": "238",
+      "person": "Néstor Rego Candamil",
+      "statedOn": "2026-10-02",
+      "issue": 210,
+      "pages": [
+        11
+      ],
+      "section": "Convalidación o derogación de reales decretos-leyes",
+      "initiatives": [
+        "130/000055"
+      ],
+      "originalLanguage": "gallego",
+      "reference": "Página 11 · Convalidación o derogación del Real Decreto-ley 26/2026, sobre la función social de la vivienda, expediente 130/000055 · Traducción del Diario de Sesiones; original en gallego",
+      "skipped": [
+        "Grazas, señora presidenta.",
+        "Moi bo día.",
+        "[el resto del original en gallego]",
+        "Gracias, señora presidenta.",
+        "Buenos días."
+      ],
+      "text": "El BNG consideró las medidas recogidas en este real decreto y del que debatiremos a continuación -y las considera- claramente insuficientes. Además, están presionados por la movilización, pero entendemos que son medidas necesarias y urgentes. Por tanto, avanzamos ya en días anteriores la decisión de votar a favor. No es para salvar al Gobierno, sino para salvar a miles de personas que tienen muchísimas dificultades para ver que se realiza su derecho a la vivienda digna. […]",
+      "checkInPdf": "Inciso entre guiones («-y las considera-»): el HTML muestra así las rayas. Traducción: que el texto citado es la traducción al castellano que publica el diario, y compararla con el original en gallego de la misma página: el inciso no está en el original"
+    }
+  ]
+}

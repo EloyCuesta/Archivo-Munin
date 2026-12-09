@@ -15,6 +15,7 @@ Qué se publica en Archivo Munin, de dónde sale y cómo se presenta. Vale para 
 | URL | El documento original, no una página que lo cite | Diario de Sesiones en congreso.es |
 | Fecha del hecho | Cuándo se dijo, se votó o se declaró | `StatedOn` de una declaración |
 | Fecha de consulta | Cuándo se abrió la fuente para comprobarlo. Es de la fuente: cambiarla significa que se ha vuelto a comprobar todo lo que la cita. Lo importado del Congreso es la excepción hasta que se comprueba («Cargos y pertenencias») | `AccessedOn` de una fuente |
+| Fecha de actualización | La última actualización de los datos según quien los publica, cuando la da. No es la fecha del documento ni la de consulta. Hoy solo la tiene lo importado del Congreso, cuyo aviso legal pide mencionarla (D-28). En una cita del Diario de Sesiones hace ese papel la fecha del número, que va en el título de la fuente | `LastUpdatedOn` de una fuente |
 | Referencia | Página, minuto o sección dentro de la fuente, cuando existe | «Página 12», «Minuto 01:23:45» |
 
 La fuente es un registro propio (`sources`) que varias evidencias pueden compartir. La referencia va en cada evidencia, porque dos citas del mismo diario están en páginas distintas.
@@ -27,12 +28,12 @@ El nombre de una persona, y el nombre y las siglas de un partido, también son d
 | Nombre de una persona | La ficha oficial de su cargo en la institución (por ejemplo, la del diputado en congreso.es) o el BOE |
 | Nombre y siglas de un partido | El Registro de Partidos Políticos del Ministerio del Interior o el BOE |
 
-El nombre se escribe como figura en la fuente. La ficha pública lo muestra bajo el título: «Fuente del nombre» (o «del nombre y las siglas»), con la fuente enlazada, la referencia y la fecha de consulta.
+El nombre se escribe como figura en la fuente. La ficha pública lo muestra bajo el título: «Fuente del nombre» (o «del nombre y las siglas»), con la fuente enlazada, la referencia, la fecha de consulta y, si la fuente la tiene, la de actualización.
 
 ## Cargos y pertenencias
 Los cargos y las pertenencias a un partido o grupo también guardan su fuente, obligatoria, y su referencia. Su fecha del hecho es su periodo (inicio y fin). Una fecha que no consta en la fuente queda vacía, no se deduce. La pertenencia a un partido es la que consta en la fuente oficial del cargo, no la afiliación privada de la persona.
 
-Los diputados importados del Congreso citan su ficha en congreso.es como fuente de su nombre, su cargo y su grupo (D-26). La fuente lleva un título como el de la página y, como fecha de consulta, el día en que se descargó el lote: los datos salen de los ficheros abiertos, y la ficha no se abre al importar. Por eso la API no publica a una persona con un cargo importado hasta que alguien abre su ficha, la compara con lo importado y lo registra; esa fecha pasa a ser la de consulta de la fuente ([la importación](importacion.md#comprobar-la-ficha), D-27). No basta: antes de publicar la primera persona importada falta decidir cómo se muestra la fecha de última actualización que pide el aviso legal del Congreso («Pendiente de decidir», abajo). La formación electoral por la que obtuvieron el escaño se guarda tal cual en el cargo, no como pertenencia a un partido, así que hoy no consta el partido de ningún diputado importado. Cómo se importa: `docs/importacion.md`.
+Los diputados importados del Congreso citan su ficha en congreso.es como fuente de su nombre, su cargo y su grupo (D-26). La fuente lleva un título como el de la página y, como fecha de consulta, el día en que se descargó el lote: los datos salen de los ficheros abiertos, y la ficha no se abre al importar. Por eso la API no publica a una persona con un cargo importado hasta que alguien abre su ficha, la compara con lo importado y lo registra; esa fecha pasa a ser la de consulta de la fuente ([la importación](importacion.md#comprobar-la-ficha), D-27). La fuente guarda también, como fecha de actualización, la última actualización de los ficheros abiertos de los que sale, que el aviso legal del Congreso pide mencionar. La web la pone tras la fecha de consulta como fecha de los datos, no de la ficha: «consultada el 8 dic 2026 · datos actualizados el 8 dic 2026» (D-28). La formación electoral por la que obtuvieron el escaño se guarda tal cual en el cargo, no como pertenencia a un partido, así que hoy no consta el partido de ningún diputado importado. Cómo se importa: `docs/importacion.md`.
 
 ## Tipos de evidencia
 Son distintos y no se mezclan, ni en los datos ni en la pantalla:
@@ -49,11 +50,22 @@ Son distintos y no se mezclan, ni en los datos ni en la pantalla:
 Una posición por tema nunca es una evidencia por sí misma: es un resumen que enlaza una o varias evidencias con su fecha. Si no hay evidencias, se muestra «Sin posición documentada».
 
 ## Citas
-- Literales: el texto tal como figura en la fuente. Si se recorta, el corte se marca con […] y no cambia el sentido.
+- Literales: el texto tal como figura en la fuente, con sus acotaciones («(Aplausos)», «(Rumores)»). Si se recorta, el corte se marca con […] y no cambia el sentido.
+- En castellano, también si se habló en otra lengua: de una intervención en catalán, euskera o gallego, se cita la traducción que publica el Diario de Sesiones, y la referencia lo dice («Traducción del Diario de Sesiones; original en gallego»). Antes de publicarla, se compara con el original de la misma página: si cambia el sentido, no se publica. Una traducción propia no es una cita (D-28).
 - Breves y con contexto: lo justo para entender qué se dijo y en qué debate.
 - Contrastadas con el texto original antes de publicar. Si la fuente solo da metadatos de una intervención, se abre el Diario de Sesiones para sacar la cita.
 - Atribuidas a la persona que habla, con el grupo y el partido que le correspondían en esa fecha, no los actuales. El grupo y el partido llevan al lado el periodo y la fuente de la pertenencia que los acredita, distinta de la fuente de la cita. Si no consta ninguna pertenencia, se muestra «Sin dato publicado»; si constan varias a la vez que se contradicen, «Pendiente de revisar». La regla de qué pertenencia acredita una fecha está en D-18 (`docs/decisiones.md`).
 - Pueden llevar temas (vivienda, sanidad…), que no son un dato de la fuente ni una posición (T14): no llevan fuente propia y la web los presenta como «Temas del archivo». Se asignarán con un criterio público, el mismo para todos los partidos y personas («Pendiente de decidir»). En la búsqueda, el filtro por partido usa el partido de la fecha de la cita, no el actual, y una cita cuyo partido de ese día no consta no sale con ningún partido (D-20).
+
+## Perfiles y citas del piloto
+La beta empieza con 13 perfiles de la XV legislatura del Congreso y 26 citas suyas, elegidos con la misma regla para todos los grupos (T12, D-28):
+- **Perfiles.** El portavoz titular de cada uno de los nueve grupos parlamentarios y, en los cuatro con más diputados al disolverse la Cámara, el primero de sus portavoces adjuntos en la lista de la Junta, que los ordena por apellido: Popular (137 de 350), Socialista (121), VOX (32) y Plurinacional SUMAR (26). Salen de la [Junta de Portavoces](https://www.congreso.es/es/junta-de-portavoces), consultada el 8 dic 2026, con quien ocupaba el puesto hasta la disolución del 6 oct 2026. En el Grupo Mixto, cuya portavocía rota, quien era titular ese día.
+- **Sesiones.** De cada perfil, los dos últimos días de Pleno antes de la disolución en que intervino, según los diarios de esas sesiones.
+- **Fragmento.** De cada día, su primera intervención, con lo que sigue tras una breve interrupción de la Presidencia. De ella, el primer párrafo que no es solo un saludo ni una frase cortada. Si pasa de 500 caracteres, se corta al final de la última frase completa dentro de ellos y se marca con […]; si la primera frase ya pasa de 500, va entera.
+- **Fuente y referencia.** El texto íntegro del Diario de Sesiones en congreso.es, con su título, su fecha y la de consulta. La referencia da la página, lo que se debatía según el epígrafe del diario (a quién se dirige la pregunta, quién comparece y sobre qué, o la fase y la iniciativa) y el número de expediente: «Página 11 · Pregunta oral en Pleno al ministro de la Presidencia, Justicia y Relaciones con las Cortes, expediente 180/001177».
+- **Sin temas.** Las citas del piloto no llevan temas mientras no haya un criterio escrito («Pendiente de decidir»). El partido sale «Sin dato publicado», como el de cualquier diputado importado («Cargos y pertenencias»).
+
+Cobertura: cuatro citas de cada uno de los cuatro grupos mayores (dos por perfil) y dos de cada uno de los otros cinco. Las citas, su comprobación y lo que queda por contrastar están en [datos/congreso/xv/citas-piloto](../datos/congreso/xv/citas-piloto/LEEME.md). Entran como borradores: cada una se contrasta con el diario antes de publicarla en el panel. La web enlazará este criterio desde el directorio con la metodología (T24).
 
 ## Estados de un dato
 Valen para las declaraciones y, desde T08, para las personas y los partidos, salvo «Retirado», que por ahora solo tienen las citas (D-25). Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador.
@@ -97,8 +109,7 @@ Se usan siempre con estas mismas palabras.
 
 ## Pendiente de decidir
 Cuestiones que el calendario no fija y que decide la persona responsable antes de la tarea indicada:
-- Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales (antes de T12).
-- Qué criterio concreto de selección se usa para los 10–15 perfiles del piloto (antes de T12). El directorio (`/politicos` y `/partidos`) avisa de que no es una lista completa y enlazará ese criterio cuando exista.
-- Qué criterio escrito se usa para asignar un tema a una cita, qué abarca cada tema, quién lo asigna y en qué tarea (antes de T12: la fila de T09 no lo incluye).
-- De dónde sale el partido de un diputado importado, y si la web muestra la formación electoral rotulada como tal (antes de T12; «Pendiente» en `docs/decisiones.md`).
-- Si la web muestra junto a lo importado del Congreso la fecha de la última actualización de sus ficheros, que pide su aviso legal (antes de publicar la primera persona importada; «Pendiente» en `docs/decisiones.md`).
+- Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales. El piloto solo cita el Diario de Sesiones (D-28). Antes de admitir una cita que no salga de una fuente oficial.
+- Qué criterio escrito se usa para asignar un tema a una cita, qué abarca cada tema y quién lo asigna. Las citas del piloto no llevan temas (D-28). Antes de T14, que redacta las posiciones por tema.
+- De dónde sale el partido de un diputado importado, y si la web muestra la formación electoral rotulada como tal (antes de T14; «Pendiente» en `docs/decisiones.md`). Hasta entonces, las citas del piloto salen con el partido «Sin dato publicado».
+- Qué se hace con una cita que atribuye un delito o una situación penal a terceros identificables, aunque no los nombre («Datos personales»). En el piloto, la de Ester Muñoz de la Iglesia del 23 sep 2026 (`datos/congreso/xv/citas-piloto/LEEME.md`). Antes de publicarla.

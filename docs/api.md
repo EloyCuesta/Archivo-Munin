@@ -90,6 +90,7 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
     "publisher": "Asamblea Demo (ficticia)",
     "publishedOn": null,
     "accessedOn": "2026-12-03",
+    "lastUpdatedOn": null,
     "isDemo": true
   },
   "reference": "Ficha 1 (referencia de ejemplo)",
@@ -108,6 +109,7 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
         "publisher": "Asamblea Demo (ficticia)",
         "publishedOn": null,
         "accessedOn": "2026-12-03",
+        "lastUpdatedOn": null,
         "isDemo": true
       }
     }
@@ -133,6 +135,7 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
         "publisher": "Asamblea Demo (ficticia)",
         "publishedOn": null,
         "accessedOn": "2026-12-03",
+        "lastUpdatedOn": null,
         "isDemo": true
       }
     }
@@ -150,6 +153,7 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
         "publisher": "Fuente de ejemplo (demo)",
         "publishedOn": "2026-01-15",
         "accessedOn": "2026-12-02",
+        "lastUpdatedOn": null,
         "isDemo": true
       },
       "parliamentaryGroup": {
@@ -187,6 +191,7 @@ En el ejemplo, las dos `membership` de la declaración están recortadas: llegan
 | `…source.publisher` | texto o `null` | Quién publica el documento |
 | `…source.publishedOn` | fecha o `null` | Fecha del documento |
 | `…source.accessedOn` | fecha | Fecha de consulta |
+| `…source.lastUpdatedOn` | fecha o `null` | Fecha de actualización: la última actualización de los datos según quien los publica, si la da. En lo importado del Congreso, la de los ficheros abiertos de los que sale, que su aviso legal pide mencionar (D-28); en lo demás, `null` |
 
 | Código | Cuándo |
 | --- | --- |
@@ -221,6 +226,7 @@ La ficha pública de un partido publicado, con la fuente de su nombre y sus sigl
     "publisher": "Administración Demo (ficticia)",
     "publishedOn": null,
     "accessedOn": "2026-12-04",
+    "lastUpdatedOn": null,
     "isDemo": true
   },
   "reference": "Inscripción 1 (referencia de ejemplo)",
@@ -239,6 +245,7 @@ La ficha pública de un partido publicado, con la fuente de su nombre y sus sigl
             "publisher": "Asamblea Demo (ficticia)",
             "publishedOn": null,
             "accessedOn": "2026-12-03",
+            "lastUpdatedOn": null,
             "isDemo": true
           }
         }
@@ -340,7 +347,7 @@ Las rutas con las que el panel crea, corrige y publica partidos y personas (D-24
 | `POST /panel/parties/{id}/publish` | Publica el partido. Sobre uno publicado, no cambia nada. Admite un cuerpo `{"updatedAt": "…"}`: si no coincide con la versión de la base, 409 |
 | `GET /panel/people`, `GET /panel/people/{id}`, `POST /panel/people`, `PUT /panel/people/{id}` y `POST /panel/people/{id}/publish` | Lo mismo con las personas |
 
-En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, o `fullName`), `status` (`draft` o `published`), `isDemo` y `updatedAt`. Uno solo añade `source` (como en las rutas públicas, o `null`), `reference` y `revisions`, su historial (recortado en el ejemplo):
+En la lista, cada registro lleva `id`, `slug`, el nombre (`name` y `shortName`, o `fullName`), `status` (`draft` o `published`), `isDemo` y `updatedAt`. Uno solo añade `source` (como en las rutas públicas, sin `lastUpdatedOn`, o `null`), `reference` y `revisions`, su historial (recortado en el ejemplo):
 
 ```json
 {

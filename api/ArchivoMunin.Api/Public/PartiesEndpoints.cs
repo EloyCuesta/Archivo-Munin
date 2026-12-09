@@ -76,7 +76,7 @@ public static class PartiesEndpoints
                     ? null
                     : new PublicSource(
                         p.Source.Url, p.Source.Title, p.Source.Publisher,
-                        p.Source.PublishedOn, p.Source.AccessedOn, p.Source.IsDemo),
+                        p.Source.PublishedOn, p.Source.AccessedOn, p.Source.LastUpdatedOn, p.Source.IsDemo),
                 p.Reference,
             })
             .SingleOrDefaultAsync(cancellationToken);
@@ -104,7 +104,7 @@ public static class PartiesEndpoints
                     m.IsDemo,
                     new PublicSource(
                         m.Source.Url, m.Source.Title, m.Source.Publisher,
-                        m.Source.PublishedOn, m.Source.AccessedOn, m.Source.IsDemo)),
+                        m.Source.PublishedOn, m.Source.AccessedOn, m.Source.LastUpdatedOn, m.Source.IsDemo)),
             })
             .ToListAsync(cancellationToken);
 

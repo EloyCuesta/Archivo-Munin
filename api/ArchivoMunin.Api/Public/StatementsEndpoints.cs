@@ -78,7 +78,7 @@ internal static class PublishedStatements
                 s.IsDemo,
                 Source = new PublicSource(
                     s.Source!.Url, s.Source.Title, s.Source.Publisher,
-                    s.Source.PublishedOn, s.Source.AccessedOn, s.Source.IsDemo),
+                    s.Source.PublishedOn, s.Source.AccessedOn, s.Source.LastUpdatedOn, s.Source.IsDemo),
                 Topics = s.Topics
                     .OrderBy(t => EF.Functions.Collate(t.Name, Ordering.Spanish))
                     .ThenBy(t => t.Slug)

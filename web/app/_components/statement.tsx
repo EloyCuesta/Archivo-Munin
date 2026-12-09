@@ -54,6 +54,16 @@ export function StatementItem({ statement, person }: { statement: PublicStatemen
             <DateText date={source.accessedOn} />
           </dd>
         </div>
+        {/* La última actualización de los datos que da la institución, si la da (D-28). «Datos
+            actualizados», para que no se lea como un cambio de la cita o del archivo. */}
+        {source.lastUpdatedOn && (
+          <div>
+            <dt>Datos actualizados</dt>
+            <dd>
+              <DateText date={source.lastUpdatedOn} />
+            </dd>
+          </div>
+        )}
         {/* Una corrección del archivo después de publicarla (D-25): la fecha, no lo que cambió.
             «En el archivo», para que no se lea como una rectificación de quien la dijo. */}
         {statement.correctedOn && (
