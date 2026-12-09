@@ -1,0 +1,22 @@
+{
+  "publisher": "Instituto Nacional de Estadística",
+  "title": "Relación de municipios y códigos por comunidades autónomas y provincias a 1 de enero de 2026",
+  "referenceDate": "2026-01-01",
+  "publishedOn": "2026-02-04",
+  "accessedOn": "2026-12-09",
+  "province": "39",
+  "autonomousCommunity": "06",
+  "expectedCount": 102,
+  "countSource": {
+    "url": "https://www.ine.es/daco/daco42/codmun/cod_num_muni_provincia_ccaa.htm",
+    "note": "Número de municipios por provincias y comunidades autónomas: Cantabria, 102 (consulta del 9 de diciembre de 2026)."
+  },
+  "file": {
+    "path": "diccionario26.xlsx",
+    "url": "https://www.ine.es/daco/daco42/codmun/diccionario26.xlsx",
+    "listedAt": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177031&idp=1254734710990",
+    "lastModified": "2026-03-13T06:35:43Z",
+    "sha256": "07f8e8d64eba73fe9d425196fe82f4e09a9886a287abd650e88ca8d98dd49052"
+  },
+  "note": "Fichero oficial sin alterar, descargado el 9 de diciembre de 2026. La página de la operación da la relación a 01/01/2026 como «Publicado: 04/02/2026». Ver LEEME.md."
+}

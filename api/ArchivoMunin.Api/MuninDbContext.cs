@@ -31,6 +31,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<Revision> Revisions => Set<Revision>();
     public DbSet<ImportRun> ImportRuns => Set<ImportRun>();
     public DbSet<ImportRunItem> ImportRunItems => Set<ImportRunItem>();
+    public DbSet<Municipality> Municipalities => Set<Municipality>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -376,6 +377,26 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             item.HasOne(i => i.DecisionPerson)
                 .WithMany()
                 .HasForeignKey(i => i.DecisionPersonId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // El catálogo de municipios del INE (MUN01, D-29): un municipio por código, con su fuente.
+        modelBuilder.Entity<Municipality>(municipality =>
+        {
+            municipality.ToTable("municipalities", table =>
+            {
+                table.HasCheckConstraint("ck_municipalities_ine_code", "`IneCode` REGEXP '^[0-9]{5}$'");
+                table.HasCheckConstraint("ck_municipalities_reference_year", "`ReferenceYear` BETWEEN 1900 AND 2999");
+            });
+            municipality.Property(m => m.IneCode).HasMaxLength(5).IsFixedLength();
+            municipality.HasIndex(m => m.IneCode).IsUnique();
+            municipality.Property(m => m.Name).HasMaxLength(200);
+            municipality.Property(m => m.Slug).HasMaxLength(120);
+            municipality.HasIndex(m => m.Slug).IsUnique();
+
+            municipality.HasOne(m => m.Source)
+                .WithMany()
+                .HasForeignKey(m => m.SourceId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

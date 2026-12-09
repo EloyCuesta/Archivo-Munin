@@ -11,17 +11,30 @@ var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.Base
 // Tres comandos que aplican las migraciones pendientes, hacen su trabajo y terminan sin servir
 // la API: «cargar-demo» carga la demo, «crear-cuenta nombre» crea una cuenta del panel o
 // cambia su contraseña e «importar-diputados orden …» revisa e importa un lote del Congreso
-// (D-26, D-27). Cada uno se queda con sus argumentos y pasa el resto al host: los de
-// «importar-diputados» llegan hasta el primero que empieza por «--».
+// (D-26, D-27). «importar-municipios orden carpeta» comprueba o importa el catálogo de
+// municipios del INE (MUN01, D-29). Cada uno se queda con sus argumentos y pasa el resto al host:
+// los de los importadores llegan hasta el primero que empieza por «--».
 const string LoadDemoCommand = "cargar-demo";
 var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
+        or ImportMunicipalitiesCommand.Name
     ? args[0]
     : null;
-string[] importArguments = command == ImportDeputiesCommand.Name ? ImportDeputiesCommand.OwnArguments(args) : [];
-if ((command == CreateAccountCommand.Name && args.Length < 2)
-    || (command == ImportDeputiesCommand.Name && !ImportDeputiesCommand.IsValid(importArguments)))
+string[] importArguments = command switch
 {
-    Console.Error.WriteLine(command == CreateAccountCommand.Name ? CreateAccountCommand.Usage : ImportDeputiesCommand.Usage);
+    ImportDeputiesCommand.Name => ImportDeputiesCommand.OwnArguments(args),
+    ImportMunicipalitiesCommand.Name => ImportMunicipalitiesCommand.OwnArguments(args),
+    _ => [],
+};
+if ((command == CreateAccountCommand.Name && args.Length < 2)
+    || (command == ImportDeputiesCommand.Name && !ImportDeputiesCommand.IsValid(importArguments))
+    || (command == ImportMunicipalitiesCommand.Name && !ImportMunicipalitiesCommand.IsValid(importArguments)))
+{
+    Console.Error.WriteLine(command switch
+    {
+        CreateAccountCommand.Name => CreateAccountCommand.Usage,
+        ImportDeputiesCommand.Name => ImportDeputiesCommand.Usage,
+        _ => ImportMunicipalitiesCommand.Usage,
+    });
     Environment.ExitCode = 1;
     return;
 }
@@ -30,7 +43,7 @@ var builder = WebApplication.CreateBuilder(command switch
 {
     LoadDemoCommand => args[1..],
     CreateAccountCommand.Name => args[2..],
-    ImportDeputiesCommand.Name => args[(1 + importArguments.Length)..],
+    ImportDeputiesCommand.Name or ImportMunicipalitiesCommand.Name => args[(1 + importArguments.Length)..],
     _ => args,
 });
 
@@ -88,6 +101,16 @@ if (command == ImportDeputiesCommand.Name)
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
     Environment.ExitCode = await ImportDeputiesCommand.RunAsync(db, importArguments);
+    return;
+}
+
+if (command == ImportMunicipalitiesCommand.Name)
+{
+    using var scope = app.Services.CreateScope();
+    var db = ImportMunicipalitiesCommand.NeedsDatabase(importArguments)
+        ? scope.ServiceProvider.GetRequiredService<MuninDbContext>()
+        : null;
+    Environment.ExitCode = await ImportMunicipalitiesCommand.RunAsync(db, importArguments);
     return;
 }
 

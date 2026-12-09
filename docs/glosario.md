@@ -22,6 +22,8 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Comprobación de la ficha | El registro de que alguien abrió la ficha oficial de un cargo importado y la comparó con lo importado. Hace falta para publicar a la persona (D-27) | `Position.CheckedOn`, `importar-diputados comprobar` |
 | Pertenencia | Relación de una persona con un partido o grupo en un intervalo de fechas, tal como consta en la fuente oficial del cargo (no la afiliación privada); una persona puede tener varias a lo largo del tiempo | `Membership`, tabla `memberships` |
 | Periodo | Intervalo de fechas en que algo es cierto (un cargo, una pertenencia, un importe). Una fecha que no consta queda vacía | `StartsOn` y `EndsOn` |
+| Municipio | Entidad local territorial tal como la inscribe el Registro de Entidades Locales y la codifica el INE. Es territorio: no es el ayuntamiento, la corporación ni un cargo (D-29) | `Municipality`, tabla `municipalities` |
+| Código INE | El código de cinco cifras de un municipio: dos de la provincia y tres del municipio («39075», Santander). Se guarda como texto; el dígito de control solo se comprueba | `Municipality.IneCode` |
 | Fuente | Documento original del que sale un dato, con su URL | `Source`, tabla `sources` |
 | Referencia | Lugar exacto dentro de la fuente: página, minuto o sección (en un nombre, el número de inscripción o la ficha) | `Statement.Reference`, `Position.Reference`, `Membership.Reference`, `Person.Reference`, `Party.Reference` |
 | Fecha del hecho | Cuándo ocurrió lo que se documenta; en un cargo o una pertenencia, su periodo | `Statement.StatedOn`; `StartsOn` y `EndsOn` |

@@ -8,7 +8,7 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
 | `scripts/roadmap.mjs` | Consulta y actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
-| `datos/` | Datos oficiales con su origen: la muestra del importador, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)), y las citas del piloto, `datos/congreso/xv/citas-piloto` (consulta su [LEEME](datos/congreso/xv/citas-piloto/LEEME.md)) |
+| `datos/` | Datos oficiales con su origen: la muestra del importador, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)), las citas del piloto, `datos/congreso/xv/citas-piloto` (consulta su [LEEME](datos/congreso/xv/citas-piloto/LEEME.md)), y la relación de municipios del INE, `datos/ine/municipios/2026` (consulta [docs/municipios.md](docs/municipios.md)) |
 | `scripts/muestra-diputados.mjs` | Rehace esa muestra a partir del lote completo |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
 | `AGENTS.md` y `docs/` | Cómo se trabaja en el proyecto (consulta [Documentación](#documentación)) |
@@ -118,17 +118,19 @@ dotnet tool restore
 | Lo mismo y, además, crear una cuenta del panel o cambiar su contraseña | `dotnet run --project api/ArchivoMunin.Api -- crear-cuenta tu-nombre` |
 | Lo mismo y, además, comparar un lote de diputados del Congreso con la base, sin importar nada todavía ([docs/importacion.md](docs/importacion.md)) | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados vista-previa datos/congreso/xv/muestra` |
 | Importar como borradores lo que revisó esa vista previa, con el número que dio | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados aplicar datos/congreso/xv/muestra número-de-vista-previa` |
+| Lo mismo y, además, importar el catálogo de municipios de Cantabria del INE ([docs/municipios.md](docs/municipios.md)); con `comprobar` en lugar de `aplicar`, solo lo comprueba, sin abrir la base | `dotnet run --project api/ArchivoMunin.Api -- importar-municipios aplicar datos/ine/municipios/2026` |
 | Ver qué migraciones están aplicadas | `dotnet ef migrations list --project api/ArchivoMunin.Api` |
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
 
-Hay catorce tablas:
+Hay quince tablas:
 - `parties` (partidos), `people` (personas), `sources` (fuentes, con su URL y la fecha de consulta) y `statements` (declaraciones, con la fecha del hecho y la referencia a página, minuto o sección);
 - `topics` (temas) y `statement_topics` (los temas de cada declaración). La migración crea tres temas: vivienda, sanidad e impuestos;
 - `institutions`, `legislatures` y `parliamentary_groups`;
 - `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente;
 - `accounts` (cuentas del panel, con el hash de la contraseña) y `account_sessions` (sus sesiones, con el hash del token);
-- `revisions` (el historial de cambios del panel: qué cuenta cambió qué, cuándo y por qué).
+- `revisions` (el historial de cambios del panel: qué cuenta cambió qué, cuándo y por qué);
+- `municipalities` (el catálogo de municipios del INE, con su código, su denominación y su fuente).
 
 Una declaración, una persona o un partido pueden estar en borrador o publicados, y la base impide publicarlos sin fuente. Una declaración, además, puede estar retirada. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 
@@ -178,6 +180,7 @@ En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuan
 | Cómo encajan la web, la API y la base | [docs/arquitectura.md](docs/arquitectura.md) |
 | Qué tablas hay y sus reglas | [docs/modelo-de-datos.md](docs/modelo-de-datos.md) |
 | Cómo se importan los diputados del Congreso | [docs/importacion.md](docs/importacion.md) |
+| Cómo se importa el catálogo de municipios | [docs/municipios.md](docs/municipios.md) |
 | Colores, tipografía, textos y accesibilidad | [docs/diseno.md](docs/diseno.md) |
 | Cómo se escribe el código y se usa Git | [docs/convenciones.md](docs/convenciones.md) |
 | Qué comprobar durante la implementación y al cerrar | [docs/verificacion.md](docs/verificacion.md) |

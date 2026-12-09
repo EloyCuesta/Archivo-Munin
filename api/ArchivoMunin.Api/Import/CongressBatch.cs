@@ -332,7 +332,7 @@ internal sealed class CongressBatch
     /// es un archivo): <c>dotnet run --project</c> arranca la API en la carpeta del proyecto, y
     /// quien lo lanza desde la raíz escribe la ruta desde ahí.
     /// </summary>
-    private static string? FindFolder(string folder)
+    internal static string? FindFolder(string folder)
     {
         if (Directory.Exists(folder))
         {

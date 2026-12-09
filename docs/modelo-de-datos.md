@@ -241,6 +241,23 @@ Cada vista previa, decisión, aplicación o comprobación con fecha, también la
 - `ck_import_run_items_decision`: solo se decide sobre una fila `Held`.
 - `ck_import_run_items_decision_person`: `DecisionPersonId` va con `SamePerson`, y solo con él.
 
+### `municipalities` — municipios
+El catálogo de municipios de la relación oficial del INE (MUN01, D-29; `docs/municipios.md`). Solo territorio: no lleva cargos ni corporaciones. Ninguna ruta lo devuelve todavía.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `IneCode` | char(5) | Único. El código INE, provincia y municipio, como texto: `39075`. Sin el dígito de control |
+| `Name` | varchar(200) | La denominación oficial, tal cual: «Astillero, El» |
+| `Slug` | varchar(120) | Único. Se genera en el alta, con el artículo delante (`el-astillero`), y no cambia después |
+| `ReferenceYear` | int | El año de la relación del INE (a 1 de enero) |
+| `SourceId` | int | La relación del INE. Foránea a `sources`, `RESTRICT` |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: `IneCode` y `Slug` (únicos) y `SourceId`. Restricciones:
+- `ck_municipalities_ine_code`: `IneCode REGEXP '^[0-9]{5}$'`.
+- `ck_municipalities_reference_year`: `ReferenceYear BETWEEN 1900 AND 2999`.
+
 ## Relaciones
 ```
 people, parties >── 0..1 sources              (la fuente del nombre)
@@ -254,6 +271,7 @@ accounts 1 ──< account_sessions
 statements, people, parties 1 ──< revisions >── 1 accounts
 import_runs 1 ──< import_run_items >── 0..1 people   (la persona y la elegida)
 import_runs >── 0..1 import_runs                    (la vista previa que aplica)
+municipalities >── 1 sources                        (la relación del INE)
 ```
 
 ## Reglas del esquema

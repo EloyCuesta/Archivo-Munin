@@ -339,6 +339,58 @@ namespace ArchivoMunin.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Municipality", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("IneCode")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("char(5)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("ReferenceYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IneCode")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("municipalities", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_municipalities_ine_code", "`IneCode` REGEXP '^[0-9]{5}$'");
+
+                            t.HasCheckConstraint("ck_municipalities_reference_year", "`ReferenceYear` BETWEEN 1900 AND 2999");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.ParliamentaryGroup", b =>
                 {
                     b.Property<int>("Id")
@@ -866,6 +918,17 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Party");
 
                     b.Navigation("Person");
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Municipality", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Source");
                 });

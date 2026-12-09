@@ -368,7 +368,30 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Las fuentes importadas antes de esta migración quedan sin fecha de actualización, y la web no la muestra. En `munin_t09` se rellenó con la del lote del 8 dic 2026; otra base con diputados importados antes de T12 necesita lo mismo. La API no lo comprueba al publicar: `munin_t09` es la única base con diputados importados antes de T12.
   - Para llevar las citas a otra base hay que crearlas en el panel una a una: no hay comando para un lote de citas («Pendiente»).
 
+## D-29 · Catálogo de municipios desde la relación oficial del INE, con el código como identificador
+*9 dic 2026 · MUN01*
+- **Contexto.** MUN01, del [plan municipal](plan-cantabria-municipios.md), pide el catálogo de los municipios de Cantabria a partir del INE: código como texto, denominación, enlace estable, año de referencia y fuente, documentado con fecha, archivo de origen y método reproducible. La aceptación: 102 códigos únicos de la provincia 39, contrastados con el INE, una segunda importación sin duplicados y un dato mal formado rechazado. Sin cargos ni hechos políticos. MUN aún no está en el script del roadmap.
+- **Decisión.**
+  - **Fichero.** `diccionario26.xlsx`, la relación a 1 de enero de 2026: una hoja con todos los municipios y cabecera fija (CODAUTO, CPRO, CMUN, DC, NOMBRE). Se guarda sin alterar en `datos/ine/municipios/2026/`, con un `lote.json` que da la URL, la publicación, la última actualización, la consulta, el SHA-256 y el recuento esperado (102, de la página del INE de municipios por provincia). El formato y los pasos están en `docs/municipios.md`.
+  - **Lectura.** El `.xlsx` es un zip con XML: se lee con `System.IO.Compression` y `System.Xml.Linq`, sin dependencias. Los códigos tienen que ser celdas de texto; uno guardado como número pierde los ceros y se rechaza.
+  - **Comprobación.** Cada fila de la provincia se comprueba entera, también su dígito de control: la fórmula del INE da el DC de las 8.132 filas de la relación. Una sola fila mal formada, un recuento distinto del esperado o un fichero con otra huella paran el lote: un catálogo incompleto no se importa. `comprobar` lo hace sin abrir la base.
+  - **Identidad.** El código INE de cinco cifras (`municipalities.IneCode`, único). Repetir un lote no duplica nada; una denominación o un año distintos salen como conflicto y no se cambian, como en el importador del Congreso (D-26, D-27).
+  - **Enlace.** Sale de la denominación con el artículo delante, como se dice y se busca («Astillero, El» da `el-astillero`), y se fija en el alta. La denominación se guarda tal cual.
+  - **Fuente.** Una por relación y día de consulta, compartida por los municipios, con la última actualización del fichero, que pide el aviso legal del INE.
+  - **Pruebas.** Sin proyecto de pruebas (sería una dependencia nueva): la aceptación se comprobó con el comando contra una instancia MySQL desechable, con copias del lote alteradas a propósito.
+- **Alternativas.**
+  - El libro por provincias (`26codmun.xlsx`): una hoja por provincia, con el mismo contenido y una estructura menos fija.
+  - Un CSV extraído a mano y guardado en el repositorio: se ve mejor en un diff, pero ya no es el fichero oficial y la extracción sería otro paso que comprobar.
+  - Los datos con `HasData` en la migración: el catálogo cambia cada año y cada cambio sería una migración.
+  - El enlace con la denominación tal cual (`astillero-el`): no es como se dice ni como se busca.
+  - Importar las filas válidas y dejar fuera la mal formada: el catálogo quedaría incompleto sin que se viera.
+- **Consecuencias.**
+  - El catálogo no pasa por el registro de importaciones (`import_runs`), que es del Congreso: la evidencia es la salida del comando.
+  - Una fusión o un cambio de nombre entre dos relaciones no tienen aún cómo aplicarse («Pendiente»).
+  - La web no muestra el catálogo hasta MUN03, que citará la fuente como pide el INE.
+
 ## Pendiente
+- Cómo se aplica una relación del INE de otro año: un cambio de denominación, una fusión o un municipio nuevo, sin perder el enlace ni lo que dependa del municipio (D-29). Hoy sale como conflicto o como municipio que no está en el lote. Antes de importar la relación a 1 de enero de 2027.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de la de consulta de su fuente, que es compartida (D-18). Las importadas tienen una fuente por persona (D-26). Queda para cuando el panel edite pertenencias.
 - Cómo se resuelve un conflicto de cargo o de grupo entre dos lotes (una baja, un cambio de grupo), y cómo se registran esos cambios de periodo, que cambian el grupo de citas ya publicadas (D-18). El importador no sobrescribe y el panel no edita cargos ni pertenencias (D-27). Antes de aplicar un segundo lote de la XV.
 - De dónde sale el partido de un diputado importado, con el mismo criterio para todos, y si la web muestra la formación electoral rotulada como tal (D-26). Sin partido, sus citas salen con el partido «Sin dato publicado», también las del piloto (D-28). Antes de T14.
