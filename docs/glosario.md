@@ -8,6 +8,7 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | No se modela: si es la formación electoral de un cargo, se guarda tal cual en él (D-26) |
 | Formación electoral | La candidatura por la que una persona obtuvo el cargo, tal como figura en la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido | `Position.ElectoralList` |
 | Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | `ParliamentaryGroup`, tabla `parliamentary_groups` |
+| Partido de la lista de un grupo | El partido por cuya lista se eligieron los miembros de un grupo, según la fuente que publica su constitución. No es una afiliación ni une grupos de cámaras distintas | `ParliamentaryGroupParty`, tabla `parliamentary_group_parties` |
 | Persona | Alguien con un cargo público que la web documenta | `Person`, tabla `people` |
 | Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | `Position`, tabla `positions` |
 | Institución | Órgano donde se ejerce el cargo: el Congreso o un parlamento autonómico, como el Parlamento de Cantabria | `Institution`, tabla `institutions` |

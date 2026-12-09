@@ -99,7 +99,59 @@ public sealed class ParliamentaryGroup : ITimestamped
     /// <summary>Siglas o nombre corto, si lo tiene.</summary>
     public string? ShortName { get; set; }
 
+    /// <summary>
+    /// Desde cuándo existe, según su fuente (CAN02). Vacío si no consta: entonces vale el inicio
+    /// de su legislatura.
+    /// </summary>
+    public DateOnly? StartsOn { get; set; }
+
+    /// <summary>Hasta cuándo, si se disolvió antes del fin de su legislatura. Vacío si no consta.</summary>
+    public DateOnly? EndsOn { get; set; }
+
+    /// <summary>
+    /// La fuente del nombre y del periodo: en un parlamento, el escrito de constitución publicado en
+    /// su boletín. Vacía en los grupos que da de alta el importador del Congreso (D-26).
+    /// </summary>
+    public int? SourceId { get; set; }
+    public Source? Source { get; set; }
+
+    /// <summary>Dónde están el nombre y el periodo dentro de la fuente.</summary>
+    public string? Reference { get; set; }
+
+    /// <summary>Los partidos a los que lo vincula una fuente (CAN02).</summary>
+    public List<ParliamentaryGroupParty> Parties { get; } = [];
+
     /// <summary>Grupo ficticio de demostración.</summary>
+    public bool IsDemo { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Un grupo parlamentario y un partido que una fuente vincula: el partido de la lista por la que
+/// se eligieron sus miembros, como lo dice el boletín al publicar su constitución (CAN02, D-32).
+/// No es una pertenencia de nadie ni hace del grupo el partido: dos grupos de cámaras distintas
+/// pueden vincularse al mismo partido y siguen siendo dos grupos.
+/// </summary>
+public sealed class ParliamentaryGroupParty : ITimestamped
+{
+    public int Id { get; set; }
+
+    public int ParliamentaryGroupId { get; set; }
+    public ParliamentaryGroup ParliamentaryGroup { get; set; } = null!;
+
+    public int PartyId { get; set; }
+    public Party Party { get; set; } = null!;
+
+    /// <summary>La fuente del vínculo. Obligatoria.</summary>
+    public int SourceId { get; set; }
+    public Source Source { get; set; } = null!;
+
+    /// <summary>Dónde lo dice, con su texto: «de la lista del Partido Popular».</summary>
+    public string? Reference { get; set; }
+
+    /// <summary>Vínculo ficticio de demostración.</summary>
     public bool IsDemo { get; set; }
 
     public DateTime CreatedAt { get; set; }

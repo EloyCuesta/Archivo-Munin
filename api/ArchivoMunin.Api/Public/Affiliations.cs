@@ -3,17 +3,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Public;
 
-/// <summary>Una pertenencia de una persona, con las fechas de la legislatura de su grupo si es a un grupo.</summary>
+/// <summary>
+/// Una pertenencia de una persona y, si es a un grupo, el periodo en que el grupo existe: el
+/// suyo (CAN02) dentro del de su legislatura.
+/// </summary>
 internal sealed record CoveredPeriod(
     int PersonId,
     PublicMembership Membership,
-    DateOnly? LegislatureStartsOn,
-    DateOnly? LegislatureEndsOn)
+    DateOnly? GroupStartsOn,
+    DateOnly? GroupEndsOn)
 {
     /// <summary>
     /// Si la pertenencia acredita una fecha. Hace falta su inicio: sin él no se sabe si la
     /// cubría. Sin fin, solo cubre hasta la fecha en que se consultó su fuente, porque no
-    /// se sabe qué pasó después. Un grupo, además, solo dentro de su legislatura.
+    /// se sabe qué pasó después. Un grupo, además, solo dentro de su periodo.
     /// </summary>
     public bool Covers(DateOnly date)
     {
@@ -26,8 +29,8 @@ internal sealed record CoveredPeriod(
         {
             return false;
         }
-        return (LegislatureStartsOn is null || date >= LegislatureStartsOn)
-            && (LegislatureEndsOn is null || date <= LegislatureEndsOn);
+        return (GroupStartsOn is null || date >= GroupStartsOn)
+            && (GroupEndsOn is null || date <= GroupEndsOn);
     }
 }
 
@@ -74,7 +77,10 @@ internal static class Affiliations
                     new PublicSource(
                         m.Source.Url, m.Source.Title, m.Source.Publisher,
                         m.Source.PublishedOn, m.Source.AccessedOn, m.Source.LastUpdatedOn, m.Source.IsDemo)),
-                // Las fechas de la legislatura del grupo: un grupo no existe fuera de ellas.
+                // Las fechas del grupo (CAN02) y las de su legislatura: un grupo no existe fuera de
+                // ninguna de las dos.
+                GroupStartsOn = m.ParliamentaryGroup == null ? null : m.ParliamentaryGroup.StartsOn,
+                GroupEndsOn = m.ParliamentaryGroup == null ? null : m.ParliamentaryGroup.EndsOn,
                 LegislatureStartsOn = m.ParliamentaryGroup == null
                     ? (DateOnly?)null
                     : m.ParliamentaryGroup.Legislature.StartsOn,
@@ -85,9 +91,18 @@ internal static class Affiliations
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(r => new CoveredPeriod(r.PersonId, r.Public, r.LegislatureStartsOn, r.LegislatureEndsOn))
+            .Select(r => new CoveredPeriod(
+                r.PersonId, r.Public,
+                Later(r.GroupStartsOn, r.LegislatureStartsOn),
+                Earlier(r.GroupEndsOn, r.LegislatureEndsOn)))
             .ToList();
     }
+
+    /// <summary>La más tardía de dos fechas que pueden faltar.</summary>
+    private static DateOnly? Later(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a > b ? a : b;
+
+    /// <summary>La más temprana de dos fechas que pueden faltar.</summary>
+    private static DateOnly? Earlier(DateOnly? a, DateOnly? b) => a is null ? b : b is null ? a : a < b ? a : b;
 
     /// <summary>
     /// El grupo o el partido en una fecha. Si varias pertenencias la acreditan y coinciden

@@ -8,7 +8,7 @@ Web de transparencia política: declaraciones, votos, retribuciones y bienes dec
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
 | `scripts/roadmap.mjs` | Consulta y actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
-| `datos/` | Datos oficiales con su origen: la muestra del importador, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)), las citas del piloto, `datos/congreso/xv/citas-piloto` (consulta su [LEEME](datos/congreso/xv/citas-piloto/LEEME.md)), la relación de municipios del INE, `datos/ine/municipios/2026`, y su agrupación comarcal editorial con los polígonos del IGN, `datos/cantabria/comarcas/v1` (consulta [docs/municipios.md](docs/municipios.md)), y el lote del Parlamento de Cantabria y su XI legislatura, `datos/cantabria/parlamento/xi` (consulta [docs/instituciones.md](docs/instituciones.md)) |
+| `datos/` | Datos oficiales con su origen: la muestra del importador, `datos/congreso/xv/muestra` (consulta [docs/importacion.md](docs/importacion.md)), las citas del piloto, `datos/congreso/xv/citas-piloto` (consulta su [LEEME](datos/congreso/xv/citas-piloto/LEEME.md)), la relación de municipios del INE, `datos/ine/municipios/2026`, y su agrupación comarcal editorial con los polígonos del IGN, `datos/cantabria/comarcas/v1` (consulta [docs/municipios.md](docs/municipios.md)), y el lote del Parlamento de Cantabria y su XI legislatura, `datos/cantabria/parlamento/xi`, con sus grupos en `datos/cantabria/parlamento/xi/grupos` (consulta [docs/instituciones.md](docs/instituciones.md)) |
 | `scripts/muestra-diputados.mjs` | Rehace esa muestra a partir del lote completo |
 | `scripts/comarcas-cantabria.mjs` | Comprueba y prepara la agrupación comarcal y su cartografía |
 | `docker-compose.yml` | Un MySQL 8.4 en Docker, como alternativa al MySQL local |
@@ -121,6 +121,7 @@ dotnet tool restore
 | Importar como borradores lo que revisó esa vista previa, con el número que dio | `dotnet run --project api/ArchivoMunin.Api -- importar-diputados aplicar datos/congreso/xv/muestra número-de-vista-previa` |
 | Lo mismo y, además, importar el catálogo de municipios de Cantabria del INE ([docs/municipios.md](docs/municipios.md)); con `comprobar` en lugar de `aplicar`, solo lo comprueba, sin abrir la base | `dotnet run --project api/ArchivoMunin.Api -- importar-municipios aplicar datos/ine/municipios/2026` |
 | Lo mismo y, además, registrar el Parlamento de Cantabria y su XI legislatura ([docs/instituciones.md](docs/instituciones.md)); con `comprobar`, solo lo comprueba | `dotnet run --project api/ArchivoMunin.Api -- registrar-institucion aplicar datos/cantabria/parlamento/xi` |
+| Lo mismo y, además, registrar los grupos de la XI y el partido de su lista, tras la institución; con `comprobar`, solo lo comprueba | `dotnet run --project api/ArchivoMunin.Api -- registrar-grupos aplicar datos/cantabria/parlamento/xi/grupos` |
 | Ver qué migraciones están aplicadas | `dotnet ef migrations list --project api/ArchivoMunin.Api` |
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
@@ -183,7 +184,7 @@ En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuan
 | Qué tablas hay y sus reglas | [docs/modelo-de-datos.md](docs/modelo-de-datos.md) |
 | Cómo se importan los diputados del Congreso | [docs/importacion.md](docs/importacion.md) |
 | Cómo se importa el catálogo de municipios | [docs/municipios.md](docs/municipios.md) |
-| Cómo se registran una institución y su legislatura | [docs/instituciones.md](docs/instituciones.md) |
+| Cómo se registran una institución, su legislatura y sus grupos | [docs/instituciones.md](docs/instituciones.md) |
 | Colores, tipografía, textos y accesibilidad | [docs/diseno.md](docs/diseno.md) |
 | Cómo se escribe el código y se usa Git | [docs/convenciones.md](docs/convenciones.md) |
 | Qué comprobar durante la implementación y al cerrar | [docs/verificacion.md](docs/verificacion.md) |

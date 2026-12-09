@@ -89,7 +89,7 @@ public static class RegisterInstitutionCommand
     /// <c>dotnet run --project</c> arranca en la carpeta del proyecto: una ruta relativa se busca
     /// también desde la raíz del repositorio, como en <c>importar-diputados</c>.
     /// </summary>
-    private static string FindFolder(string folder)
+    internal static string FindFolder(string folder)
     {
         if (Path.IsPathRooted(folder) || Directory.Exists(folder))
         {
@@ -225,7 +225,7 @@ public static class RegisterInstitutionCommand
         }
     }
 
-    private static void Text(string? value, string field, int maxLength, bool required, List<string> errors)
+    internal static void Text(string? value, string field, int maxLength, bool required, List<string> errors)
     {
         if (value is null)
         {
@@ -346,7 +346,7 @@ public static class RegisterInstitutionCommand
         return conflicts.Count == 0 ? 0 : 2;
     }
 
-    private static void Compare(List<string> differences, string field, string? inDatabase, string? inBatch)
+    internal static void Compare(List<string> differences, string field, string? inDatabase, string? inBatch)
     {
         if (inDatabase != inBatch)
         {
@@ -369,7 +369,7 @@ public static class RegisterInstitutionCommand
             inDatabase.AccessedOn.ToString("yyyy-MM-dd"), inBatch.AccessedOn?.ToString("yyyy-MM-dd"));
     }
 
-    private static void Report(List<string> conflicts, string what, List<string> differences)
+    internal static void Report(List<string> conflicts, string what, List<string> differences)
     {
         if (differences.Count == 0)
         {

@@ -120,8 +120,29 @@ Clave primaria (`StatementId`, `TopicId`): un tema no se repite en la misma cita
 | `LegislatureId` | int | Foránea a `legislatures`, `RESTRICT`. Un grupo es de una legislatura |
 | `Name` | varchar(200) | Único dentro de su legislatura |
 | `ShortName` | varchar(40), nulo | Siglas o nombre corto |
+| `StartsOn` | date, nulo | Desde cuándo existe, según su fuente. Nulo si no consta: vale el inicio de su legislatura (CAN02) |
+| `EndsOn` | date, nulo | Hasta cuándo, si se disolvió antes del fin de su legislatura. Nulo si no consta |
+| `SourceId` | int, nulo | La fuente del nombre y del periodo: el escrito de constitución en el boletín. Foránea a `sources`, `RESTRICT`. Vacía en los que da de alta `importar-diputados` (D-32) |
+| `Reference` | varchar(200), nulo | Dónde están el nombre y el periodo dentro de la fuente |
 | `IsDemo` | tinyint(1) | |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: (`LegislatureId`, `Name`), único, y `SourceId`. Restricción `ck_parliamentary_groups_dates`: el fin no es anterior al inicio. El grupo de una fecha solo se atribuye dentro del periodo del grupo, o de su legislatura si no consta (D-18, D-32).
+
+### `parliamentary_group_parties` — partidos vinculados a un grupo
+El partido de la lista por la que se eligieron los miembros de un grupo, cuando una fuente lo dice (CAN02, D-32). No es la pertenencia de nadie a un partido ni hace del grupo un partido: dos grupos de cámaras distintas vinculados al mismo partido siguen siendo dos grupos. Lo da de alta `registrar-grupos` (`docs/instituciones.md`).
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `ParliamentaryGroupId` | int | Foránea a `parliamentary_groups`, `RESTRICT` |
+| `PartyId` | int | Foránea a `parties`, `RESTRICT`. Puede estar en borrador |
+| `SourceId` | int | La fuente del vínculo. Foránea a `sources`, `RESTRICT`. Obligatoria |
+| `Reference` | varchar(200), nulo | Dónde lo dice, con su texto: «de la lista del Partido Popular» |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: (`ParliamentaryGroupId`, `PartyId`), único, `PartyId` y `SourceId`.
 
 ### `positions` — cargos
 | Columna | Tipo | Notas |
@@ -275,6 +296,8 @@ people 1 ──< positions >── 1 legislatures >── 1 institutions
 institutions, legislatures >── 0..1 sources   (el nombre, el ámbito y las fechas)
 people 1 ──< memberships >── 0..1 parties
              memberships >── 0..1 parliamentary_groups >── 1 legislatures
+parliamentary_groups >──< parties              (por parliamentary_group_parties, con su fuente)
+parliamentary_groups >── 0..1 sources          (el nombre y el periodo)
 positions, memberships >── 1 sources
 accounts 1 ──< account_sessions
 statements, people, parties 1 ──< revisions >── 1 accounts

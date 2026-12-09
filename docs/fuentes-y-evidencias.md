@@ -28,6 +28,7 @@ El nombre de una persona, y el nombre y las siglas de un partido, también son d
 | Nombre de una persona | La ficha oficial de su cargo en la institución (por ejemplo, la del diputado en congreso.es) o el BOE |
 | Nombre y siglas de un partido | El Registro de Partidos Políticos del Ministerio del Interior o el BOE |
 | Nombre de una institución y fechas de una legislatura | La web oficial de la cámara o su boletín. Las fechas se guardan con el rótulo que usa la fuente, sin interpretarlas, y el fin queda vacío si no lo da. El ámbito y el territorio son una clasificación del archivo. Desde CAN01 (D-31, `docs/instituciones.md`); el Congreso sigue sin fuente propia |
+| Nombre y periodo de un grupo, y partido de su lista | El escrito de constitución publicado en el boletín de la cámara y el sumario de ese número. El partido es el de la lista que nombra la fuente, no una afiliación, y un partido nuevo queda en borrador hasta tener la fuente de su nombre. Desde CAN02 (D-32); los grupos del Congreso siguen sin fuente propia |
 
 El nombre se escribe como figura en la fuente. La ficha pública lo muestra bajo el título: «Fuente del nombre» (o «del nombre y las siglas»), con la fuente enlazada, la referencia, la fecha de consulta y, si la fuente la tiene, la de actualización.
 

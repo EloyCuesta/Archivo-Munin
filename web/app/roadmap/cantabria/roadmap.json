@@ -13,8 +13,8 @@
         {
           "id": "CAN02",
           "title": "Añadir partidos y grupos autonómicos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-09"
         },
         {
           "id": "CAN03",

@@ -17,6 +17,7 @@ internal sealed record TableCounts(
     int Institutions,
     int Legislatures,
     int ParliamentaryGroups,
+    int GroupParties,
     int Positions,
     int Memberships,
     int Revisions,
@@ -26,7 +27,8 @@ internal sealed record TableCounts(
         $"partidos {Parties}, personas {People}, fuentes {Sources}, declaraciones {Statements} " +
         $"(publicadas: {PublishedStatements}, en borrador: {DraftStatements}, retiradas: {RetiredStatements}), temas {Topics}, " +
         $"temas de declaraciones {StatementTopics}, instituciones {Institutions}, " +
-        $"legislaturas {Legislatures}, grupos parlamentarios {ParliamentaryGroups}, cargos {Positions}, " +
+        $"legislaturas {Legislatures}, grupos parlamentarios {ParliamentaryGroups}, " +
+        $"vínculos de grupo y partido {GroupParties}, cargos {Positions}, " +
         $"pertenencias {Memberships}, cambios en el historial {Revisions}; filas de demo: {DemoRows}";
 }
 
@@ -53,6 +55,7 @@ internal static class DemoData
     private const string RegistryUrl = "https://example.org/demo/registro-de-diputados-ficticio";
     private const string PartyRegistryUrl = "https://example.org/demo/registro-de-partidos-ficticio";
     private const string RegionalRegistryUrl = "https://example.org/demo/registro-de-diputados-autonomicos-ficticio";
+    private const string RegionalDiaryUrl = "https://example.org/demo/diario-de-sesiones-autonomico-ficticio";
 
     /// <summary>Una cita de demo, con la persona que la dijo y los temas del catálogo con que se etiqueta.</summary>
     private sealed record DemoStatement(
@@ -76,6 +79,11 @@ internal static class DemoData
         new(PersonSlug, "Segunda cita de ejemplo (demo): este texto ficticio es posterior al cambio de grupo parlamentario.",
             new DateOnly(2026, 3, 10), "Página 7 (referencia de ejemplo)", StatementStatus.Published, SecondDiaryUrl,
             ["sanidad", "impuestos"]),
+        // Del tiempo en que la Persona Demo era diputada autonómica (CAN02): conserva el grupo
+        // autonómico de su fecha, aunque después estuviera en otro grupo de otra cámara.
+        new(PersonSlug, "Cita autonómica de ejemplo (demo): este texto ficticio es de su etapa en el parlamento autonómico.",
+            new DateOnly(2024, 5, 10), "Página 4 (referencia de ejemplo)", StatementStatus.Published, RegionalDiaryUrl,
+            ["vivienda"]),
         new(OtherPersonSlug, "Cita de otra persona (demo): este texto ficticio sirve para probar los filtros de la búsqueda.",
             new DateOnly(2026, 2, 5), "Página 3 (referencia de ejemplo)", StatementStatus.Published, ThirdDiaryUrl,
             ["vivienda"]),
@@ -110,6 +118,9 @@ internal static class DemoData
             [RegionalRegistryUrl] = await UpsertSourceAsync(db, RegionalRegistryUrl,
                 "Registro de diputados autonómicos de ejemplo (demo, documento ficticio)", "Parlamento Autonómico Demo (ficticio)",
                 null, new DateOnly(2026, 12, 9), cancellationToken),
+            [RegionalDiaryUrl] = await UpsertSourceAsync(db, RegionalDiaryUrl,
+                "Diario de Sesiones autonómico de ejemplo (demo, documento ficticio)", "Parlamento Autonómico Demo (ficticio)",
+                new DateOnly(2024, 5, 10), new DateOnly(2026, 12, 9), cancellationToken),
         };
 
         // Publicados, con la fuente de su nombre (D-24): el registro de partidos para los
@@ -264,6 +275,22 @@ internal static class DemoData
             new DateOnly(2023, 6, 1), new DateOnly(2024, 12, 20), regionalRegistry, "Ficha 1 (referencia de ejemplo)",
             cancellationToken);
 
+        // Un grupo autonómico con su periodo y su fuente (CAN02). Él y el Grupo Demo Uno de la
+        // Asamblea Demo se vinculan al mismo partido y siguen siendo dos grupos: la cita del 10 de
+        // mayo de 2024 es del grupo autonómico y la del 15 de enero de 2026, del Grupo Demo Uno.
+        var regionalGroup = await UpsertGroupAsync(db, regionalLegislature, "Grupo Autonómico Demo (ficticio)", "GAD (demo)", cancellationToken);
+        regionalGroup.StartsOn = new DateOnly(2023, 6, 10);
+        regionalGroup.EndsOn = null;
+        regionalGroup.Source = regionalRegistry;
+        regionalGroup.Reference = "Grupos (referencia de ejemplo)";
+        await UpsertMembershipAsync(db, person, null, regionalGroup,
+            new DateOnly(2023, 6, 10), new DateOnly(2024, 12, 20), regionalRegistry, "Grupos, alta y baja (referencia de ejemplo)",
+            cancellationToken);
+        await UpsertGroupPartyAsync(db, regionalGroup, party, regionalRegistry,
+            "Grupos: «de la lista del Partido Demo» (referencia de ejemplo)", cancellationToken);
+        await UpsertGroupPartyAsync(db, firstGroup, party, registry,
+            "Grupos: «de la lista del Partido Demo» (referencia de ejemplo)", cancellationToken);
+
         // Lo que se cambió desde el panel en estos registros se acaba de deshacer: su historial ya
         // no describe lo que tienen, y una cita no debe decir en la web que se corrigió (D-25).
         var statementIds = matches.OfType<Statement>().Select(s => (int?)s.Id).ToList();
@@ -284,6 +311,7 @@ internal static class DemoData
             await db.Institutions.CountAsync(i => i.IsDemo, cancellationToken) +
             await db.Legislatures.CountAsync(l => l.IsDemo, cancellationToken) +
             await db.ParliamentaryGroups.CountAsync(g => g.IsDemo, cancellationToken) +
+            await db.ParliamentaryGroupParties.CountAsync(l => l.IsDemo, cancellationToken) +
             await db.Positions.CountAsync(p => p.IsDemo, cancellationToken) +
             await db.Memberships.CountAsync(m => m.IsDemo, cancellationToken);
 
@@ -300,6 +328,7 @@ internal static class DemoData
             await db.Institutions.CountAsync(cancellationToken),
             await db.Legislatures.CountAsync(cancellationToken),
             await db.ParliamentaryGroups.CountAsync(cancellationToken),
+            await db.ParliamentaryGroupParties.CountAsync(cancellationToken),
             await db.Positions.CountAsync(cancellationToken),
             await db.Memberships.CountAsync(cancellationToken),
             await db.Revisions.CountAsync(cancellationToken),
@@ -414,6 +443,23 @@ internal static class DemoData
         position.Source = source;
         position.Reference = reference;
         position.IsDemo = true;
+    }
+
+    private static async Task UpsertGroupPartyAsync(MuninDbContext db, ParliamentaryGroup group, Party party, Source source,
+        string reference, CancellationToken cancellationToken)
+    {
+        var link = group.Id == 0 || party.Id == 0
+            ? null
+            : await db.ParliamentaryGroupParties.SingleOrDefaultAsync(
+                l => l.ParliamentaryGroupId == group.Id && l.PartyId == party.Id, cancellationToken);
+        if (link is null)
+        {
+            link = new ParliamentaryGroupParty { ParliamentaryGroup = group, Party = party };
+            db.ParliamentaryGroupParties.Add(link);
+        }
+        link.Source = source;
+        link.Reference = reference;
+        link.IsDemo = true;
     }
 
     /// <summary>Pertenencia a un partido o a un grupo: se pasa uno de los dos y el otro va nulo.</summary>

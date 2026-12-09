@@ -24,6 +24,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<Institution> Institutions => Set<Institution>();
     public DbSet<Legislature> Legislatures => Set<Legislature>();
     public DbSet<ParliamentaryGroup> ParliamentaryGroups => Set<ParliamentaryGroup>();
+    public DbSet<ParliamentaryGroupParty> ParliamentaryGroupParties => Set<ParliamentaryGroupParty>();
     public DbSet<Position> Positions => Set<Position>();
     public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<Account> Accounts => Set<Account>();
@@ -201,14 +202,43 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
         modelBuilder.Entity<ParliamentaryGroup>(group =>
         {
-            group.ToTable("parliamentary_groups");
+            group.ToTable("parliamentary_groups", table =>
+                table.HasCheckConstraint("ck_parliamentary_groups_dates", DatesInOrder));
             group.Property(g => g.Name).HasMaxLength(200);
             group.Property(g => g.ShortName).HasMaxLength(40);
+            group.Property(g => g.Reference).HasMaxLength(200);
             group.HasIndex(g => new { g.LegislatureId, g.Name }).IsUnique();
 
             group.HasOne(g => g.Legislature)
                 .WithMany()
                 .HasForeignKey(g => g.LegislatureId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            group.HasOne(g => g.Source)
+                .WithMany()
+                .HasForeignKey(g => g.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ParliamentaryGroupParty>(link =>
+        {
+            link.ToTable("parliamentary_group_parties");
+            link.Property(l => l.Reference).HasMaxLength(200);
+
+            // Un partido se vincula una sola vez a cada grupo.
+            link.HasIndex(l => new { l.ParliamentaryGroupId, l.PartyId }).IsUnique();
+
+            link.HasOne(l => l.ParliamentaryGroup)
+                .WithMany(g => g.Parties)
+                .HasForeignKey(l => l.ParliamentaryGroupId)
+                .OnDelete(DeleteBehavior.Restrict);
+            link.HasOne(l => l.Party)
+                .WithMany()
+                .HasForeignKey(l => l.PartyId)
+                .OnDelete(DeleteBehavior.Restrict);
+            link.HasOne(l => l.Source)
+                .WithMany()
+                .HasForeignKey(l => l.SourceId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

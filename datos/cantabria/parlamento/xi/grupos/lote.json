@@ -1,0 +1,109 @@
+{
+  "institution": "parlamento-de-cantabria",
+  "legislature": "XI legislatura",
+  "sources": [
+    {
+      "key": "sumario-bopca-10",
+      "url": "https://parlamento-cantabria.es/sites/default/files/Sumario%20BOPCA%2010_firmado.pdf",
+      "title": "Boletín Oficial del Parlamento de Cantabria, núm. 10, sumario",
+      "publisher": "Parlamento de Cantabria",
+      "publishedOn": "2023-06-27",
+      "accessedOn": "2026-12-09"
+    },
+    {
+      "key": "11l-8420-0001",
+      "url": "https://parlamento-cantabria.es/sites/default/files/11L8420-0001-1_firmado.pdf",
+      "title": "Composición del Grupo Parlamentario Popular. [11L/8420-0001]",
+      "publisher": "Parlamento de Cantabria",
+      "publishedOn": "2023-06-27",
+      "accessedOn": "2026-12-09"
+    },
+    {
+      "key": "11l-8420-0002",
+      "url": "https://parlamento-cantabria.es/sites/default/files/11L8420-0002-1_firmado.pdf",
+      "title": "Composición del Grupo Parlamentario Socialista. [11L/8420-0002]",
+      "publisher": "Parlamento de Cantabria",
+      "publishedOn": "2023-06-27",
+      "accessedOn": "2026-12-09"
+    },
+    {
+      "key": "11l-8420-0003",
+      "url": "https://parlamento-cantabria.es/sites/default/files/11L8420-0003-1_firmado.pdf",
+      "title": "Composición del Grupo Parlamentario Regionalista. [11L/8420-0003]",
+      "publisher": "Parlamento de Cantabria",
+      "publishedOn": "2023-06-27",
+      "accessedOn": "2026-12-09"
+    },
+    {
+      "key": "11l-8420-0004",
+      "url": "https://parlamento-cantabria.es/sites/default/files/11L8420-0004-1_firmado.pdf",
+      "title": "Composición del Grupo Parlamentario Vox. [11L/8420-0004]",
+      "publisher": "Parlamento de Cantabria",
+      "publishedOn": "2023-06-27",
+      "accessedOn": "2026-12-09"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Grupo Parlamentario Popular",
+      "shortName": null,
+      "startsOn": "2023-06-22",
+      "endsOn": null,
+      "source": "11l-8420-0001",
+      "reference": "BOPCA nº 10, p. 45: título del escrito, Composición del Grupo Parlamentario Popular (el cuerpo dice «Socialista»); «con efectos de 22 de junio de 2023»",
+      "parties": [
+        {
+          "name": "Partido Popular",
+          "source": "sumario-bopca-10",
+          "reference": "Sumario, p. 29, 8.4 [11L/8420-0001]: «formado por 15 Diputados y Diputadas de la lista del Partido Popular»"
+        }
+      ]
+    },
+    {
+      "name": "Grupo Parlamentario Socialista",
+      "shortName": null,
+      "startsOn": "2023-06-22",
+      "endsOn": null,
+      "source": "11l-8420-0002",
+      "reference": "BOPCA nº 10, p. 46: «constituido de la siguiente forma, con efectos de 22 de junio de 2023»",
+      "parties": [
+        {
+          "name": "Partido Socialista Obrero Español",
+          "source": "sumario-bopca-10",
+          "reference": "Sumario, p. 29, 8.4 [11L/8420-0002]: «formado por 8 Diputados y Diputadas de la lista del Partido Socialista Obrero Español»"
+        }
+      ]
+    },
+    {
+      "name": "Grupo Parlamentario Regionalista",
+      "shortName": null,
+      "startsOn": "2023-06-22",
+      "endsOn": null,
+      "source": "11l-8420-0003",
+      "reference": "BOPCA nº 10, p. 47: «constituido de la siguiente forma, con efectos de 22 de junio de 2023»",
+      "parties": [
+        {
+          "name": "Partido Regionalista de Cantabria",
+          "source": "sumario-bopca-10",
+          "reference": "Sumario, p. 29, 8.4 [11L/8420-0003]: «formado por 8 Diputados y Diputadas de la lista del Partido Regionalista de Cantabria»"
+        }
+      ]
+    },
+    {
+      "name": "Grupo Parlamentario Vox",
+      "shortName": null,
+      "startsOn": "2023-06-22",
+      "endsOn": null,
+      "source": "11l-8420-0004",
+      "reference": "BOPCA nº 10, p. 48: «constituido de la siguiente forma, con efectos de 22 de junio de 2023»",
+      "parties": [
+        {
+          "name": "Partido Vox",
+          "source": "sumario-bopca-10",
+          "reference": "Sumario, p. 29, 8.4 [11L/8420-0004]: «formado por 4 Diputados y Diputadas de la lista del Partido Vox»"
+        }
+      ]
+    }
+  ],
+  "note": "Consulta del 9 de diciembre de 2026. Los cuatro escritos de constitución del BOPCA nº 10, de 27 de junio de 2023, y el sumario de ese número, que da la lista de cada grupo. El vínculo con el partido es la lista por la que se eligieron sus miembros, no una afiliación. Ver LEEME.md."
+}

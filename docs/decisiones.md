@@ -425,6 +425,21 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - La web aún no usa el filtro: el apartado de Cantabria es de CAN03.
   - Los grupos siguen sin fuente ni periodo propios: son de CAN02.
 
+## D-32 · Grupos con periodo y fuente, y el partido de su lista como vínculo con fuente
+
+- **Contexto.** CAN02 pide registrar los partidos y grupos autonómicos con sus periodos y su fuente, vincular las organizaciones territoriales solo si están documentadas, y que un grupo regional y otro del Congreso vinculados al mismo partido no se fusionen. `parliamentary_groups` no tenía periodo ni fuente, y nada unía un grupo con un partido.
+- **Decisión.**
+  - **Fuente de los grupos.** Los escritos de constitución del [BOPCA nº 10, de 27 de junio de 2023](https://parlamento-cantabria.es/publicaciones/boletindelparlamento/bopca-no-1011) (11L/8420-0001 a 0004): los cuatro grupos de la XI, «con efectos de 22 de junio de 2023». Ninguno da fin.
+  - **Periodo.** `parliamentary_groups` gana inicio, fin, fuente y referencia. Sin periodo propio, vale el de su legislatura. Una pertenencia a un grupo solo acredita fechas dentro del periodo del grupo.
+  - **Grupo y partido.** Una tabla aparte, `parliamentary_group_parties`, con fuente obligatoria y referencia. Su significado es el de la fuente: el sumario del número dice «formado por 15 Diputados y Diputadas de la lista del Partido Popular». Es la lista de origen, no una afiliación (como `ElectoralList`, D-26), y no mezcla grupo y partido: cada grupo sigue siendo de su legislatura, y el grupo de una fecha se compara por nombre, institución y legislatura.
+  - **Partidos.** `registrar-grupos` reconoce el partido por su `slug`, si el lote lo da, o por su nombre, y crea en borrador el que no está, con el nombre que da el boletín («Partido Vox») y sin fuente: publicarlo exige la del Registro de Partidos o el BOE (D-24), y quien lo publique puede corregir el nombre. Así lo decidió la persona responsable el 9 dic 2026. Para no duplicarlo, en un grupo que ya estaba no se añade ningún vínculo: sale como conflicto.
+  - **Organizaciones territoriales.** No se vincula ninguna: las fuentes consultadas no nombran federaciones ni partidos territoriales.
+  - **Demo.** Un grupo del Parlamento Autonómico Demo y el Grupo Demo Uno se vinculan al Partido Demo. Una cita de 2024 conserva el grupo autonómico y las de 2026, los de la Asamblea Demo.
+- **Consecuencias.**
+  - Los vínculos aún no salen en la API: el directorio de grupos es de CAN03.
+  - Los grupos del Congreso siguen sin periodo, fuente ni partido.
+  - El cuerpo del escrito del Grupo Popular dice «Grupo Parlamentario Socialista». Se toma el título, que coincide con el sumario y con los miembros, y la referencia lo anota.
+
 ## Pendiente
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
 - Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.
@@ -432,7 +447,9 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de la de consulta de su fuente, que es compartida (D-18). Las importadas tienen una fuente por persona (D-26). Queda para cuando el panel edite pertenencias.
 - Cómo se resuelve un conflicto de cargo o de grupo entre dos lotes (una baja, un cambio de grupo), y cómo se registran esos cambios de periodo, que cambian el grupo de citas ya publicadas (D-18). El importador no sobrescribe y el panel no edita cargos ni pertenencias (D-27). Antes de aplicar un segundo lote de la XV.
 - De dónde sale el partido de un diputado importado, con el mismo criterio para todos, y si la web muestra la formación electoral rotulada como tal (D-26). Sin partido, sus citas salen con el partido «Sin dato publicado», también las del piloto (D-28). Antes de T14.
-- Dar fuente a la institución y la legislatura del Congreso, y a los grupos, que D-18 esperaba de T10. Desde CAN01 las columnas existen y el Parlamento de Cantabria la tiene (D-31); las del Congreso siguen vacías, porque su origen solo consta en `lote.json` y en D-26, y la URL del fichero de legislaturas cambia cada día. Para el inicio de la XV, una fuente estable sería el Diario de Sesiones de la sesión constitutiva. Los grupos, en CAN02.
+- Dar fuente a la institución y la legislatura del Congreso, y a los grupos, que D-18 esperaba de T10. Desde CAN01 las columnas existen y el Parlamento de Cantabria la tiene (D-31); las del Congreso siguen vacías, porque su origen solo consta en `lote.json` y en D-26, y la URL del fichero de legislaturas cambia cada día. Para el inicio de la XV, una fuente estable sería el Diario de Sesiones de la sesión constitutiva. Los grupos de Cantabria la tienen desde CAN02 (D-32); los del Congreso, no.
+- Qué inicio de la XI del Parlamento de Cantabria vale: la página de la legislatura y el índice de portavoces dan el 29 de mayo de 2023, el que se registró (D-31), y el índice de diputados (actualizado el 16 nov 2026) da el 22 de junio de 2023, con el BOPCA nº 9. Los grupos empiezan el 22 de junio (D-32). Antes de importar los cargos de la XI (CAN04).
+- Publicar los partidos que `registrar-grupos` dejó en borrador (Partido Popular, Partido Socialista Obrero Español, Partido Regionalista de Cantabria y «Partido Vox»), con la fuente de su nombre en el Registro de Partidos o el BOE, que puede escribirlo de otra forma (D-32). Antes de que la web muestre el partido de un grupo (CAN03).
 - Cómo se cierra una legislatura o se renueva la consulta de su fuente: `registrar-institucion` no cambia lo que ya está (D-31). Al terminar la XI del Parlamento de Cantabria.
 - Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado». En la XV del Congreso todas las filas traen grupo (D-26). Antes de CAN04.
 - Si el directorio se ordena por apellido, lo que exigiría separarlo del nombre en el modelo (D-19). Con los 13 perfiles del piloto sigue el orden por nombre (D-28); los ficheros del Congreso dan el nombre como «Apellidos, Nombre». Antes de publicar más perfiles que los del piloto.

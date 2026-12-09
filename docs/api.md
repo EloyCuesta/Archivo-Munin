@@ -87,7 +87,7 @@ Cargos y pertenencias van del inicio más reciente al más antiguo; los que no t
   - `missing` si no consta ninguna;
   - `conflict` si constan varias del mismo tipo a la vez con grupos o partidos distintos. Si coinciden, es `documented` con la que empezó más tarde.
 
-Ejemplo con la demo, recortado: un cargo de los tres, una pertenencia de las tres y una declaración de las dos publicadas.
+Ejemplo con la demo, recortado: un cargo de los tres, una pertenencia de las cuatro y una declaración de las tres publicadas.
 
 ```json
 {

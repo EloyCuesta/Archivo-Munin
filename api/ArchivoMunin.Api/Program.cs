@@ -13,12 +13,13 @@ var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.Base
 // cambia su contraseña e «importar-diputados orden …» revisa e importa un lote del Congreso
 // (D-26, D-27). «importar-municipios orden carpeta» comprueba o importa el catálogo de
 // municipios del INE (MUN01, D-29). «registrar-institucion orden carpeta» comprueba o registra
-// una institución y su legislatura con la fuente de sus fechas (CAN01, D-31). Cada uno se queda
-// con sus argumentos y pasa el resto al host:
-// los de los importadores llegan hasta el primero que empieza por «--».
+// una institución y su legislatura con la fuente de sus fechas (CAN01, D-31), y «registrar-grupos
+// orden carpeta», sus grupos con su periodo y los partidos que los vincula la fuente (CAN02, D-32).
+// Cada uno se queda con sus argumentos y pasa el resto al host: los de los importadores llegan
+// hasta el primero que empieza por «--».
 const string LoadDemoCommand = "cargar-demo";
 var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
-        or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name
+        or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name or RegisterGroupsCommand.Name
     ? args[0]
     : null;
 string[] importArguments = command switch
@@ -26,18 +27,21 @@ string[] importArguments = command switch
     ImportDeputiesCommand.Name => ImportDeputiesCommand.OwnArguments(args),
     ImportMunicipalitiesCommand.Name => ImportMunicipalitiesCommand.OwnArguments(args),
     RegisterInstitutionCommand.Name => RegisterInstitutionCommand.OwnArguments(args),
+    RegisterGroupsCommand.Name => RegisterGroupsCommand.OwnArguments(args),
     _ => [],
 };
 if ((command == CreateAccountCommand.Name && args.Length < 2)
     || (command == ImportDeputiesCommand.Name && !ImportDeputiesCommand.IsValid(importArguments))
     || (command == ImportMunicipalitiesCommand.Name && !ImportMunicipalitiesCommand.IsValid(importArguments))
-    || (command == RegisterInstitutionCommand.Name && !RegisterInstitutionCommand.IsValid(importArguments)))
+    || (command == RegisterInstitutionCommand.Name && !RegisterInstitutionCommand.IsValid(importArguments))
+    || (command == RegisterGroupsCommand.Name && !RegisterGroupsCommand.IsValid(importArguments)))
 {
     Console.Error.WriteLine(command switch
     {
         CreateAccountCommand.Name => CreateAccountCommand.Usage,
         ImportDeputiesCommand.Name => ImportDeputiesCommand.Usage,
         RegisterInstitutionCommand.Name => RegisterInstitutionCommand.Usage,
+        RegisterGroupsCommand.Name => RegisterGroupsCommand.Usage,
         _ => ImportMunicipalitiesCommand.Usage,
     });
     Environment.ExitCode = 1;
@@ -48,7 +52,8 @@ var builder = WebApplication.CreateBuilder(command switch
 {
     LoadDemoCommand => args[1..],
     CreateAccountCommand.Name => args[2..],
-    ImportDeputiesCommand.Name or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name =>
+    ImportDeputiesCommand.Name or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name
+        or RegisterGroupsCommand.Name =>
         args[(1 + importArguments.Length)..],
     _ => args,
 });
@@ -127,6 +132,16 @@ if (command == RegisterInstitutionCommand.Name)
         ? scope.ServiceProvider.GetRequiredService<MuninDbContext>()
         : null;
     Environment.ExitCode = await RegisterInstitutionCommand.RunAsync(db, importArguments);
+    return;
+}
+
+if (command == RegisterGroupsCommand.Name)
+{
+    using var scope = app.Services.CreateScope();
+    var db = RegisterGroupsCommand.NeedsDatabase(importArguments)
+        ? scope.ServiceProvider.GetRequiredService<MuninDbContext>()
+        : null;
+    Environment.ExitCode = await RegisterGroupsCommand.RunAsync(db, importArguments);
     return;
 }
 
