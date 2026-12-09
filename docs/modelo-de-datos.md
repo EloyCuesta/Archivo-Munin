@@ -89,8 +89,14 @@ Clave primaria (`StatementId`, `TopicId`): un tema no se repite en la misma cita
 | `Slug` | varchar(120) | Único. Identificador estable para URL y filtros |
 | `Name` | varchar(200) | |
 | `ShortName` | varchar(40), nulo | Nombre corto |
+| `Scope` | varchar(20) | El ámbito: `State` (estatal) o `Regional` (autonómico), como texto. Las que había antes de CAN01 quedaron en `State` (D-31) |
+| `Territory` | varchar(100), nulo | La comunidad autónoma de una autonómica: «Cantabria». Vacío en las estatales |
+| `SourceId` | int, nulo | La fuente del nombre, el ámbito y el territorio. Foránea a `sources`, `RESTRICT`. Vacía en las que había antes de CAN01 y en la que da de alta `importar-diputados` |
+| `Reference` | varchar(200), nulo | Dónde están esos datos dentro de la fuente |
 | `IsDemo` | tinyint(1) | |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: `Slug` (único) y `SourceId`. Restricción `ck_institutions_regional_has_territory`: `Scope <> 'Regional' OR Territory IS NOT NULL`. Las da de alta `registrar-institucion` desde un lote con su fuente (`docs/instituciones.md`) o, la del Congreso, `importar-diputados`.
 
 ### `legislatures` — legislaturas
 | Columna | Tipo | Notas |
@@ -100,10 +106,12 @@ Clave primaria (`StatementId`, `TopicId`): un tema no se repite en la misma cita
 | `Name` | varchar(100) | «XV legislatura». Único dentro de su institución |
 | `StartsOn` | date | Inicio |
 | `EndsOn` | date, nulo | Fin; nulo mientras sigue abierta |
+| `SourceId` | int, nulo | La fuente del nombre y de las fechas. Foránea a `sources`, `RESTRICT`. Vacía como en `institutions` (D-31) |
+| `Reference` | varchar(200), nulo | Dónde están el nombre y las fechas dentro de la fuente |
 | `IsDemo` | tinyint(1) | |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
 
-Restricción `ck_legislatures_dates`: el fin no es anterior al inicio.
+Índices: (`InstitutionId`, `Name`), único, y `SourceId`. Restricción `ck_legislatures_dates`: el fin no es anterior al inicio.
 
 ### `parliamentary_groups` — grupos parlamentarios
 | Columna | Tipo | Notas |
@@ -264,6 +272,7 @@ people, parties >── 0..1 sources              (la fuente del nombre)
 people 1 ──< statements >── 0..1 sources
              statements >──< topics           (por statement_topics)
 people 1 ──< positions >── 1 legislatures >── 1 institutions
+institutions, legislatures >── 0..1 sources   (el nombre, el ámbito y las fechas)
 people 1 ──< memberships >── 0..1 parties
              memberships >── 0..1 parliamentary_groups >── 1 legislatures
 positions, memberships >── 1 sources

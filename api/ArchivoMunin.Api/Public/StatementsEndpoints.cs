@@ -320,10 +320,10 @@ public static partial class StatementsEndpoints
     private static IEnumerable<CoveredPeriod> PeriodsOf(Dictionary<int, List<CoveredPeriod>> periodsByPerson, int personId) =>
         periodsByPerson.TryGetValue(personId, out var periods) ? periods : [];
 
-    private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    internal static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     /// <summary>Una fecha AAAA-MM-DD, o ninguna. False si llega pero no es una fecha válida.</summary>
-    private static bool TryParseDate(string? value, out DateOnly? date)
+    internal static bool TryParseDate(string? value, out DateOnly? date)
     {
         date = null;
         if (value is null)

@@ -1,0 +1,24 @@
+{
+  "institution": {
+    "slug": "parlamento-de-cantabria",
+    "name": "Parlamento de Cantabria",
+    "shortName": null,
+    "scope": "Regional",
+    "territory": "Cantabria",
+    "reference": "Título de la página y pie: «Parlamento de Cantabria»; ámbito y territorio deducidos del nombre"
+  },
+  "legislature": {
+    "name": "XI legislatura",
+    "startsOn": "2023-05-29",
+    "endsOn": null,
+    "reference": "Ficha de la legislatura: «Fecha inicio de la legislatura», 29 de mayo de 2023; sin fecha de fin"
+  },
+  "source": {
+    "url": "https://parlamento-cantabria.es/actividad/legislaturas/xi-legislatura",
+    "title": "XI Legislatura | Parlamento de Cantabria",
+    "publisher": "Parlamento de Cantabria",
+    "publishedOn": null,
+    "accessedOn": "2026-12-09"
+  },
+  "note": "Consulta del 9 de diciembre de 2026. La página da «Fecha elecciones: 28 Mayo de 2023» y «Fecha inicio de la legislatura: 29 Mayo de 2023», sin fecha de fin ni de actualización. Ver LEEME.md."
+}

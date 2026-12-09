@@ -411,6 +411,20 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El repositorio guarda 6,9 MB de la respuesta del IGN y 1,1 MB del derivado.
   - Las pruebas del script no están en la integración continua: se ejecutan con `node --test scripts/comarcas-cantabria.test.mjs`.
 
+## D-31 · Instituciones con ámbito y fuente, y el Parlamento de Cantabria desde un lote revisable
+
+- **Contexto.** CAN01 pide registrar el Parlamento de Cantabria y su XI legislatura con su ámbito y unas fechas documentadas, con el modelo que ya existe, y que una persona con cargos en el Congreso y en Cantabria se pueda separar por institución y periodo. `institutions` y `legislatures` no tenían ámbito ni fuente (D-18, «Pendiente»), y `GET /people` no tenía filtros.
+- **Decisión.**
+  - **Modelo.** Las mismas tablas para todas las cámaras: `institutions` gana el ámbito (`State` o `Regional`), el territorio de una autonómica, que la base exige, y la fuente con su referencia; `legislatures`, la fuente y la referencia de su nombre y sus fechas. La fuente queda opcional para no inventar la de las filas que ya había. La migración `AmbitoDeLasInstituciones` deja como estatales las que existían.
+  - **Alta.** `registrar-institucion comprobar|aplicar carpeta` lee un `lote.json` con la institución, la legislatura y la fuente (`docs/instituciones.md`). Como `importar-municipios` (D-29), reconoce lo que ya está y nunca lo cambia: lo distinto sale como conflicto.
+  - **Fuente de la XI.** La [página de la XI legislatura](https://parlamento-cantabria.es/actividad/legislaturas/xi-legislatura) del Parlamento, consultada el 9 dic 2026: da «Fecha inicio de la legislatura: 29 Mayo de 2023» y ninguna de fin. Se guarda esa fecha con su rótulo, sin interpretarla como la de la sesión constitutiva.
+  - **Filtro.** `GET /people` acepta `institution` (el identificador) y `on` (un día). Un cargo cubre un día con la regla de las pertenencias (D-18). La ficha da en cada cargo el `institutionSlug`.
+  - **Demo.** Un «Parlamento Autonómico Demo (ficticio)», autonómico, donde la Persona Demo fue diputada antes de su cargo en la Asamblea Demo. La demo no escribe en las instituciones reales.
+- **Consecuencias.**
+  - El Congreso sigue sin fuente en la institución y la legislatura: lo da de alta `importar-diputados` con las fechas del lote (D-26). Darle la suya queda en «Pendiente».
+  - La web aún no usa el filtro: el apartado de Cantabria es de CAN03.
+  - Los grupos siguen sin fuente ni periodo propios: son de CAN02.
+
 ## Pendiente
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
 - Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.
@@ -418,7 +432,8 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de la de consulta de su fuente, que es compartida (D-18). Las importadas tienen una fuente por persona (D-26). Queda para cuando el panel edite pertenencias.
 - Cómo se resuelve un conflicto de cargo o de grupo entre dos lotes (una baja, un cambio de grupo), y cómo se registran esos cambios de periodo, que cambian el grupo de citas ya publicadas (D-18). El importador no sobrescribe y el panel no edita cargos ni pertenencias (D-27). Antes de aplicar un segundo lote de la XV.
 - De dónde sale el partido de un diputado importado, con el mismo criterio para todos, y si la web muestra la formación electoral rotulada como tal (D-26). Sin partido, sus citas salen con el partido «Sin dato publicado», también las del piloto (D-28). Antes de T14.
-- Dar fuente a la institución, las legislaturas y los grupos, que D-18 esperaba de T10. Hoy su origen solo consta en `lote.json` y en D-26, y la URL del fichero de legislaturas cambia cada día. Para el inicio de la XV, una fuente estable sería el Diario de Sesiones de la sesión constitutiva. Cuando la web muestre esos catálogos con su fuente.
+- Dar fuente a la institución y la legislatura del Congreso, y a los grupos, que D-18 esperaba de T10. Desde CAN01 las columnas existen y el Parlamento de Cantabria la tiene (D-31); las del Congreso siguen vacías, porque su origen solo consta en `lote.json` y en D-26, y la URL del fichero de legislaturas cambia cada día. Para el inicio de la XV, una fuente estable sería el Diario de Sesiones de la sesión constitutiva. Los grupos, en CAN02.
+- Cómo se cierra una legislatura o se renueva la consulta de su fuente: `registrar-institucion` no cambia lo que ya está (D-31). Al terminar la XI del Parlamento de Cantabria.
 - Cómo se registra que una persona no tiene grupo (no adscrita) o no tiene partido, con su fuente. Hoy una pertenencia es siempre a un partido o a un grupo, así que esas citas salen «Sin dato publicado». En la XV del Congreso todas las filas traen grupo (D-26). Antes de CAN04.
 - Si el directorio se ordena por apellido, lo que exigiría separarlo del nombre en el modelo (D-19). Con los 13 perfiles del piloto sigue el orden por nombre (D-28); los ficheros del Congreso dan el nombre como «Apellidos, Nombre». Antes de publicar más perfiles que los del piloto.
 - Si se admiten medios como fuente secundaria (`docs/fuentes-y-evidencias.md`). El piloto solo cita el Diario de Sesiones (D-28). Antes de admitir una cita que no salga de una fuente oficial.

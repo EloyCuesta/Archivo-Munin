@@ -58,10 +58,14 @@ public sealed record PublicStatement(
     IReadOnlyList<PublicTopic> Topics,
     DateOnly? CorrectedOn);
 
-/// <summary>Un cargo, con su institución, su legislatura, su periodo y su fuente.</summary>
+/// <summary>
+/// Un cargo, con su institución, su legislatura, su periodo y su fuente. <c>institutionSlug</c>
+/// es el identificador del filtro de <c>GET /people</c> (CAN01).
+/// </summary>
 public sealed record PublicPosition(
     string Title,
     string Institution,
+    string InstitutionSlug,
     string Legislature,
     DateOnly? StartsOn,
     DateOnly? EndsOn,
@@ -112,12 +116,49 @@ public static class PeopleEndpoints
         app.MapGet("/people/{slug}", GetPerson);
     }
 
-    /// <summary>Todas las personas publicadas, por orden alfabético: el mismo criterio para todas.</summary>
-    private static async Task<IResult> ListPeople(MuninDbContext db, CancellationToken cancellationToken)
+    /// <summary>
+    /// Las personas publicadas, por orden alfabético: el mismo criterio para todas. Con
+    /// <c>institution</c>, solo las que tienen un cargo en esa institución; con <c>on</c>, solo
+    /// las que tienen un cargo que cubre ese día; con los dos, un cargo en esa institución que
+    /// cubre ese día (CAN01).
+    /// </summary>
+    private static async Task<IResult> ListPeople(
+        string? institution, string? on, MuninDbContext db, CancellationToken cancellationToken)
     {
-        var people = await db.People
+        institution = StatementsEndpoints.Blank(institution);
+        if (!StatementsEndpoints.TryParseDate(StatementsEndpoints.Blank(on), out var onDate))
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Filtro no válido",
+                detail: "«on» no es una fecha válida. Escríbela como año-mes-día, por ejemplo 2026-01-15.");
+        }
+
+        // Un identificador con un formato imposible no puede coincidir con nada.
+        if (institution is not null && !Slugs.IsValid(institution))
+        {
+            return Results.Ok(Array.Empty<PublicPersonSummary>());
+        }
+
+        var positions = db.Positions.AsQueryable();
+        if (institution is not null)
+        {
+            positions = positions.Where(p => p.Legislature.Institution.Slug == institution);
+        }
+        if (onDate is { } day)
+        {
+            positions = positions.Where(PositionCovers(day));
+        }
+
+        var query = db.People
             .AsNoTracking()
-            .Where(p => p.Status == PublicationStatus.Published)
+            .Where(p => p.Status == PublicationStatus.Published);
+        if (institution is not null || onDate is not null)
+        {
+            query = query.Where(p => positions.Any(position => position.PersonId == p.Id));
+        }
+
+        var people = await query
             .OrderBy(p => EF.Functions.Collate(p.FullName, Ordering.Spanish))
             .ThenBy(p => p.Slug)
             .Select(p => new PublicPersonSummary(p.Slug, p.FullName, p.IsDemo))
@@ -162,6 +203,7 @@ public static class PeopleEndpoints
             .Select(p => new PublicPosition(
                 p.Title,
                 p.Legislature.Institution.Name,
+                p.Legislature.Institution.Slug,
                 p.Legislature.Name,
                 p.StartsOn,
                 p.EndsOn,
@@ -190,6 +232,16 @@ public static class PeopleEndpoints
             person.Slug, person.FullName, person.IsDemo, person.Source, person.Reference,
             positions, memberships, publicStatements));
     }
+
+    /// <summary>
+    /// Si un cargo cubre un día, con la regla de las pertenencias (D-18): hace falta su inicio;
+    /// sin fin, solo cubre hasta la consulta de su fuente; y siempre dentro de su legislatura.
+    /// </summary>
+    private static System.Linq.Expressions.Expression<Func<Position, bool>> PositionCovers(DateOnly day) => p =>
+        p.StartsOn != null && p.StartsOn <= day
+        && (p.EndsOn != null ? p.EndsOn >= day : p.Source.AccessedOn >= day)
+        && p.Legislature.StartsOn <= day
+        && (p.Legislature.EndsOn == null || p.Legislature.EndsOn >= day);
 
     private static IResult NotFound(string slug) => Results.Problem(
         statusCode: StatusCodes.Status404NotFound,

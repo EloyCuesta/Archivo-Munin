@@ -224,6 +224,15 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("ShortName")
                         .HasMaxLength(40)
                         .HasColumnType("varchar(40)");
@@ -233,6 +242,13 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Territory")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -241,7 +257,12 @@ namespace ArchivoMunin.Api.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("institutions", (string)null);
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("institutions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_institutions_regional_has_territory", "`Scope` <> 'Regional' OR `Territory` IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
@@ -267,6 +288,13 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int?>("SourceId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("StartsOn")
                         .HasColumnType("date");
 
@@ -274,6 +302,8 @@ namespace ArchivoMunin.Api.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SourceId");
 
                     b.HasIndex("InstitutionId", "Name")
                         .IsUnique();
@@ -878,6 +908,16 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Run");
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Source");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Legislature", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Institution", "Institution")
@@ -886,7 +926,14 @@ namespace ArchivoMunin.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Institution");
+
+                    b.Navigation("Source");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Membership", b =>

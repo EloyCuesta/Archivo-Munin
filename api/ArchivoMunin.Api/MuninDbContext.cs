@@ -163,11 +163,21 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
         modelBuilder.Entity<Institution>(institution =>
         {
-            institution.ToTable("institutions");
+            institution.ToTable("institutions", table =>
+                table.HasCheckConstraint("ck_institutions_regional_has_territory",
+                    "`Scope` <> 'Regional' OR `Territory` IS NOT NULL"));
             institution.Property(i => i.Slug).HasMaxLength(120);
             institution.HasIndex(i => i.Slug).IsUnique();
             institution.Property(i => i.Name).HasMaxLength(200);
             institution.Property(i => i.ShortName).HasMaxLength(40);
+            institution.Property(i => i.Scope).HasConversion<string>().HasMaxLength(20);
+            institution.Property(i => i.Territory).HasMaxLength(100);
+            institution.Property(i => i.Reference).HasMaxLength(200);
+
+            institution.HasOne(i => i.Source)
+                .WithMany()
+                .HasForeignKey(i => i.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Legislature>(legislature =>
@@ -176,6 +186,12 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 table.HasCheckConstraint("ck_legislatures_dates", DatesInOrder));
             legislature.Property(l => l.Name).HasMaxLength(100);
             legislature.HasIndex(l => new { l.InstitutionId, l.Name }).IsUnique();
+            legislature.Property(l => l.Reference).HasMaxLength(200);
+
+            legislature.HasOne(l => l.Source)
+                .WithMany()
+                .HasForeignKey(l => l.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             legislature.HasOne(l => l.Institution)
                 .WithMany(i => i.Legislatures)

@@ -49,7 +49,16 @@ Comprueba que la API responde y llega a MySQL.
 | 503 | `{"status":"degraded","database":"unreachable"}`. El motivo va al registro de la API |
 
 ### `GET /people`
-Todas las personas publicadas, ordenadas por nombre completo en orden alfabético español (la ñ, tras la n; sin distinguir acentos ni mayúsculas) y por `slug` si coinciden. El mismo orden para todas: ninguna se destaca.
+Las personas publicadas, ordenadas por nombre completo en orden alfabético español (la ñ, tras la n; sin distinguir acentos ni mayúsculas) y por `slug` si coinciden. El mismo orden para todas: ninguna se destaca.
+
+Dos filtros opcionales, que se combinan (CAN01, D-31). Vacíos, cuentan como ausentes:
+
+| Parámetro | Qué deja |
+| --- | --- |
+| `institution` | Las que tienen algún cargo en la institución con ese identificador: `parlamento-de-cantabria`, `congreso-de-los-diputados`. Es el `institutionSlug` de los cargos de la ficha. Un formato imposible o una institución que no existe dan `[]` |
+| `on` | Las que tienen un cargo que cubre ese día (AAAA-MM-DD). Con `institution`, un cargo en esa institución. Un cargo cubre un día con la regla de las pertenencias (D-18): necesita su inicio; sin fin, llega hasta la fecha de consulta de su fuente; y siempre dentro de su legislatura |
+
+Así, `?institution=parlamento-de-cantabria&on=2026-12-01` son las personas con un cargo en el Parlamento de Cantabria ese día, y no las que solo lo tuvieron en el Congreso.
 
 ```json
 [
@@ -59,7 +68,8 @@ Todas las personas publicadas, ordenadas por nombre completo en orden alfabétic
 
 | Código | Cuándo |
 | --- | --- |
-| 200 | Siempre que llegue a la base. Sin personas, `[]` |
+| 200 | Siempre que llegue a la base. Sin personas, o sin ninguna que cumpla los filtros, `[]` |
+| 400 | `on` no es una fecha AAAA-MM-DD. Cuerpo `ProblemDetails` |
 
 ### `GET /people/{slug}`
 La ficha pública de una persona publicada con:
@@ -77,7 +87,7 @@ Cargos y pertenencias van del inicio más reciente al más antiguo; los que no t
   - `missing` si no consta ninguna;
   - `conflict` si constan varias del mismo tipo a la vez con grupos o partidos distintos. Si coinciden, es `documented` con la que empezó más tarde.
 
-Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres y una declaración de las dos publicadas.
+Ejemplo con la demo, recortado: un cargo de los tres, una pertenencia de las tres y una declaración de las dos publicadas.
 
 ```json
 {
@@ -98,6 +108,7 @@ Ejemplo con la demo, recortado: un cargo de los dos, una pertenencia de las tres
     {
       "title": "Diputada (demo)",
       "institution": "Asamblea Demo (ficticia)",
+      "institutionSlug": "asamblea-demo",
       "legislature": "II legislatura (demo)",
       "startsOn": "2026-01-10",
       "endsOn": null,
@@ -177,6 +188,7 @@ En el ejemplo, las dos `membership` de la declaración están recortadas: llegan
 | --- | --- | --- |
 | `positions[].title` | texto | El cargo como lo nombra la fuente |
 | `positions[].institution`, `positions[].legislature` | texto | Dónde y en qué legislatura |
+| `positions[].institutionSlug` | texto | El identificador de la institución, el del filtro `institution` de `GET /people` (CAN01) |
 | `positions[].startsOn`, `positions[].endsOn` | fecha o `null` | Periodo; `null` si no consta en la fuente |
 | `memberships[].kind` | `"party"` o `"group"` | Llega `party` o `parliamentaryGroup`; el otro es `null` |
 | `memberships[].startsOn`, `memberships[].endsOn` | fecha o `null` | Periodo; `null` si no consta en la fuente |

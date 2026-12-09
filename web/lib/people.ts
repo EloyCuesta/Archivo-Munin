@@ -65,6 +65,8 @@ export type PublicStatement = {
 export type PublicPosition = {
   title: string;
   institution: string;
+  /** El identificador de la institución, el del filtro de GET /people (CAN01). */
+  institutionSlug: string;
   legislature: string;
   startsOn: string | null;
   endsOn: string | null;

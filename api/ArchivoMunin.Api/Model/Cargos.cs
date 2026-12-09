@@ -1,7 +1,18 @@
 namespace ArchivoMunin.Api.Model;
 
+/// <summary>El ámbito de una institución: el Estado o una comunidad autónoma (CAN01).</summary>
+public enum InstitutionScope
+{
+    /// <summary>De ámbito estatal, como el Congreso.</summary>
+    State,
+
+    /// <summary>De una comunidad autónoma, como el Parlamento de Cantabria. Lleva su territorio.</summary>
+    Regional,
+}
+
 /// <summary>
-/// El órgano donde se ejerce un cargo: el Congreso y, más adelante, un parlamento autonómico.
+/// El órgano donde se ejerce un cargo: el Congreso o un parlamento autonómico. Una sola tabla
+/// para todos: el ámbito los distingue.
 /// </summary>
 public sealed class Institution : ITimestamped
 {
@@ -14,6 +25,21 @@ public sealed class Institution : ITimestamped
 
     /// <summary>Nombre corto, si lo tiene.</summary>
     public string? ShortName { get; set; }
+
+    public InstitutionScope Scope { get; set; }
+
+    /// <summary>La comunidad autónoma de una institución autonómica: «Cantabria». Vacío en las estatales.</summary>
+    public string? Territory { get; set; }
+
+    /// <summary>
+    /// La fuente del nombre, el ámbito y el territorio. Vacía en las que se dieron de alta antes
+    /// de CAN01 y en las que da de alta el importador del Congreso.
+    /// </summary>
+    public int? SourceId { get; set; }
+    public Source? Source { get; set; }
+
+    /// <summary>Dónde están esos datos dentro de la fuente.</summary>
+    public string? Reference { get; set; }
 
     /// <summary>Institución ficticia de demostración.</summary>
     public bool IsDemo { get; set; }
@@ -39,6 +65,16 @@ public sealed class Legislature : ITimestamped
 
     /// <summary>Vacía mientras la legislatura sigue abierta.</summary>
     public DateOnly? EndsOn { get; set; }
+
+    /// <summary>
+    /// La fuente del nombre y de las fechas. Vacía en las que se dieron de alta antes de CAN01 y
+    /// en las que da de alta el importador del Congreso, cuyas fechas vienen del lote.
+    /// </summary>
+    public int? SourceId { get; set; }
+    public Source? Source { get; set; }
+
+    /// <summary>Dónde están el nombre y las fechas dentro de la fuente.</summary>
+    public string? Reference { get; set; }
 
     /// <summary>Legislatura ficticia de demostración.</summary>
     public bool IsDemo { get; set; }

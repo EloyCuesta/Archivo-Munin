@@ -13,7 +13,7 @@ Comprueba `git status --short --branch` y respeta los cambios previos. Consulta 
 | `web/` | [Guía web](web/AGENTS.md) y la guía de Next.js pertinente que indica. |
 | Estilos o componentes visibles | Skill `diseno-guion-tebeo`, [Diseño](docs/diseno.md) y `web/app/tokens.css`. |
 | Datos publicables o su presentación | [Fuentes y evidencias](docs/fuentes-y-evidencias.md) y [glosario](docs/glosario.md). |
-| `datos/`, el importador o un lote oficial | [Importación de diputados](docs/importacion.md), [catálogo de municipios](docs/municipios.md) y [fuentes y evidencias](docs/fuentes-y-evidencias.md). |
+| `datos/`, el importador o un lote oficial | [Importación de diputados](docs/importacion.md), [catálogo de municipios](docs/municipios.md), [instituciones](docs/instituciones.md) y [fuentes y evidencias](docs/fuentes-y-evidencias.md). |
 | Roadmap, script o calendarios | [Roadmap](#roadmap). |
 | Documentación o configuración de agentes | [Mantener la documentación](#mantener-la-documentación). |
 

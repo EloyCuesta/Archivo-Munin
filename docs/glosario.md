@@ -10,7 +10,8 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Grupo parlamentario | Agrupación de diputados dentro de una cámara; puede reunir a varios partidos y cambia por legislatura | `ParliamentaryGroup`, tabla `parliamentary_groups` |
 | Persona | Alguien con un cargo público que la web documenta | `Person`, tabla `people` |
 | Cargo | Puesto que ocupa una persona en una institución durante un periodo (por ejemplo, diputada en la XV legislatura) | `Position`, tabla `positions` |
-| Institución | Órgano donde se ejerce el cargo: Congreso, más adelante un parlamento autonómico | `Institution`, tabla `institutions` |
+| Institución | Órgano donde se ejerce el cargo: el Congreso o un parlamento autonómico, como el Parlamento de Cantabria | `Institution`, tabla `institutions` |
+| Ámbito | Si una institución es estatal o autonómica; la autonómica lleva su territorio, la comunidad autónoma | `Institution.Scope` y `Institution.Territory` |
 | Legislatura | Periodo entre dos elecciones de una cámara | `Legislature`, tabla `legislatures` |
 | Condición plena | La condición de diputado que adquiere quien fue proclamado electo al cumplir los tres requisitos del artículo 20 del Reglamento del Congreso: presentar la credencial, presentar la declaración de actividades y prometer o jurar acatar la Constitución. Su fecha es el inicio del cargo de un diputado importado | `Position.StartsOn` |
 | Identificador de la institución | El que da la institución a un cargo. En el Congreso, el `codParlamentario` del diputado en una legislatura, que forma la dirección de su ficha | `Position.ExternalId` |

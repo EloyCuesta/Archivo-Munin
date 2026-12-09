@@ -319,7 +319,11 @@ public static class ImportDeputiesCommand
         var legislature = plan.Legislature;
         if (toImport.Count > 0 && institution is null)
         {
-            institution = new Institution { Slug = BatchPlan.InstitutionSlug, Name = CongressBatch.InstitutionName, ShortName = "Congreso" };
+            institution = new Institution
+            {
+                Slug = BatchPlan.InstitutionSlug, Name = CongressBatch.InstitutionName, ShortName = "Congreso",
+                Scope = InstitutionScope.State,
+            };
             db.Institutions.Add(institution);
             created.Institution = true;
         }

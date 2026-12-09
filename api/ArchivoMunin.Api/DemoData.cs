@@ -44,6 +44,7 @@ internal static class DemoData
     private const string PersonSlug = "persona-demo";
     private const string OtherPersonSlug = "otra-persona-demo";
     private const string InstitutionSlug = "asamblea-demo";
+    private const string RegionalInstitutionSlug = "parlamento-autonomico-demo";
 
     private const string FirstDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio";
     private const string SecondDiaryUrl = "https://example.org/demo/diario-de-sesiones-ficticio-2";
@@ -51,6 +52,7 @@ internal static class DemoData
     private const string RecordingUrl = "https://example.org/demo/grabacion-de-sesion-ficticia";
     private const string RegistryUrl = "https://example.org/demo/registro-de-diputados-ficticio";
     private const string PartyRegistryUrl = "https://example.org/demo/registro-de-partidos-ficticio";
+    private const string RegionalRegistryUrl = "https://example.org/demo/registro-de-diputados-autonomicos-ficticio";
 
     /// <summary>Una cita de demo, con la persona que la dijo y los temas del catálogo con que se etiqueta.</summary>
     private sealed record DemoStatement(
@@ -105,6 +107,9 @@ internal static class DemoData
             [PartyRegistryUrl] = await UpsertSourceAsync(db, PartyRegistryUrl,
                 "Registro de partidos de ejemplo (demo, documento ficticio)", "Administración Demo (ficticia)",
                 null, new DateOnly(2026, 12, 4), cancellationToken),
+            [RegionalRegistryUrl] = await UpsertSourceAsync(db, RegionalRegistryUrl,
+                "Registro de diputados autonómicos de ejemplo (demo, documento ficticio)", "Parlamento Autonómico Demo (ficticio)",
+                null, new DateOnly(2026, 12, 9), cancellationToken),
         };
 
         // Publicados, con la fuente de su nombre (D-24): el registro de partidos para los
@@ -193,6 +198,8 @@ internal static class DemoData
         }
         institution.Name = "Asamblea Demo (ficticia)";
         institution.ShortName = "Asamblea Demo";
+        institution.Scope = InstitutionScope.State;
+        institution.Territory = null;
         institution.IsDemo = true;
 
         var firstLegislature = await UpsertLegislatureAsync(db, institution, "I legislatura (demo)",
@@ -230,6 +237,32 @@ internal static class DemoData
             new DateOnly(2026, 3, 1), null, registry, "Partido, cambio de partido (referencia de ejemplo)", cancellationToken);
         await UpsertMembershipAsync(db, otherPerson, null, secondGroup,
             new DateOnly(2026, 1, 10), null, registry, "Grupos, alta (referencia de ejemplo)", cancellationToken);
+
+        // Un parlamento autonómico ficticio (CAN01): la Persona Demo fue diputada en él antes de su
+        // primer cargo en la Asamblea Demo. El filtro de GET /people la encuentra en cada
+        // institución solo en las fechas de su cargo allí.
+        var regionalRegistry = sources[RegionalRegistryUrl];
+        var regional = await db.Institutions.SingleOrDefaultAsync(i => i.Slug == RegionalInstitutionSlug, cancellationToken);
+        if (regional is null)
+        {
+            regional = new Institution { Slug = RegionalInstitutionSlug, Name = "" };
+            db.Institutions.Add(regional);
+        }
+        regional.Name = "Parlamento Autonómico Demo (ficticio)";
+        regional.ShortName = "Parlamento Demo";
+        regional.Scope = InstitutionScope.Regional;
+        regional.Territory = "Comunidad Demo (ficticia)";
+        regional.Source = regionalRegistry;
+        regional.Reference = "Portada (referencia de ejemplo)";
+        regional.IsDemo = true;
+
+        var regionalLegislature = await UpsertLegislatureAsync(db, regional, "I legislatura autonómica (demo)",
+            new DateOnly(2023, 6, 1), null, cancellationToken);
+        regionalLegislature.Source = regionalRegistry;
+        regionalLegislature.Reference = "Legislaturas (referencia de ejemplo)";
+        await UpsertPositionAsync(db, person, regionalLegislature, "Diputada autonómica (demo)",
+            new DateOnly(2023, 6, 1), new DateOnly(2024, 12, 20), regionalRegistry, "Ficha 1 (referencia de ejemplo)",
+            cancellationToken);
 
         // Lo que se cambió desde el panel en estos registros se acaba de deshacer: su historial ya
         // no describe lo que tienen, y una cita no debe decir en la web que se corrigió (D-25).
