@@ -85,7 +85,7 @@ internal sealed partial class IneMunicipalityBatch
         ReadAsync(string requestedFolder, DateOnly today)
     {
         var errors = new List<string>();
-        var folder = CongressBatch.FindFolder(requestedFolder);
+        var folder = DeputyBatch.FindFolder(requestedFolder);
         if (folder is null)
         {
             return (null, [$"No existe la carpeta «{requestedFolder}»."], []);

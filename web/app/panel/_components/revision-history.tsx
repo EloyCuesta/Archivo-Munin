@@ -149,7 +149,7 @@ export function RevisionHistory({
       {revisions.length === 0 ? (
         <p className={shell.empty}>
           No hay cambios registrados. El historial recoge lo que se hace en el panel desde que existe; lo anterior, la
-          carga de la demo y las importaciones del Congreso no quedan en él.
+          carga de la demo y las importaciones de diputados no quedan en él.
         </p>
       ) : (
         <>

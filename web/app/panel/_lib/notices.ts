@@ -255,11 +255,11 @@ export const personNotices: NoticeTexts = {
       },
     ],
     ...sharedErrors(personWording),
-    // Un cargo importado del Congreso no se publica sin comprobar su ficha (D-27).
+    // Un cargo importado (del Congreso o de un parlamento autonómico) no se publica sin comprobar su ficha (D-27).
     [
       "publicar-sin-comprobar",
       {
-        text: "Se ha guardado el borrador, pero no se ha publicado: tiene un cargo importado del Congreso y aún no consta que alguien haya comparado su ficha en congreso.es con lo importado. Esa comprobación no se hace desde el panel: la registra quien gestiona la importación, con «importar-diputados comprobar». Cuando conste, vuelve a abrir esta persona y publícala.",
+        text: "Se ha guardado el borrador, pero no se ha publicado: tiene un cargo importado y aún no consta que alguien haya comparado su ficha oficial con lo importado. Esa comprobación no se hace desde el panel: la registra quien gestiona la importación, con «importar-diputados comprobar». Cuando conste, vuelve a abrir esta persona y publícala.",
       },
     ],
   ]),

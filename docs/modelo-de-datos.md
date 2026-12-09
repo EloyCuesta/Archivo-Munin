@@ -153,7 +153,7 @@ El partido de la lista por la que se eligieron los miembros de un grupo, cuando 
 | `Title` | varchar(120) | El cargo como lo nombra la fuente: «Diputada por Madrid» |
 | `StartsOn` | date, nulo | Inicio; nulo si no consta en la fuente |
 | `EndsOn` | date, nulo | Fin; nulo si la fuente no da fecha de fin |
-| `ExternalId` | varchar(40), nulo | El identificador que da la institución al cargo, si se importó: en el Congreso, el `codParlamentario` del diputado en la legislatura (D-26) |
+| `ExternalId` | varchar(40), nulo | El identificador que da la institución al cargo, si se importó: en el Congreso, el `codParlamentario` del diputado en la legislatura (D-26); en el Parlamento de Cantabria, el final del enlace de su ficha (D-34) |
 | `ElectoralList` | varchar(150), nulo | La formación electoral por la que se obtuvo el cargo, tal como figura en la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido (D-26) |
 | `CheckedOn` | date, nulo | En un cargo importado, el último día en que alguien abrió su ficha y la comparó con lo importado (`importar-diputados comprobar`). Nulo hasta entonces: la API no publica a la persona (D-27) |
 | `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
@@ -241,6 +241,7 @@ Cada vista previa, decisión, aplicación o comprobación con fecha, también la
 | `Id` | int, autoincremental | Clave primaria. Es el número de la vista previa que piden `decidir` y `aplicar` |
 | `Action` | varchar(20) | `Preview`, `Decide`, `Apply` o `Check` (como texto) |
 | `Folder` | varchar(500), nulo | La carpeta del lote, como se escribió |
+| `InstitutionSlug` | varchar(120), nulo | El enlace de la institución del lote o del cargo comprobado (D-34). Las ejecuciones anteriores con legislatura son del Congreso |
 | `LegislatureNumber` | int, nulo | El número de la legislatura del lote o del cargo comprobado |
 | `AccessedOn` | date, nulo | El `accessedOn` del lote o, en una comprobación, el día en que se abrió la ficha |
 | `BatchHash` | char(64), nulo | El SHA-256 de `lote.json` y de los tres ficheros, en hexadecimal: aplicar exige el mismo que en la vista previa |
@@ -257,7 +258,7 @@ Cada vista previa, decisión, aplicación o comprobación con fecha, también la
 | `Id` | int, autoincremental | Clave primaria |
 | `RunId` | int | Foránea a `import_runs`, `RESTRICT` |
 | `Origin` | varchar(200) | Dónde está la fila: «DiputadosActivos….json, fila 3» o, en una comprobación, «ficha del Congreso, XV legislatura» |
-| `ExternalId` | varchar(40), nulo | El `codParlamentario`, si se pudo leer |
+| `ExternalId` | varchar(40), nulo | El identificador de la fila (el `codParlamentario` o el enlace de la ficha), si se pudo leer |
 | `Name` | varchar(200), nulo | El nombre de la fila, si se pudo leer |
 | `Outcome` | varchar(20) | `New` (alta), `Match` (coincidencia), `Conflict`, `Held` (retenida), `Rejected`, `Linked` (unida a una persona que ya estaba) o `Checked` |
 | `Detail` | text, nulo | Los problemas de una rechazada, las diferencias de un conflicto, el motivo de una retención, lo que se decidió sobre ella o la fecha de consulta que cambió |

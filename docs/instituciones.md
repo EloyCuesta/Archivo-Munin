@@ -1,6 +1,6 @@
 # Instituciones y legislaturas
 
-Cómo entra en el archivo una institución, como el Parlamento de Cantabria, y una de sus legislaturas: desde qué fuente, qué se comprueba y qué se guarda (CAN01 del [calendario de Cantabria](../Calendario_Cantabria.md); D-31 en `docs/decisiones.md`). Da de alta la institución y la legislatura y, desde CAN02 (D-32), sus grupos. Los diputados son de CAN04.
+Cómo entra en el archivo una institución, como el Parlamento de Cantabria, y una de sus legislaturas: desde qué fuente, qué se comprueba y qué se guarda (CAN01 del [calendario de Cantabria](../Calendario_Cantabria.md); D-31 en `docs/decisiones.md`). Da de alta la institución y la legislatura y, desde CAN02 (D-32), sus grupos. Los diputados se importan después, con `importar-diputados` ([la importación](importacion.md#lotes-del-parlamento-de-cantabria), CAN04, D-34).
 
 ## Ámbito
 
@@ -61,4 +61,4 @@ Reconoce el grupo por su nombre dentro de la legislatura y el partido por su `sl
 - No da de alta el Gobierno autonómico, ayuntamientos ni otras cámaras: cada una necesitaría su lote y su fuente.
 - No renueva la consulta ni cierra una legislatura: un fin nuevo sale como conflicto (`docs/decisiones.md`, «Pendiente»).
 - El Congreso lo sigue dando de alta `importar-diputados`, sin fuente propia en la institución, la legislatura ni los grupos.
-- No registra quién forma cada grupo: las pertenencias son de CAN04 y CAN05.
+- No registra quién forma cada grupo. CAN04 tampoco importa pertenencias (D-34): quedan para CAN05.

@@ -1,6 +1,6 @@
-# Importación de diputados del Congreso
+# Importación de diputados
 
-Cómo entran en el archivo los diputados del Congreso: de qué legislatura y de qué ficheros, qué se lee de cada uno, cómo se revisa un lote antes de aplicarlo y qué se guarda (T10 a T12; D-26, D-27 y, para la fecha de actualización, D-28 en `docs/decisiones.md`). Cómo se cita lo importado está en [fuentes y evidencias](fuentes-y-evidencias.md).
+Cómo entran en el archivo los diputados del Congreso: de qué legislatura y de qué ficheros, qué se lee de cada uno, cómo se revisa un lote antes de aplicarlo y qué se guarda (T10 a T12; D-26, D-27 y, para la fecha de actualización, D-28 en `docs/decisiones.md`). Desde CAN04, el mismo comando y los mismos pasos importan los diputados del Parlamento de Cantabria desde una relación revisable de su directorio: su formato está en «[Lotes del Parlamento de Cantabria](#lotes-del-parlamento-de-cantabria)» (D-34). Cómo se cita lo importado está en [fuentes y evidencias](fuentes-y-evidencias.md).
 
 ## Legislatura
 
@@ -113,7 +113,7 @@ Aplica la vista previa si no se ha aplicado ya, si el lote es el mismo (la huell
 
 ### Registro de importaciones
 
-Cada vista previa, decisión, aplicación y comprobación con fecha queda en `import_runs`, también la que no hizo nada, con el motivo; `comprobar` sin fecha solo muestra y no queda. Cada fila, con su clase y su detalle, queda en `import_run_items` (`docs/modelo-de-datos.md`). El importador no escribe en el historial de cambios del panel, que exige una cuenta, y el registro no guarda quién ejecutó la orden («Pendiente» en `docs/decisiones.md`).
+Cada vista previa, decisión, aplicación y comprobación con fecha queda en `import_runs`, con su institución (`InstitutionSlug`, desde CAN04), también la que no hizo nada, con el motivo; `comprobar` sin fecha solo muestra y no queda. Cada fila, con su clase y su detalle, queda en `import_run_items` (`docs/modelo-de-datos.md`). El importador no escribe en el historial de cambios del panel, que exige una cuenta, y el registro no guarda quién ejecutó la orden («Pendiente» en `docs/decisiones.md`).
 
 ### Comprobar la ficha
 
@@ -175,3 +175,48 @@ El lote completo se prepara igual que la muestra, con los ficheros tal como se d
 ## Condiciones de reutilización
 
 El [aviso legal del Congreso](https://www.congreso.es/es/cem/aviso-legal) permite reutilizar la información de su web con cinco condiciones: no alterar su contenido, no desnaturalizar su sentido, citar la fuente, mencionar la fecha de la última actualización y hacer un uso diligente. El importador copia los valores tal cual, salvo el orden del nombre, que pasa a «Nombre Apellidos» como en la ficha. La muestra declara qué filas toma y qué columna quita, y cada dato importado cita la ficha oficial. La última actualización de cada fichero va en `lote.json` (`lastModified`), y el importador la guarda en la fuente de cada fila como su fecha de actualización. La web la muestra tras la fecha de consulta del nombre, el cargo y el grupo: «consultada el 8 dic 2026 · datos actualizados el 8 dic 2026» (D-28).
+
+## Lotes del Parlamento de Cantabria
+
+El Parlamento de Cantabria no publica datos abiertos de sus diputados: el directorio de cada legislatura y las fichas son HTML. El lote es una relación revisable de ese directorio, sacada a mano con el método de su `LEEME.md` (D-34). El de la XI está en `datos/cantabria/parlamento/xi/diputados/`.
+
+`lote.json`:
+
+| Campo | Qué es |
+| --- | --- |
+| `institution` | `parlamento-de-cantabria`: con él, el comando lee este formato |
+| `legislature.number`, `legislature.startsOn` | El número y el inicio de la legislatura. Tienen que coincidir con los registrados con `registrar-institucion` ([instituciones](instituciones.md)): el importador no crea ni la institución ni la legislatura |
+| `legislature.electionOn` | El día de las elecciones, que da la página de la legislatura. Ningún alta puede ser anterior |
+| `accessedOn` | El día de la consulta del directorio y de las fichas |
+| `directory.url`, `directory.pages`, `directory.rows` | La página de la legislatura y lo que dice su pestaña «Diputados»: cuántas páginas (`?page=0`, `?page=1`…) y cuántas filas («Mostrando 1 - 15 de 43») |
+| `file` | El nombre de la relación, en la misma carpeta |
+| `note` | Texto libre |
+
+La relación es UTF-8, separada por tabuladores, con esta cabecera y una fila por entrada del directorio, en su orden:
+
+| Columna | Qué es |
+| --- | --- |
+| `perfil` | El final del enlace de la ficha: `11l-iglesias-iglesias-mario`. Es el identificador del cargo en la legislatura |
+| `pagina` | La página del directorio donde sale, desde 0 |
+| `nombre_directorio` | El nombre como lo escribe el directorio: «Iglesias Iglesias, Mario». El importador lo guarda como «Mario Iglesias Iglesias» |
+| `cargo` | «Diputado» o «Diputada», como lo escribe la ficha: en la fila del Pleno o, si no la hay, en la credencial o el escrito de renuncia de «Expedientes» |
+| `alta_pleno` | La «Fecha de alta» del «Pleno del Parlamento de Cantabria» en la pestaña «Cargos» de la ficha (AAAA-MM-DD), o nada si la ficha no la da |
+| `referencia` | Dónde lo dice la ficha, o por qué no hay alta, en hasta 200 caracteres. Se guarda en el cargo |
+
+El lote no se lee si faltan filas (tiene que traer las de `directory.rows`), si alguna página no tiene ninguna fila o si la cabecera no es esa. Una fila se rechaza si su `perfil` no es un enlace válido o se repite, si el nombre no es «Apellidos, Nombre», si el cargo no es uno de los dos, si el alta es anterior a las elecciones o posterior a la consulta, o si falta la referencia.
+
+Se guarda lo mismo que en el Congreso, con estas diferencias: el cargo es «Diputado» o «Diputada», desde el alta en el Pleno y sin fin; la fuente es la ficha, con el título de su página («Iglesias Iglesias, Mario | Parlamento de Cantabria»), «Parlamento de Cantabria» como editor y sin fecha de actualización, que las fichas no dan; no hay pertenencia a grupo ni formación electoral.
+
+Una entrada sin alta en el Pleno (en la XI, 8 sustituidas según el dossier y una cuya ficha da el alta sin nombre de órgano) entra sin inicio ni fin. Un cargo sin inicio no cubre ningún día (D-18), así que no cuenta como escaño en activo en el filtro por fecha: sale en la cámara, con su referencia, y su periodo queda para CAN05.
+
+Para comprobar una ficha, la institución va delante del número de la legislatura:
+
+```bash
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados comprobar parlamento-de-cantabria 11 11l-iglesias-iglesias-mario
+dotnet run --project api/ArchivoMunin.Api -- importar-diputados comprobar parlamento-de-cantabria 11 11l-iglesias-iglesias-mario AAAA-MM-DD
+```
+
+Límites:
+- La relación es de un día: una baja o un alta posteriores exigen otro lote, y el importador no sobrescribe lo importado. Saldrá como conflicto.
+- La ficha da una sola alta por fila en el grupo, que no siempre es la de entrada (puede ser la de portavoz): los grupos no se importan (D-34).
+- No se importan la lista electoral, la biografía ni a quién sustituye cada uno.

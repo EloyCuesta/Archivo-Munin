@@ -383,6 +383,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 table.HasCheckConstraint("ck_import_runs_exit_code", "`ExitCode` IN (0, 1, 2)"));
             run.Property(r => r.Action).HasConversion<string>().HasMaxLength(20);
             run.Property(r => r.Folder).HasMaxLength(500);
+            run.Property(r => r.InstitutionSlug).HasMaxLength(120);
             run.Property(r => r.BatchHash).HasColumnType("char(64)");
             run.Property(r => r.Error).HasColumnType("text");
 

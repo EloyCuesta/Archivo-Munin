@@ -68,6 +68,12 @@ public sealed class ImportRun : ITimestamped
     /// <summary>La carpeta del lote, tal como se escribió en el comando.</summary>
     public string? Folder { get; set; }
 
+    /// <summary>
+    /// El enlace de la institución del lote o del cargo comprobado: «congreso-de-los-diputados»,
+    /// «parlamento-de-cantabria» (D-34). Null si la ejecución no llegó a saberla.
+    /// </summary>
+    public string? InstitutionSlug { get; set; }
+
     /// <summary>El número de la legislatura del lote o del cargo comprobado.</summary>
     public int? LegislatureNumber { get; set; }
 
@@ -75,7 +81,7 @@ public sealed class ImportRun : ITimestamped
     public DateOnly? AccessedOn { get; set; }
 
     /// <summary>
-    /// SHA-256 de <c>lote.json</c> y de los tres ficheros, en hexadecimal: identifica el lote
+    /// SHA-256 de <c>lote.json</c> y de sus ficheros, en hexadecimal: identifica el lote
     /// exacto, para que se aplique el mismo que se revisó.
     /// </summary>
     public string? BatchHash { get; set; }

@@ -128,7 +128,7 @@ public static class PeoplePanelEndpoints
             var errors = new FormErrors();
             errors.Add(
                 "positions",
-                "Tiene un cargo importado del Congreso y aún no consta que alguien haya comparado su ficha en congreso.es con lo importado: lo registra quien gestiona la importación, con «importar-diputados comprobar» (docs/importacion.md).");
+                "Tiene un cargo importado (del Congreso o de un parlamento autonómico) y aún no consta que alguien haya comparado su ficha oficial con lo importado: lo registra quien gestiona la importación, con «importar-diputados comprobar» (docs/importacion.md).");
             return errors.ToResult();
         }
 

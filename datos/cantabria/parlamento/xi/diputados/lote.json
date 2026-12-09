@@ -1,0 +1,16 @@
+{
+  "institution": "parlamento-de-cantabria",
+  "legislature": {
+    "number": 11,
+    "startsOn": "2023-05-29",
+    "electionOn": "2023-05-28"
+  },
+  "accessedOn": "2026-12-09",
+  "directory": {
+    "url": "https://parlamento-cantabria.es/actividad/legislaturas/xi-legislatura",
+    "pages": 3,
+    "rows": 43
+  },
+  "file": "diputados.tsv",
+  "note": "Consulta del 9 de diciembre de 2026: la pestaña «Diputados» del directorio, páginas ?page=0 a ?page=2 («Mostrando 1 - 15 de 43» … «31 - 43 de 43»), y la ficha de cada entrada. Cómo se saca y qué cubre: LEEME.md."
+}

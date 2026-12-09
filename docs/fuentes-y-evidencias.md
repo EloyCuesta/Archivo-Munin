@@ -37,6 +37,8 @@ Los cargos y las pertenencias a un partido o grupo también guardan su fuente, o
 
 Los diputados importados del Congreso citan su ficha en congreso.es como fuente de su nombre, su cargo y su grupo (D-26). La fuente lleva un título como el de la página y, como fecha de consulta, el día en que se descargó el lote: los datos salen de los ficheros abiertos, y la ficha no se abre al importar. Por eso la API no publica a una persona con un cargo importado hasta que alguien abre su ficha, la compara con lo importado y lo registra; esa fecha pasa a ser la de consulta de la fuente ([la importación](importacion.md#comprobar-la-ficha), D-27). La fuente guarda también, como fecha de actualización, la última actualización de los ficheros abiertos de los que sale, que el aviso legal del Congreso pide mencionar. La web la pone tras la fecha de consulta como fecha de los datos, no de la ficha: «consultada el 8 dic 2026 · datos actualizados el 8 dic 2026» (D-28). La formación electoral por la que obtuvieron el escaño se guarda tal cual en el cargo, no como pertenencia a un partido, así que hoy no consta el partido de ningún diputado importado. Cómo se importa: `docs/importacion.md`.
 
+Los del Parlamento de Cantabria citan su ficha del directorio de la legislatura como fuente de su nombre y su cargo, con el título de su página y el día de la consulta (D-34). La web del Parlamento no da fecha de actualización, así que no se muestra ninguna. El cargo lleva una referencia que dice dónde lo da la ficha. Quien no tiene alta en el Pleno en su ficha sale sin periodo, con la referencia a lo que sí da la ficha: no se deduce si dejó el escaño ni cuándo.
+
 ## Tipos de evidencia
 Son distintos y no se mezclan, ni en los datos ni en la pantalla:
 

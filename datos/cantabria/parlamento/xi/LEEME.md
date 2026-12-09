@@ -18,5 +18,5 @@ El lote con el que `registrar-institucion` da de alta el Parlamento de Cantabria
 ## Lo que no se toma
 
 - La página no dice si el 29 de mayo es la sesión constitutiva. Se guarda la fecha de inicio que da el Parlamento, con su rótulo, sin interpretarla.
-- El [dossier de composición por legislaturas](https://parlamento-cantabria.es/sites/default/files/5.%20Diputados%20y%20Mesas%20por%20Legislaturas_0.pdf) no se ha podido leer como texto en esta consulta. Queda para CAN04.
-- La relación de diputados y grupos es de CAN02 y CAN04.
+- El [dossier de composición por legislaturas](https://parlamento-cantabria.es/sites/default/files/5.%20Diputados%20y%20Mesas%20por%20Legislaturas_0.pdf) no se ha podido leer como texto en esta consulta. En CAN04 se leyó: su p. 35 da la XI «de 22 de junio de 2023», y se mantiene el 29 de mayo registrado (D-34).
+- Los grupos están en `grupos/` (CAN02) y los diputados, en `diputados/` (CAN04).

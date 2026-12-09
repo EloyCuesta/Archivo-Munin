@@ -7,8 +7,9 @@ using MySql.Data.MySqlClient;
 namespace ArchivoMunin.Api.Import;
 
 /// <summary>
-/// <c>importar-diputados</c>: importa un lote de diputados del Congreso en pasos separados (D-26,
-/// D-27). La vista previa clasifica cada fila frente a la base y solo escribe en el registro de
+/// <c>importar-diputados</c>: importa un lote de diputados en pasos separados (D-26, D-27): del
+/// Congreso o, desde CAN04, del directorio de una legislatura del Parlamento de Cantabria (D-34).
+/// La vista previa clasifica cada fila frente a la base y solo escribe en el registro de
 /// importaciones; las decisiones resuelven los posibles duplicados; la aplicación crea las altas de esa
 /// vista previa, si ni el lote ni la base han cambiado, y nunca toca lo que ya estaba. Aparte,
 /// <c>comprobar</c> registra que alguien abrió la ficha de un cargo importado y la comparó con lo
@@ -21,10 +22,12 @@ public static class ImportDeputiesCommand
     public const string Usage = """
         Uso: dotnet run --project api/ArchivoMunin.Api -- importar-diputados ORDEN
           vista-previa carpeta-del-lote
-          decidir número-de-vista-previa codParlamentario misma-persona enlace-de-la-persona
-          decidir número-de-vista-previa codParlamentario otra-persona
+          decidir número-de-vista-previa identificador misma-persona enlace-de-la-persona
+          decidir número-de-vista-previa identificador otra-persona
           aplicar carpeta-del-lote número-de-vista-previa
-          comprobar número-de-legislatura codParlamentario [AAAA-MM-DD]
+          comprobar [institución] número-de-legislatura identificador [AAAA-MM-DD]
+        El identificador es el codParlamentario en el Congreso y el enlace de la ficha en el
+        Parlamento de Cantabria. Sin institución, «comprobar» es del Congreso.
         Cómo se revisa un lote: docs/importacion.md.
         """;
 
@@ -36,6 +39,13 @@ public static class ImportDeputiesCommand
     private const string OtherPersonWord = "otra-persona";
 
     private const string Command = "dotnet run --project api/ArchivoMunin.Api -- importar-diputados";
+
+    /// <summary>La institución de «comprobar» cuando no se nombra, como antes de CAN04.</summary>
+    private static readonly string Congress = BatchInstitution.Congress.Slug;
+
+    /// <summary>Cómo llama la fuente de esa institución al identificador de cada fila.</summary>
+    private static string IdNameOf(string? institutionSlug) =>
+        BatchInstitution.Known.FirstOrDefault(i => i.Slug == institutionSlug)?.IdName ?? "identificador";
 
     /// <summary>
     /// Los argumentos del comando: los que siguen a su nombre hasta el primero que empieza por
@@ -52,7 +62,8 @@ public static class ImportDeputiesCommand
         [DecideOrder, var run, _, SamePersonWord, _] => Number(run) is not null,
         [DecideOrder, var run, _, OtherPersonWord] => Number(run) is not null,
         [CheckOrder, var legislature, _] => Number(legislature) is <= 99,
-        [CheckOrder, var legislature, _, _] => Number(legislature) is <= 99,
+        [CheckOrder, var first, var second, _] => Number(first) is <= 99 || (Number(first) is null && Number(second) is <= 99),
+        [CheckOrder, var institution, var legislature, _, _] => Number(institution) is null && Number(legislature) is <= 99,
         _ => false,
     };
 
@@ -72,9 +83,13 @@ public static class ImportDeputiesCommand
                 await DecideAsync(db, Number(run)!.Value, externalId, DuplicateDecision.SamePerson, slug),
             [DecideOrder, var run, var externalId, OtherPersonWord] =>
                 await DecideAsync(db, Number(run)!.Value, externalId, DuplicateDecision.OtherPerson, null),
-            [CheckOrder, var legislature, var externalId] => await CheckAsync(db, Number(legislature)!.Value, externalId, null),
-            [CheckOrder, var legislature, var externalId, var date] =>
-                await CheckAsync(db, Number(legislature)!.Value, externalId, date),
+            [CheckOrder, var legislature, var externalId] => await CheckAsync(db, Congress, Number(legislature)!.Value, externalId, null),
+            [CheckOrder, var legislature, var externalId, var date] when Number(legislature) is not null =>
+                await CheckAsync(db, Congress, Number(legislature)!.Value, externalId, date),
+            [CheckOrder, var institution, var legislature, var externalId] =>
+                await CheckAsync(db, institution, Number(legislature)!.Value, externalId, null),
+            [CheckOrder, var institution, var legislature, var externalId, var date] =>
+                await CheckAsync(db, institution, Number(legislature)!.Value, externalId, date),
             _ => Fail(Usage),
         };
     }
@@ -102,7 +117,7 @@ public static class ImportDeputiesCommand
         await db.SaveChangesAsync();
 
         Console.WriteLine(plan.Institution is null
-            ? $"La institución ({CongressBatch.InstitutionName}) y la {batch.LegislatureName} aún no están en la base: se darán de alta al aplicar, si se importa alguna fila."
+            ? $"La institución ({batch.Institution.Name}) y la {batch.LegislatureName} aún no están en la base: se darán de alta al aplicar, si se importa alguna fila."
             : plan.Legislature is null
                 ? $"La {batch.LegislatureName} aún no está en la base: se dará de alta al aplicar, si se importa alguna fila."
                 : $"La institución y la {batch.LegislatureName} ya están en la base.");
@@ -110,13 +125,13 @@ public static class ImportDeputiesCommand
         Console.WriteLine(newGroups.Count == 0
             ? "Grupos parlamentarios que aún no están en la base: ninguno."
             : $"Grupos parlamentarios que aún no están en la base ({newGroups.Count}), y se crean al aplicar con su primera alta: {string.Join("; ", newGroups)}.");
-        PrintPlan(plan.Rows, applied: false);
+        PrintPlan(plan.Rows, batch.Institution.IdName, applied: false);
         Console.WriteLine($"Vista previa n.º {run.Id}: no ha cambiado ningún dato; solo queda en el registro de importaciones.");
         if (plan.Count(ImportOutcome.Held) > 0)
         {
             Console.WriteLine("Antes de aplicarla, decide cada retenida; si no, se queda sin importar:");
-            Console.WriteLine($"  {Command} {DecideOrder} {run.Id} codParlamentario {SamePersonWord} enlace-de-la-persona");
-            Console.WriteLine($"  {Command} {DecideOrder} {run.Id} codParlamentario {OtherPersonWord}");
+            Console.WriteLine($"  {Command} {DecideOrder} {run.Id} {batch.Institution.IdName} {SamePersonWord} enlace-de-la-persona");
+            Console.WriteLine($"  {Command} {DecideOrder} {run.Id} {batch.Institution.IdName} {OtherPersonWord}");
         }
 
         if (plan.Count(ImportOutcome.New) + plan.Count(ImportOutcome.Held) > 0)
@@ -140,6 +155,7 @@ public static class ImportDeputiesCommand
         {
             Action = ImportAction.Decide,
             Folder = preview?.Folder,
+            InstitutionSlug = preview?.InstitutionSlug,
             LegislatureNumber = preview?.LegislatureNumber,
             AccessedOn = preview?.AccessedOn,
             BatchHash = preview?.BatchHash,
@@ -150,19 +166,20 @@ public static class ImportDeputiesCommand
             return await RefuseAsync(db, run, problem, DecisionRefused);
         }
 
+        var idName = IdNameOf(preview?.InstitutionSlug);
         var item = await db.ImportRunItems.SingleOrDefaultAsync(
             i => i.RunId == previewId && i.ExternalId == externalId && i.Outcome == ImportOutcome.Held);
         if (item is null)
         {
             return await RefuseAsync(
-                db, run, $"en la vista previa n.º {previewId} no hay ninguna fila retenida con el codParlamentario {externalId}.", DecisionRefused);
+                db, run, $"en la vista previa n.º {previewId} no hay ninguna fila retenida con el {idName} {externalId}.", DecisionRefused);
         }
 
         Person? person = null;
         if (decision == DuplicateDecision.SamePerson)
         {
             person = await db.People.SingleOrDefaultAsync(p => p.Slug == slug);
-            var samePersonProblem = await SamePersonProblemAsync(db, person, slug!, item.Name!, preview!.LegislatureNumber);
+            var samePersonProblem = await SamePersonProblemAsync(db, person, slug!, item.Name!, preview!.LegislatureNumber, preview.InstitutionSlug);
             if (samePersonProblem is null
                 && await db.ImportRunItems.AnyAsync(i => i.RunId == previewId && i.Id != item.Id && i.DecisionPersonId == person!.Id))
             {
@@ -171,7 +188,7 @@ public static class ImportDeputiesCommand
 
             if (samePersonProblem is not null)
             {
-                return await RefuseAsync(db, run, $"codParlamentario {externalId}: {samePersonProblem}", DecisionRefused);
+                return await RefuseAsync(db, run, $"{idName} {externalId}: {samePersonProblem}", DecisionRefused);
             }
         }
 
@@ -194,8 +211,8 @@ public static class ImportDeputiesCommand
         await db.SaveChangesAsync();
 
         Console.WriteLine(person is not null
-            ? $"Decisión n.º {run.Id} guardada en la vista previa n.º {previewId}: {item.Name} (codParlamentario {externalId}) es «{person.Slug}». Al aplicar, se le añadirán el cargo y el grupo."
-            : $"Decisión n.º {run.Id} guardada en la vista previa n.º {previewId}: {item.Name} (codParlamentario {externalId}) es otra persona. Al aplicar, se dará de alta aparte.");
+            ? $"Decisión n.º {run.Id} guardada en la vista previa n.º {previewId}: {item.Name} ({idName} {externalId}) es «{person.Slug}». Al aplicar, se le añadirán el cargo y, si el lote lo trae, el grupo."
+            : $"Decisión n.º {run.Id} guardada en la vista previa n.º {previewId}: {item.Name} ({idName} {externalId}) es otra persona. Al aplicar, se dará de alta aparte.");
         return 0;
     }
 
@@ -254,7 +271,7 @@ public static class ImportDeputiesCommand
                 catch (DbUpdateException exception) when (exception.InnerException is MySqlException { Number: 1062 })
                 {
                     // Choque con un índice único: otra importación, o el panel, ha guardado a la vez
-                    // el mismo codParlamentario, el mismo enlace o el mismo grupo. Cualquier otro
+                    // el mismo identificador, el mismo enlace o el mismo grupo. Cualquier otro
                     // error de la base sube tal cual.
                     refusal = "la base ha cambiado mientras se aplicaba (otra importación o una edición a la vez). Haz otra vista previa.";
                 }
@@ -272,21 +289,25 @@ public static class ImportDeputiesCommand
         if (created.Institution || created.Legislature)
         {
             Console.WriteLine(created.Institution
-                ? $"Dadas de alta la institución ({CongressBatch.InstitutionName}) y la {batch.LegislatureName}."
+                ? $"Dadas de alta la institución ({batch.Institution.Name}) y la {batch.LegislatureName}."
                 : $"Dada de alta la {batch.LegislatureName}.");
         }
 
         Console.WriteLine(created.Groups.Count == 0
             ? "Grupos parlamentarios nuevos: ninguno."
             : $"Grupos parlamentarios nuevos ({created.Groups.Count}): {string.Join("; ", created.Groups)}.");
-        PrintPlan(run.Items.Select(i => (i.Origin, i.ExternalId, i.Name, i.Outcome, i.Detail)), applied: true);
+        PrintPlan(run.Items.Select(i => (i.Origin, i.ExternalId, i.Name, i.Outcome, i.Detail)), batch.Institution.IdName, applied: true);
         Console.WriteLine(run.Items.Any(i => i.Outcome == ImportOutcome.Linked)
-            ? $"Aplicación n.º {run.Id} de la vista previa n.º {previewId}. De lo que ya estaba no ha cambiado nada, salvo el cargo y el grupo añadidos a las personas unidas."
+            ? $"Aplicación n.º {run.Id} de la vista previa n.º {previewId}. De lo que ya estaba no ha cambiado nada, salvo el cargo (y el grupo, si el lote lo trae) añadido a las personas unidas."
             : $"Aplicación n.º {run.Id} de la vista previa n.º {previewId}. Lo que ya estaba no ha cambiado.");
         if (run.Items.Any(i => i.Outcome is ImportOutcome.New or ImportOutcome.Linked))
         {
+            var institution = batch.Institution;
+            var check = institution == BatchInstitution.Congress
+                ? $"{Command} {CheckOrder} {batch.LegislatureNumber} {institution.IdName} AAAA-MM-DD"
+                : $"{Command} {CheckOrder} {institution.Slug} {batch.LegislatureNumber} {institution.IdName} AAAA-MM-DD";
             Console.WriteLine(
-                $"  Las altas son borradores, con su ficha del Congreso como fuente. La API no publica a nadie con un cargo importado hasta que alguien abre su ficha, la compara con lo importado y lo registra: {Command} {CheckOrder} {batch.LegislatureNumber} codParlamentario AAAA-MM-DD. Antes de publicar a la primera, queda por decidir cómo muestra la web la fecha de última actualización que pide el aviso legal del Congreso («Pendiente» en docs/decisiones.md).");
+                $"  Las altas son borradores, con su ficha ({institution.Name}) como fuente. La API no publica a nadie con un cargo importado hasta que alguien abre su ficha, la compara con lo importado y lo registra: {check}.");
         }
 
         return run.ExitCode;
@@ -319,10 +340,12 @@ public static class ImportDeputiesCommand
         var legislature = plan.Legislature;
         if (toImport.Count > 0 && institution is null)
         {
+            // Solo llega aquí una institución que el importador puede dar de alta: las que se
+            // registran con su fuente las rechaza antes el plan.
             institution = new Institution
             {
-                Slug = BatchPlan.InstitutionSlug, Name = CongressBatch.InstitutionName, ShortName = "Congreso",
-                Scope = InstitutionScope.State,
+                Slug = batch.Institution.Slug, Name = batch.Institution.Name, ShortName = batch.Institution.ShortName,
+                Scope = batch.Institution.Scope,
             };
             db.Institutions.Add(institution);
             created.Institution = true;
@@ -357,7 +380,7 @@ public static class ImportDeputiesCommand
             {
                 var personId = decisions[deputy.ExternalId].DecisionPersonId;
                 existing = await db.People.SingleOrDefaultAsync(p => p.Id == personId);
-                var problem = await SamePersonProblemAsync(db, existing, existing?.Slug ?? $"n.º {personId}", deputy.FullName, batch.LegislatureNumber);
+                var problem = await SamePersonProblemAsync(db, existing, existing?.Slug ?? $"n.º {personId}", deputy.FullName, batch.LegislatureNumber, batch.Institution.Slug);
                 if (problem is null && !linked.Add(existing!.Id))
                 {
                     problem = $"otra fila retenida ya es «{existing.Slug}».";
@@ -365,7 +388,7 @@ public static class ImportDeputiesCommand
 
                 if (problem is not null)
                 {
-                    return $"la decisión sobre el codParlamentario {deputy.ExternalId} ya no vale: {problem} Haz otra vista previa.";
+                    return $"la decisión sobre el {batch.Institution.IdName} {deputy.ExternalId} ya no vale: {problem} Haz otra vista previa.";
                 }
 
                 // Se cambia su versión (UpdatedAt, el control de concurrencia): si el panel la
@@ -375,14 +398,14 @@ public static class ImportDeputiesCommand
             }
 
             // La ficha del diputado: la fuente de su nombre (si es nuevo), de su cargo y de su grupo,
-            // con la última actualización del fichero del que sale la fila (D-28).
+            // con la última actualización de lo que se reutiliza, si consta (D-28).
             var source = new Source
             {
-                Url = batch.ProfileUrl(deputy.ExternalId),
-                Title = batch.ProfileTitle(deputy.FullName),
-                Publisher = CongressBatch.InstitutionName,
+                Url = deputy.ProfileUrl,
+                Title = deputy.ProfileTitle,
+                Publisher = batch.Institution.Name,
                 AccessedOn = batch.AccessedOn,
-                LastUpdatedOn = deputy.FileUpdatedOn,
+                LastUpdatedOn = deputy.SourceUpdatedOn,
             };
             var person = existing ?? new Person
             {
@@ -401,10 +424,11 @@ public static class ImportDeputiesCommand
                 Person = person,
                 Legislature = legislature!,
                 Title = deputy.Title,
-                StartsOn = deputy.FullStatusOn,
+                StartsOn = deputy.StartsOn,
                 EndsOn = deputy.LeftOn,
                 ExternalId = deputy.ExternalId,
                 ElectoralList = deputy.ElectoralList,
+                Reference = deputy.Reference,
                 Source = source,
             });
 
@@ -487,19 +511,22 @@ public static class ImportDeputiesCommand
 
     // ---- Comprobación de la ficha ----------------------------------------------------------
 
-    private static async Task<int> CheckAsync(MuninDbContext db, int legislatureNumber, string externalId, string? dateText)
+    private static async Task<int> CheckAsync(
+        MuninDbContext db, string institutionSlug, int legislatureNumber, string externalId, string? dateText)
     {
-        var legislatureName = CongressBatch.LegislatureNameOf(legislatureNumber);
+        var legislatureName = DeputyBatch.LegislatureNameOf(legislatureNumber);
+        var idName = IdNameOf(institutionSlug);
         var position = await db.Positions
             .Include(p => p.Person)
             .Include(p => p.Source)
             .SingleOrDefaultAsync(p => p.ExternalId == externalId
                 && p.Legislature.Name == legislatureName
-                && p.Legislature.Institution.Slug == BatchPlan.InstitutionSlug);
+                && p.Legislature.Institution.Slug == institutionSlug);
         if (position is null)
         {
             return await RefuseCheckAsync(
-                db, legislatureNumber, externalId, dateText, $"no hay ningún cargo importado con el codParlamentario {externalId} en la {legislatureName} del Congreso.");
+                db, institutionSlug, legislatureNumber, externalId, dateText,
+                $"no hay ningún cargo importado con el {idName} {externalId} en la {legislatureName} de «{institutionSlug}».");
         }
 
         var memberships = await db.Memberships
@@ -515,6 +542,7 @@ public static class ImportDeputiesCommand
         var latest = await db.ImportRunItems
             .Where(i => i.ExternalId == externalId
                 && i.Run.Action == ImportAction.Preview
+                && i.Run.InstitutionSlug == institutionSlug
                 && i.Run.LegislatureNumber == legislatureNumber)
             .OrderByDescending(i => i.RunId)
             .Select(i => new { i.RunId, i.Outcome, i.Detail })
@@ -529,6 +557,11 @@ public static class ImportDeputiesCommand
         Console.WriteLine($"  Nombre: {position.Person.FullName}");
         Console.WriteLine($"  Cargo: {position.Title}. Periodo: {Period(position.StartsOn, position.EndsOn)}");
         Console.WriteLine($"  Formación electoral: {position.ElectoralList ?? NoData}");
+        if (position.Reference is { } reference)
+        {
+            Console.WriteLine($"  Dónde lo dice: {reference}");
+        }
+
         var groups = memberships.Where(m => m.SourceId == position.SourceId && m.ParliamentaryGroup is not null).ToList();
         if (groups.Count == 0)
         {
@@ -541,8 +574,8 @@ public static class ImportDeputiesCommand
         }
 
         Console.WriteLine(
-            $"Fuente consultada el {CongressBatch.Show(position.Source.AccessedOn)}; "
-            + (position.CheckedOn is { } checkedOn ? $"ficha comprobada por última vez el {CongressBatch.Show(checkedOn)}." : "ficha sin comprobar."));
+            $"Fuente consultada el {DeputyBatch.Show(position.Source.AccessedOn)}; "
+            + (position.CheckedOn is { } checkedOn ? $"ficha comprobada por última vez el {DeputyBatch.Show(checkedOn)}." : "ficha sin comprobar."));
 
         if (problems.Count > 0)
         {
@@ -554,12 +587,13 @@ public static class ImportDeputiesCommand
 
             return dateText is null
                 ? 1
-                : await RefuseAsync(db, CheckRun(legislatureNumber), $"codParlamentario {externalId}, {dateText}: {string.Join(" ", problems)}", CheckRefused, echoReason: false);
+                : await RefuseAsync(db, CheckRun(institutionSlug, legislatureNumber), $"{idName} {externalId}, {dateText}: {string.Join(" ", problems)}", CheckRefused, echoReason: false);
         }
 
         if (dateText is null)
         {
-            Console.WriteLine($"Si todo coincide con la ficha: {Command} {CheckOrder} {legislatureNumber} {externalId} AAAA-MM-DD (el día en que la abriste). Si no coincide, no registres nada.");
+            var order = institutionSlug == Congress ? $"{legislatureNumber}" : $"{institutionSlug} {legislatureNumber}";
+            Console.WriteLine($"Si todo coincide con la ficha: {Command} {CheckOrder} {order} {externalId} AAAA-MM-DD (el día en que la abriste). Si no coincide, no registres nada.");
             return 0;
         }
 
@@ -569,10 +603,11 @@ public static class ImportDeputiesCommand
         {
             return await RefuseCheckAsync(
                 db,
+                institutionSlug,
                 legislatureNumber,
                 externalId,
                 dateText,
-                $"la fecha tiene que ser el día en que abriste la ficha (AAAA-MM-DD), no posterior a hoy ni anterior a la consulta que ya consta ({CongressBatch.Show(position.Source.AccessedOn)}).");
+                $"la fecha tiene que ser el día en que abriste la ficha (AAAA-MM-DD), no posterior a hoy ni anterior a la consulta que ya consta ({DeputyBatch.Show(position.Source.AccessedOn)}).");
         }
 
         var before = position.Source.AccessedOn;
@@ -583,15 +618,15 @@ public static class ImportDeputiesCommand
         // de la ficha puede ser la de su nombre, y un formulario del panel abierto antes la enviaría
         // con la fecha antigua. Así el panel avisa de que ha cambiado y pide volver a abrirla.
         db.Entry(position.Person).Property(p => p.UpdatedAt).IsModified = true;
-        var run = CheckRun(legislatureNumber);
+        var run = CheckRun(institutionSlug, legislatureNumber);
         run.AccessedOn = date;
         run.Items.Add(new ImportRunItem
         {
-            Origin = $"ficha del Congreso, {legislatureName}",
+            Origin = $"ficha de {position.Source.Publisher}, {legislatureName}",
             ExternalId = externalId,
             Name = position.Person.FullName,
             Outcome = ImportOutcome.Checked,
-            Detail = $"{position.Source.Url}: consultada el {CongressBatch.Show(date)}; antes constaba el {CongressBatch.Show(before)}.",
+            Detail = $"{position.Source.Url}: consultada el {DeputyBatch.Show(date)}; antes constaba el {DeputyBatch.Show(before)}.",
             PersonId = position.PersonId,
         });
         db.ImportRuns.Add(run);
@@ -603,12 +638,12 @@ public static class ImportDeputiesCommand
         {
             db.ChangeTracker.Clear();
             return await RefuseCheckAsync(
-                db, legislatureNumber, externalId, dateText, "la persona ha cambiado en el panel mientras se registraba. Vuelve a ejecutar la orden.");
+                db, institutionSlug, legislatureNumber, externalId, dateText, "la persona ha cambiado en el panel mientras se registraba. Vuelve a ejecutar la orden.");
         }
 
         Console.WriteLine(
-            $"Comprobación n.º {run.Id} registrada: la ficha de {position.Person.FullName} se consultó el {CongressBatch.Show(date)}. "
-            + $"Esa es ahora la fecha de consulta de su fuente, que acredita su cargo y su grupo"
+            $"Comprobación n.º {run.Id} registrada: la ficha de {position.Person.FullName} se consultó el {DeputyBatch.Show(date)}. "
+            + $"Esa es ahora la fecha de consulta de su fuente, que acredita su cargo{(groups.Count > 0 ? " y su grupo" : "")}"
             + (position.Person.SourceId == position.SourceId ? " y también su nombre." : ".")
             + (position.Person.Status == PublicationStatus.Published ? " Está publicada: la nueva fecha ya se ve en la web." : ""));
         return 0;
@@ -620,16 +655,22 @@ public static class ImportDeputiesCommand
 
     private const string CheckRefused = "No se ha registrado la comprobación";
 
-    private static ImportRun CheckRun(int legislatureNumber) => new() { Action = ImportAction.Check, LegislatureNumber = legislatureNumber };
+    private static ImportRun CheckRun(string institutionSlug, int legislatureNumber) => new()
+    {
+        Action = ImportAction.Check,
+        InstitutionSlug = institutionSlug.Length <= 120 ? institutionSlug : institutionSlug[..120],
+        LegislatureNumber = legislatureNumber,
+    };
 
     /// <summary>
     /// Por qué no se registra una comprobación. Con fecha, era un intento de registrarla y queda en
     /// el registro; sin fecha, solo se consultaba, y no queda.
     /// </summary>
-    private static async Task<int> RefuseCheckAsync(MuninDbContext db, int legislatureNumber, string externalId, string? dateText, string reason) =>
+    private static async Task<int> RefuseCheckAsync(
+        MuninDbContext db, string institutionSlug, int legislatureNumber, string externalId, string? dateText, string reason) =>
         dateText is null
             ? Fail($"No se puede comprobar: {reason}")
-            : await RefuseAsync(db, CheckRun(legislatureNumber), $"codParlamentario {externalId}, {dateText}: {reason}", CheckRefused);
+            : await RefuseAsync(db, CheckRun(institutionSlug, legislatureNumber), $"{IdNameOf(institutionSlug)} {externalId}, {dateText}: {reason}", CheckRefused);
 
     /// <summary>
     /// Lo que impide dar por revisado un cargo importado (D-18): una fuente que también citan otros
@@ -689,9 +730,9 @@ public static class ImportDeputiesCommand
 
     private static string Period(DateOnly? startsOn, DateOnly? endsOn) => (startsOn, endsOn) switch
     {
-        ({ } start, { } end) => $"Del {CongressBatch.Show(start)} al {CongressBatch.Show(end)}",
-        ({ } start, null) => $"Desde el {CongressBatch.Show(start)}, sin fecha de fin publicada",
-        (null, { } end) => $"Hasta el {CongressBatch.Show(end)}, sin fecha de inicio publicada",
+        ({ } start, { } end) => $"Del {DeputyBatch.Show(start)} al {DeputyBatch.Show(end)}",
+        ({ } start, null) => $"Desde el {DeputyBatch.Show(start)}, sin fecha de fin publicada",
+        (null, { } end) => $"Hasta el {DeputyBatch.Show(end)}, sin fecha de inicio publicada",
         _ => NoData,
     };
 
@@ -707,9 +748,9 @@ public static class ImportDeputiesCommand
     }
 
     /// <summary>Lee el lote y lo describe. Si no se puede leer, lo registra y devuelve null.</summary>
-    private static async Task<CongressBatch?> ReadBatchAsync(MuninDbContext db, ImportAction action, string folder, int? previewId)
+    private static async Task<DeputyBatch?> ReadBatchAsync(MuninDbContext db, ImportAction action, string folder, int? previewId)
     {
-        var (batch, errors) = await CongressBatch.ReadAsync(folder, Dates.MadridToday());
+        var (batch, errors) = await DeputyBatch.ReadAsync(folder, Dates.MadridToday());
         if (batch is null)
         {
             var run = NewRun(action, folder, null, previewId);
@@ -728,10 +769,10 @@ public static class ImportDeputiesCommand
         }
 
         Console.WriteLine(
-            $"Lote de «{folder}»: {CongressBatch.InstitutionName}, {batch.LegislatureName}, consultado el {CongressBatch.Show(batch.AccessedOn)}.");
+            $"Lote de «{folder}»: {batch.Institution.Name}, {batch.LegislatureName}, consultado el {DeputyBatch.Show(batch.AccessedOn)}.");
         foreach (var file in batch.Files)
         {
-            var updated = file.UpdatedOn is { } day ? $", actualizado el {CongressBatch.Show(day)}" : "";
+            var updated = file.UpdatedOn is { } day ? $", actualizado el {DeputyBatch.Show(day)}" : "";
             Console.WriteLine($"  {file.Path}: {file.Rows} filas{updated} ({file.Url}).");
         }
 
@@ -793,7 +834,7 @@ public static class ImportDeputiesCommand
     /// el mismo nombre, está publicada o ya tiene un cargo importado en la legislatura.
     /// </summary>
     private static async Task<string?> SamePersonProblemAsync(
-        MuninDbContext db, Person? person, string slug, string name, int? legislatureNumber)
+        MuninDbContext db, Person? person, string slug, string name, int? legislatureNumber, string? institutionSlug)
     {
         if (person is null)
         {
@@ -817,23 +858,24 @@ public static class ImportDeputiesCommand
         // Su cargo y su grupo se verían en la web antes de comprobar la ficha.
         if (person.Status != PublicationStatus.Draft)
         {
-            return $"«{person.Slug}» ya está publicada, y el cargo y el grupo se verían en la web antes de comprobar la ficha. Deja la fila sin decidir: se queda sin importar.";
+            return $"«{person.Slug}» ya está publicada, y lo importado se vería en la web antes de comprobar la ficha. Deja la fila sin decidir: se queda sin importar.";
         }
 
-        var legislatureName = legislatureNumber is { } number ? CongressBatch.LegislatureNameOf(number) : null;
+        var legislatureName = legislatureNumber is { } number ? DeputyBatch.LegislatureNameOf(number) : null;
         var alreadyImported = await db.Positions.AnyAsync(p => p.PersonId == person.Id
             && p.ExternalId != null
             && p.Legislature.Name == legislatureName
-            && p.Legislature.Institution.Slug == BatchPlan.InstitutionSlug);
+            && p.Legislature.Institution.Slug == institutionSlug);
         return alreadyImported
-            ? $"«{person.Slug}» ya tiene un cargo importado en la {legislatureName}, con otro codParlamentario."
+            ? $"«{person.Slug}» ya tiene un cargo importado en la {legislatureName}, con otro {IdNameOf(institutionSlug)}."
             : null;
     }
 
-    private static ImportRun NewRun(ImportAction action, string folder, CongressBatch? batch, int? previewId) => new()
+    private static ImportRun NewRun(ImportAction action, string folder, DeputyBatch? batch, int? previewId) => new()
     {
         Action = action,
         Folder = folder.Length <= 500 ? folder : folder[..500],
+        InstitutionSlug = batch?.Institution.Slug,
         LegislatureNumber = batch?.LegislatureNumber,
         AccessedOn = batch?.AccessedOn,
         BatchHash = batch?.Hash,
@@ -858,11 +900,13 @@ public static class ImportDeputiesCommand
             || (r.Outcome == ImportOutcome.Held && !decidedIds.Contains(r.ExternalId!)));
     }
 
-    private static void PrintPlan(IEnumerable<PlannedRow> rows, bool applied) =>
-        PrintPlan(rows.Select(r => (r.Origin, r.ExternalId, r.Name, r.Outcome, r.Detail)), applied);
+    private static void PrintPlan(IEnumerable<PlannedRow> rows, string idName, bool applied) =>
+        PrintPlan(rows.Select(r => (r.Origin, r.ExternalId, r.Name, r.Outcome, r.Detail)), idName, applied);
 
     private static void PrintPlan(
-        IEnumerable<(string Origin, string? ExternalId, string? Name, ImportOutcome Outcome, string? Detail)> rows, bool applied)
+        IEnumerable<(string Origin, string? ExternalId, string? Name, ImportOutcome Outcome, string? Detail)> rows,
+        string idName,
+        bool applied)
     {
         var byOutcome = rows.ToLookup(r => r.Outcome);
         var sections = new (ImportOutcome Outcome, string Title, char Mark, bool Detailed)[]
@@ -890,7 +934,7 @@ public static class ImportDeputiesCommand
 
             foreach (var row in list)
             {
-                var who = row.Name is null ? "" : row.ExternalId is null ? $" ({row.Name})" : $" ({row.Name}, codParlamentario {row.ExternalId})";
+                var who = row.Name is null ? "" : row.ExternalId is null ? $" ({row.Name})" : $" ({row.Name}, {idName} {row.ExternalId})";
                 Console.WriteLine($"  {mark} {row.Origin}{who}{(row.Detail is null ? "." : $": {row.Detail}")}");
             }
         }

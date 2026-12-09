@@ -126,6 +126,10 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<string>("InstitutionSlug")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
                     b.Property<int?>("LegislatureNumber")
                         .HasColumnType("int");
 

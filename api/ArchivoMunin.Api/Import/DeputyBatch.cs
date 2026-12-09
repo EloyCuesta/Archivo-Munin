@@ -8,45 +8,66 @@ using System.Text.Json.Serialization;
 namespace ArchivoMunin.Api.Import;
 
 /// <summary>
-/// Un diputado o una diputada del lote, ya comprobado: lo que se importa de una fila de los
-/// ficheros abiertos del Congreso, con el <c>codParlamentario</c> que le da el buscador (D-26).
-/// <paramref name="FileUpdatedOn"/> es el día de la última actualización del fichero del que sale
-/// la fila (D-28).
+/// Un diputado o una diputada del lote, ya comprobado: lo que se importa de una fila. En el
+/// Congreso, de los ficheros abiertos, con el <c>codParlamentario</c> que le da el buscador (D-26);
+/// en el Parlamento de Cantabria, del directorio de la legislatura, con el enlace de su ficha
+/// (D-34). <paramref name="Title"/> es el cargo como lo nombra la fuente («Diputada por Madrid»,
+/// «Diputada»); <paramref name="ProfileUrl"/> y <paramref name="ProfileTitle"/>, la ficha que se
+/// cita como fuente; <paramref name="SourceUpdatedOn"/>, la última actualización de lo que se
+/// reutiliza, si la fuente la da (D-28); <paramref name="Reference"/>, dónde dice la ficha lo
+/// importado, si el lote lo anota.
 /// </summary>
-internal sealed record CongressDeputy(
+internal sealed record BatchDeputy(
     string Origin,
     string ExternalId,
     string FullName,
-    bool IsWoman,
-    string Constituency,
+    string Title,
     string? ElectoralList,
-    DateOnly FullStatusOn,
+    DateOnly? StartsOn,
     DateOnly? LeftOn,
     string? Group,
     DateOnly? GroupStartsOn,
     DateOnly? GroupEndsOn,
-    DateOnly FileUpdatedOn)
-{
-    /// <summary>El cargo como lo nombra su ficha: «Diputada por Madrid».</summary>
-    public string Title => $"{(IsWoman ? "Diputada" : "Diputado")} por {Constituency}";
-}
+    string ProfileUrl,
+    string ProfileTitle,
+    DateOnly? SourceUpdatedOn,
+    string? Reference);
 
 /// <summary>Una fila que no se importa: dónde está, su nombre si se pudo leer y cada problema.</summary>
 internal sealed record RejectedRow(string Origin, string? Name, IReadOnlyList<string> Problems);
 
 /// <summary>
 /// Un fichero del lote: su tipo, su nombre en la carpeta, su URL oficial, cuántas filas trae y el
-/// día de su última actualización, que el buscador no da.
+/// día de su última actualización, si consta.
 /// </summary>
 internal sealed record BatchFile(string Kind, string Path, string Url, int Rows, DateOnly? UpdatedOn);
 
 /// <summary>
-/// Un lote de diputados del Congreso (D-26): <c>lote.json</c>, que dice de dónde sale cada
-/// fichero, y los tres ficheros oficiales que nombra. Se lee y se comprueba entero antes de
-/// tocar la base: una fila con algún problema no se importa, y un lote que no se puede leer no
-/// importa nada.
+/// La institución de un lote. <paramref name="MustBeRegistered"/>: si tiene que estar ya en la base,
+/// con su legislatura, registradas con su fuente (D-31), o el importador las da de alta.
+/// <paramref name="IdName"/> es cómo llama la fuente al identificador de cada fila.
 /// </summary>
-internal sealed class CongressBatch
+internal sealed record BatchInstitution(
+    string Slug, string Name, string? ShortName, Model.InstitutionScope Scope, bool MustBeRegistered, string IdName)
+{
+    public static readonly BatchInstitution Congress = new(
+        "congreso-de-los-diputados", DeputyBatch.InstitutionName, "Congreso", Model.InstitutionScope.State, false, "codParlamentario");
+
+    public static readonly BatchInstitution Cantabria = new(
+        "parlamento-de-cantabria", "Parlamento de Cantabria", null, Model.InstitutionScope.Regional, true, "ficha");
+
+    /// <summary>Las instituciones que sabe leer el importador, por su enlace.</summary>
+    public static readonly IReadOnlyList<BatchInstitution> Known = [Congress, Cantabria];
+}
+
+/// <summary>
+/// Un lote de diputados (D-26): <c>lote.json</c>, que dice de dónde sale cada fichero, y los
+/// ficheros que nombra. Del Congreso, los tres ficheros oficiales; del Parlamento de Cantabria, la
+/// relación del directorio de la legislatura (D-34). Se lee y se comprueba entero antes de tocar
+/// la base: una fila con algún problema no se importa, y un lote que no se puede leer no importa
+/// nada.
+/// </summary>
+internal sealed partial class DeputyBatch
 {
     public const string ManifestName = "lote.json";
     public const string InstitutionName = "Congreso de los Diputados";
@@ -80,6 +101,8 @@ internal sealed class CongressBatch
 
     private static readonly JsonSerializerOptions OfficialOptions = new();
 
+    public required BatchInstitution Institution { get; init; }
+
     public required int LegislatureNumber { get; init; }
 
     public required DateOnly LegislatureStartsOn { get; init; }
@@ -89,21 +112,18 @@ internal sealed class CongressBatch
 
     public required IReadOnlyList<BatchFile> Files { get; init; }
 
-    public required IReadOnlyList<CongressDeputy> Deputies { get; init; }
+    public required IReadOnlyList<BatchDeputy> Deputies { get; init; }
 
     public required IReadOnlyList<RejectedRow> Rejected { get; init; }
 
-    /// <summary>Filas del buscador que no casan con ninguna de los ficheros.</summary>
-    public required int UnmatchedSearchRows { get; init; }
+    /// <summary>Filas del buscador del Congreso que no casan con ninguna de los ficheros.</summary>
+    public int UnmatchedSearchRows { get; init; }
 
     /// <summary>
-    /// SHA-256 de <c>lote.json</c> y de los tres ficheros, en ese orden y en hexadecimal: el mismo
-    /// lote da siempre el mismo, y cualquier cambio en un fichero da otro (D-27).
+    /// SHA-256 de <c>lote.json</c> y de los ficheros, en ese orden y en hexadecimal: el mismo lote
+    /// da siempre el mismo, y cualquier cambio en un fichero da otro (D-27).
     /// </summary>
     public required string Hash { get; init; }
-
-    /// <summary>La legislatura en números romanos, como la escribe el Congreso: «XV».</summary>
-    public string LegislatureNumeral => Roman(LegislatureNumber);
 
     /// <summary>Su nombre en la base: «XV legislatura».</summary>
     public string LegislatureName => LegislatureNameOf(LegislatureNumber);
@@ -112,18 +132,51 @@ internal sealed class CongressBatch
     public static string LegislatureNameOf(int number) => $"{Roman(number)} legislatura";
 
     /// <summary>La ficha del diputado en la web del Congreso: la fuente que se cita de cada uno.</summary>
-    public string ProfileUrl(string externalId) =>
+    private static string CongressProfileUrl(string externalId, int legislatureNumber) =>
         "https://www.congreso.es/es/busqueda-de-diputados?p_p_id=diputadomodule&p_p_lifecycle=0&p_p_state=normal"
-        + $"&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario={externalId}&idLegislatura={LegislatureNumeral}";
+        + $"&p_p_mode=view&_diputadomodule_mostrarFicha=true&codParlamentario={externalId}&idLegislatura={Roman(legislatureNumber)}";
 
     /// <summary>Un título con la forma del de esa ficha en el navegador (comprobado en tres fichas).</summary>
-    public string ProfileTitle(string fullName) => $"{fullName} - {LegislatureNumeral} Legislatura - {InstitutionName}";
+    private static string CongressProfileTitle(string fullName, int legislatureNumber) =>
+        $"{fullName} - {Roman(legislatureNumber)} Legislatura - {InstitutionName}";
 
     /// <summary>
-    /// Lee el lote de la carpeta. Devuelve el lote, con sus filas válidas y las rechazadas, o null
-    /// y los motivos por los que no se puede leer.
+    /// Lee el lote de la carpeta, con el lector de su institución: la que dice «institution» en
+    /// <c>lote.json</c>. Devuelve el lote, con sus filas válidas y las rechazadas, o null y los
+    /// motivos por los que no se puede leer.
     /// </summary>
-    public static async Task<(CongressBatch? Batch, IReadOnlyList<string> Errors)> ReadAsync(string requestedFolder, DateOnly today)
+    public static async Task<(DeputyBatch? Batch, IReadOnlyList<string> Errors)> ReadAsync(string requestedFolder, DateOnly today)
+    {
+        if (FindFolder(requestedFolder) is { } folder
+            && await ManifestInstitutionAsync(Path.Combine(folder, ManifestName)) == BatchInstitution.Cantabria.Slug)
+        {
+            return await ReadCantabriaAsync(folder, today);
+        }
+
+        return await ReadCongressAsync(requestedFolder, today);
+    }
+
+    /// <summary>El texto de «institution» en <c>lote.json</c>, si se puede leer; si no, null.</summary>
+    private static async Task<string?> ManifestInstitutionAsync(string path)
+    {
+        try
+        {
+            await using var stream = File.OpenRead(path);
+            using var document = await JsonDocument.ParseAsync(stream);
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("institution", out var value)
+                && value.ValueKind == JsonValueKind.String
+                    ? value.GetString()
+                    : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Lee un lote del Congreso: <c>lote.json</c> y sus tres ficheros oficiales.</summary>
+    private static async Task<(DeputyBatch? Batch, IReadOnlyList<string> Errors)> ReadCongressAsync(string requestedFolder, DateOnly today)
     {
         // La huella se calcula con los mismos bytes que se leen, no volviendo a abrir los ficheros:
         // así describe exactamente lo que se ha clasificado (D-27).
@@ -148,7 +201,7 @@ internal sealed class CongressBatch
         var errors = new List<string>();
         if (manifest.Institution != InstitutionName)
         {
-            errors.Add($"{ManifestName}: «institution» tiene que ser «{InstitutionName}»: el comando solo sabe leer los ficheros del Congreso.");
+            errors.Add($"{ManifestName}: «institution» tiene que ser «{InstitutionName}», para un lote de ficheros del Congreso, o «{BatchInstitution.Cantabria.Slug}», para uno del directorio del Parlamento de Cantabria.");
         }
 
         var number = manifest.Legislature?.Number;
@@ -263,7 +316,7 @@ internal sealed class CongressBatch
         }
 
         var checker = new RowChecker(legislatureNumber, legislatureStartsOn, accessed, searchKeys.ToLookup(k => k.Key, k => k.Row));
-        var deputies = new List<CongressDeputy>();
+        var deputies = new List<BatchDeputy>();
         var rejected = new List<RejectedRow>();
         foreach (var (file, rows, isLeftFile, updatedOn) in new[]
                  {
@@ -290,7 +343,7 @@ internal sealed class CongressBatch
         // Dos filas con el mismo codParlamentario serían dos cargos con el mismo identificador, y
         // la base guarda uno por legislatura: no entra ninguna. Con el mismo nombre, lo más
         // probable es una persona que se fue y volvió, con una fila por etapa.
-        var repeated = new HashSet<CongressDeputy>();
+        var repeated = new HashSet<BatchDeputy>();
         foreach (var sameId in deputies.GroupBy(d => d.ExternalId).Where(g => g.Count() > 1))
         {
             var sameName = sameId.Select(d => d.FullName).Distinct(StringComparer.Ordinal).Count() == 1;
@@ -306,8 +359,9 @@ internal sealed class CongressBatch
 
         deputies.RemoveAll(repeated.Contains);
 
-        var batch = new CongressBatch
+        var batch = new DeputyBatch
         {
+            Institution = BatchInstitution.Congress,
             LegislatureNumber = legislatureNumber,
             LegislatureStartsOn = legislatureStartsOn,
             AccessedOn = accessed,
@@ -453,7 +507,7 @@ internal sealed class CongressBatch
         /// <paramref name="problems"/>. <paramref name="shownName"/> es su NOMBRE, si se pudo leer.
         /// <paramref name="fileUpdatedOn"/> es la última actualización de su fichero.
         /// </summary>
-        public CongressDeputy? Check(
+        public BatchDeputy? Check(
             OfficialRow? row, string origin, bool isLeftFile, DateOnly fileUpdatedOn, List<string> problems, out string? shownName)
         {
             shownName = null;
@@ -576,19 +630,22 @@ internal sealed class CongressBatch
                 return null;
             }
 
-            return new CongressDeputy(
+            var externalId = id.ToString(CultureInfo.InvariantCulture);
+            return new BatchDeputy(
                 origin,
-                id.ToString(CultureInfo.InvariantCulture),
+                externalId,
                 fullName,
-                match.Gender == 2,
-                constituency,
+                $"{(match.Gender == 2 ? "Diputada" : "Diputado")} por {constituency}",
                 electoralList,
                 startsOn,
                 leftOn,
                 group,
                 groupStartsOn,
                 groupEndsOn,
-                fileUpdatedOn);
+                CongressProfileUrl(externalId, legislatureNumber),
+                CongressProfileTitle(fullName, legislatureNumber),
+                fileUpdatedOn,
+                null);
         }
 
         private void CheckOrder(

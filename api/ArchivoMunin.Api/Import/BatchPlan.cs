@@ -15,7 +15,7 @@ internal sealed record PlannedRow(
     string? Name,
     ImportOutcome Outcome,
     string? Detail,
-    CongressDeputy? Deputy,
+    BatchDeputy? Deputy,
     int? PersonId);
 
 /// <summary>
@@ -25,9 +25,7 @@ internal sealed record PlannedRow(
 /// </summary>
 internal sealed class BatchPlan
 {
-    public const string InstitutionSlug = "congreso-de-los-diputados";
-
-    public required CongressBatch Batch { get; init; }
+    public required DeputyBatch Batch { get; init; }
 
     /// <summary>La institución del lote, si ya está en la base.</summary>
     public Institution? Institution { get; init; }
@@ -42,12 +40,13 @@ internal sealed class BatchPlan
 
     public int Count(ImportOutcome outcome) => Rows.Count(r => r.Outcome == outcome);
 
-    public static async Task<BatchPlan> BuildAsync(MuninDbContext db, CongressBatch batch)
+    public static async Task<BatchPlan> BuildAsync(MuninDbContext db, DeputyBatch batch)
     {
-        var institution = await db.Institutions.SingleOrDefaultAsync(i => i.Slug == InstitutionSlug);
+        var slug = batch.Institution.Slug;
+        var institution = await db.Institutions.SingleOrDefaultAsync(i => i.Slug == slug);
         if (institution is { IsDemo: true })
         {
-            return Failed(batch, $"la institución «{InstitutionSlug}» de la base es de demostración.");
+            return Failed(batch, $"la institución «{slug}» de la base es de demostración.");
         }
 
         var legislature = institution is null
@@ -57,9 +56,18 @@ internal sealed class BatchPlan
         {
             return Failed(
                 batch,
-                $"la {legislature.Name} ya está en la base con inicio el {CongressBatch.Show(legislature.StartsOn)}"
+                $"la {legislature.Name} ya está en la base con inicio el {DeputyBatch.Show(legislature.StartsOn)}"
                 + $"{(legislature.IsDemo ? ", como dato de demostración" : "")}, y el lote dice "
-                + $"{CongressBatch.Show(batch.LegislatureStartsOn)}. Revisa cuál es el correcto.");
+                + $"{DeputyBatch.Show(batch.LegislatureStartsOn)}. Revisa cuál es el correcto.");
+        }
+
+        // Una institución que se registra con su fuente (D-31) no la da de alta el importador.
+        if (batch.Institution.MustBeRegistered && legislature is null)
+        {
+            return Failed(
+                batch,
+                $"la {batch.LegislatureName} de «{slug}» aún no está en la base. Regístrala antes, con su fuente: "
+                + "dotnet run --project api/ArchivoMunin.Api -- registrar-institucion aplicar carpeta (docs/instituciones.md).");
         }
 
         // Lo importado en la legislatura, con su persona, y las pertenencias a sus grupos.
@@ -68,7 +76,7 @@ internal sealed class BatchPlan
             : await db.Positions
                 .Where(p => p.LegislatureId == legislature.Id && p.ExternalId != null)
                 .Select(p => new ImportedPosition(
-                    p.ExternalId!, p.PersonId, p.Person.FullName, p.Title, p.StartsOn, p.EndsOn, p.ElectoralList, p.SourceId))
+                    p.ExternalId!, p.PersonId, p.Person.FullName, p.Title, p.StartsOn, p.EndsOn, p.ElectoralList, p.Reference, p.SourceId))
                 .ToListAsync();
         var groupMemberships = legislature is null
             ? []
@@ -139,7 +147,7 @@ internal sealed class BatchPlan
             }
             else if (newNames.Contains(nameKey))
             {
-                rows.Add(Row(deputy, ImportOutcome.Held, "otra fila nueva del lote, con otro codParlamentario, tiene el mismo nombre.", null));
+                rows.Add(Row(deputy, ImportOutcome.Held, $"otra fila nueva del lote, con otro {batch.Institution.IdName}, tiene el mismo nombre.", null));
             }
             else
             {
@@ -159,21 +167,22 @@ internal sealed class BatchPlan
 
     private const string NameField = "nombre";
 
-    private static BatchPlan Failed(CongressBatch batch, string error) => new() { Batch = batch, Error = error, Rows = [] };
+    private static BatchPlan Failed(DeputyBatch batch, string error) => new() { Batch = batch, Error = error, Rows = [] };
 
-    private static PlannedRow Row(CongressDeputy deputy, ImportOutcome outcome, string? detail, int? personId) =>
+    private static PlannedRow Row(BatchDeputy deputy, ImportOutcome outcome, string? detail, int? personId) =>
         new(deputy.Origin, deputy.ExternalId, deputy.FullName, outcome, detail, deputy, personId);
 
     /// <summary>Lo que la base dice distinto que el lote de un diputado ya importado.</summary>
     private static List<Difference> Compare(
-        CongressDeputy deputy, ImportedPosition position, IReadOnlyList<GroupMembership> groupMemberships)
+        BatchDeputy deputy, ImportedPosition position, IReadOnlyList<GroupMembership> groupMemberships)
     {
         var found = new List<Difference>();
         Add(found, NameField, position.FullName, deputy.FullName);
         Add(found, "cargo", position.Title, deputy.Title);
         Add(found, "formación electoral", position.ElectoralList, deputy.ElectoralList);
-        Add(found, "inicio del cargo", ShowDate(position.StartsOn), ShowDate(deputy.FullStatusOn));
+        Add(found, "inicio del cargo", ShowDate(position.StartsOn), ShowDate(deputy.StartsOn));
         Add(found, "fin del cargo", ShowDate(position.EndsOn), ShowDate(deputy.LeftOn));
+        Add(found, "referencia", position.Reference, deputy.Reference);
 
         // El grupo que se importó con este cargo: el de la persona con la misma fuente.
         var memberships = groupMemberships
@@ -210,7 +219,7 @@ internal sealed class BatchPlan
         }
     }
 
-    private static string ShowDate(DateOnly? date) => date is { } value ? CongressBatch.Show(value) : "sin fecha";
+    private static string ShowDate(DateOnly? date) => date is { } value ? DeputyBatch.Show(value) : "sin fecha";
 
     private static string Describe(IEnumerable<Difference> found, bool renamedInPanel) =>
         string.Join("; ", found.Select(d =>
@@ -233,7 +242,7 @@ internal sealed class BatchPlan
 
     private sealed record ImportedPosition(
         string ExternalId, int PersonId, string FullName, string Title, DateOnly? StartsOn, DateOnly? EndsOn,
-        string? ElectoralList, int SourceId);
+        string? ElectoralList, string? Reference, int SourceId);
 
     private sealed record GroupMembership(int PersonId, int SourceId, string GroupName, DateOnly? StartsOn, DateOnly? EndsOn);
 
