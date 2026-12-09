@@ -3,13 +3,13 @@ import Form from "next/form";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ApiUnavailable } from "@/app/_components/api-unavailable";
+import { ResultsHeading } from "@/app/_components/results-heading";
 import shell from "@/app/_components/public-page.module.css";
 import { StatementItem, StatementList } from "@/app/_components/statement";
 import { listParties } from "@/lib/parties";
 import { listPeople } from "@/lib/people";
 import { searchStatements, type SearchOutcome, type StatementFilters } from "@/lib/statements";
 import { listTopics } from "@/lib/topics";
-import { ResultsHeading } from "./results-heading";
 import styles from "./search.module.css";
 
 export const metadata: Metadata = {

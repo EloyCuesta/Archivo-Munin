@@ -70,7 +70,7 @@ La beta empieza con 13 perfiles de la XV legislatura del Congreso y 26 citas suy
 Cobertura: cuatro citas de cada uno de los cuatro grupos mayores (dos por perfil) y dos de cada uno de los otros cinco. Las citas, su comprobación y lo que queda por contrastar están en [datos/congreso/xv/citas-piloto](../datos/congreso/xv/citas-piloto/LEEME.md). Entran como borradores: cada una se contrasta con el diario antes de publicarla en el panel. La web enlazará este criterio desde el directorio con la metodología (T24).
 
 ## Estados de un dato
-Valen para las declaraciones y, desde T08, para las personas y los partidos, salvo «Retirado», que por ahora solo tienen las citas (D-25). Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador.
+Valen para las declaraciones y, desde T08, para las personas y los partidos, salvo «Retirado», que por ahora solo tienen las citas (D-25). Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador. El partido en borrador de la lista de un grupo tampoco se nombra, pero la cámara dice que consta uno con «Pendiente de revisar» (D-33).
 
 | Estado | Se ve en la web | Cuándo |
 | --- | --- | --- |

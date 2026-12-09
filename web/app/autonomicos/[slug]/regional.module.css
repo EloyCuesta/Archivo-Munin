@@ -1,0 +1,21 @@
+/* La cámara autonómica: los grupos por legislatura. Solo tokens de tokens.css (docs/diseno.md). */
+
+/* Cada legislatura, con su título y su lista de grupos. */
+.legislature + .legislature {
+  margin-top: var(--space-6);
+}
+
+.legislature h3 {
+  margin-bottom: var(--space-1);
+}
+
+.legislature > p {
+  margin-top: 0;
+}
+
+/* El enlace a «Parlamentos autonómicos» sobre el título, con altura para tocarlo. */
+.up {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-touch);
+}

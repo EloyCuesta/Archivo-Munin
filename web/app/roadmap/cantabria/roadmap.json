@@ -19,8 +19,8 @@
         {
           "id": "CAN03",
           "title": "Abrir el apartado de Cantabria",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-09"
         }
       ]
     },

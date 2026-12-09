@@ -440,6 +440,19 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Los grupos del Congreso siguen sin periodo, fuente ni partido.
   - El cuerpo del escrito del Grupo Popular dice «Grupo Parlamentario Socialista». Se toma el título, que coincide con el sumario y con los miembros, y la referencia lo anota.
 
+## D-33 · El apartado regional: cámaras en `/autonomicos` y el filtro por fecha en Políticos
+
+- **Contexto.** CAN03 pide la entrada regional y el directorio de diputados y grupos, reutilizando fichas y filtros, con navegación desde la portada, sin buscador nuevo ni otro frontend.
+- **Decisión.**
+  - **Rutas.** `/autonomicos` lista las cámaras de ámbito autonómico y `/autonomicos/{slug}` muestra una: la fuente de su nombre, sus diputados (las personas publicadas con un cargo en ella, solo con esos cargos) y sus legislaturas con sus grupos. No es una ruta por comunidad: sirve para cualquier cámara autonómica, también la de demostración. Una institución estatal da 404 ahí.
+  - **API.** `GET /institutions` y `GET /institutions/{slug}`. El partido de la lista de un grupo solo sale si está publicado. Si está en borrador, la web dice «Pendiente de revisar», sin nombrarlo, también junto a los publicados si la lista tiene varios; si no consta ninguno, «Sin dato publicado» (D-24, D-32).
+  - **Ficha estática.** La página de una cámara sigue el patrón de las fichas: un identificador que no existe da un 404 de verdad. Con el filtro por fecha en la misma página no era posible: leer la URL hace la página dinámica y la cabecera, con su `<Suspense>`, ya ha enviado el 200.
+  - **Filtro.** El filtro por cámara y fecha va en el listado de Políticos (`?camara=…&fecha=…`), que ya era dinámico y usa el filtro de `GET /people` de CAN01. La cámara enlaza a él.
+  - **Portada.** Un bloque «Apartados» con Políticos y Parlamentos autonómicos. La cabecera no cambia: un quinto enlace no cabe en una línea a 360 px.
+- **Consecuencias.**
+  - El Parlamento de Cantabria sale con sus grupos y sin diputados hasta CAN04, y sus grupos, sin partido hasta que se publiquen los partidos (D-32).
+  - Los diputados se muestran sin el grupo de cada uno: las pertenencias de la XI llegan con CAN04 y CAN05.
+
 ## Pendiente
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
 - Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.

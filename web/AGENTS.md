@@ -19,10 +19,11 @@ La web pública y el panel privado (D-23) usan Next.js 16 con App Router, TypeSc
 
 - `app/` contiene las rutas, la navegación en `app/layout.tsx` y los componentes compartidos en `app/_components/`. Busca los patrones de citas, fuentes y estados en [Componentes que ya existen](../docs/diseno.md#componentes-que-ya-existen).
 - `lib/` contiene el cliente, los tipos de respuesta y los formatos. `lib/api.ts` resuelve `API_URL` con `apiUrl()`. La configuración local va en `web/.env.local`.
+- `app/autonomicos/` es el apartado regional (CAN03, D-33): el listado de cámaras autonómicas y la ficha de cada una (`app/autonomicos/[slug]/`), con sus diputados y sus grupos por legislatura. Se llega desde la portada. El filtro por cámara y fecha está en el listado de `app/politicos/`.
 - `app/roadmap/` sirve ambos planes con la vista compartida `roadmap-view.tsx`. Sus páginas se generan al compilar con el JSON del commit desplegado. Actualiza el estado desde la raíz con `scripts/roadmap.mjs`.
 - `app/panel/` es el panel privado (D-23), sin indexar y sin enlace desde la navegación pública: «Entrar» en `app/panel/entrar/`, la portada con la sesión y «Cerrar sesión», desde T08 (D-24) `app/panel/partidos/` y `app/panel/personas/` (lista, alta, edición y sus Server Actions) y desde T09 (D-25) `app/panel/citas/` (lista por estado, alta, edición, retirada y sus Server Actions). Sus formularios comparten `app/panel/_components/` (campos, avisos, el formulario de edición de partidos y personas, los campos de una cita, el historial de cambios y `reveal-focus.tsx`, el único componente de cliente) y `app/panel/_lib/` (nombres y límites de los campos en `fields.ts`, textos de los avisos en `notices.ts` y la salida de una acción según la API en `actions.ts`).
 - `proxy.ts` lleva a `/panel/entrar` (307) a quien abre el panel sin la cookie de sesión. Si la sesión vale lo decide la API.
-- `lib/session.ts` (solo en el servidor) lee la sesión, entra, sale y da el token a `lib/panel-api.ts`, que llama a `/panel/*` sin caché y devuelve el resultado o su motivo (`invalid`, `not-found`, `conflict`, `unauthorized`, `unavailable`). `lib/session-cookie.ts` guarda el nombre de la cookie aparte, para que `proxy.ts` no cargue `lib/session.ts`. `lib/directory-cache.ts` es la etiqueta `directorio`, que llevan las funciones con caché de `lib/people.ts` y `lib/parties.ts`.
+- `lib/session.ts` (solo en el servidor) lee la sesión, entra, sale y da el token a `lib/panel-api.ts`, que llama a `/panel/*` sin caché y devuelve el resultado o su motivo (`invalid`, `not-found`, `conflict`, `unauthorized`, `unavailable`). `lib/session-cookie.ts` guarda el nombre de la cookie aparte, para que `proxy.ts` no cargue `lib/session.ts`. `lib/directory-cache.ts` es la etiqueta `directorio`, que llevan las funciones con caché de `lib/people.ts`, `lib/parties.ts` y `lib/institutions.ts`.
 
 ## Datos
 
@@ -59,6 +60,7 @@ Revisa los cambios visibles en escritorio y móvil (desde 360 px), claro y oscur
 
 ## Trampas
 
+- Una página que lee `searchParams` es dinámica y la cabecera, con su `<Suspense>`, ya envía el 200: ahí `notFound()` no da un 404. Por eso la cámara autonómica es una ficha estática y su filtro por fecha está en el listado de políticos (D-33).
 - Next.js conserva páginas visitadas ocultas en el DOM. En Playwright usa selectores por rol, como `getByRole("main")`, para seleccionar la página visible.
 - En el prerenderizado de rutas conocidas, un `fetch` sin caché se rechaza al acabar la pasada. Si el `catch` lo captura aparece un falso «La API no responde». Llama a `connection()` antes del `fetch`.
 - Si la respuesta de una página ya empezó, `redirect()` puede llegar como 200 y depender del JavaScript del navegador. Si debe funcionar sin JavaScript, redirige antes de servir la página.

@@ -152,3 +152,29 @@ export async function getPerson(slug: string): Promise<PublicPerson | null> {
   }
   return (await response.json()) as PublicPerson;
 }
+
+/** Los filtros del listado de personas: la cámara (su identificador) y un día AAAA-MM-DD. */
+export type PeopleFilters = { institution: string; on: string };
+
+/**
+ * Las personas con un cargo en esa institución o que cubre ese día (GET /people con
+ * `institution` y `on`, CAN01). Sin caché: depende de la URL. "invalid" si la API rechaza un
+ * filtro; si falla, lanza un error.
+ */
+export async function filterPeople(filters: PeopleFilters): Promise<PublicPersonSummary[] | "invalid"> {
+  const query = new URLSearchParams();
+  if (filters.institution) {
+    query.set("institution", filters.institution);
+  }
+  if (filters.on) {
+    query.set("on", filters.on);
+  }
+  const response = await fetch(apiUrl(`/people?${query}`), { cache: "no-store", signal: AbortSignal.timeout(5000) });
+  if (response.status === 400) {
+    return "invalid";
+  }
+  if (!response.ok) {
+    throw new Error(`La API respondió ${response.status} al filtrar el listado de personas.`);
+  }
+  return (await response.json()) as PublicPersonSummary[];
+}

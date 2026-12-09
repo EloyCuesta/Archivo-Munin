@@ -181,6 +181,7 @@ publicRoutes.MapPublicPeople();
 publicRoutes.MapPublicParties();
 publicRoutes.MapPublicTopics();
 publicRoutes.MapPublicStatements();
+publicRoutes.MapPublicInstitutions();
 
 // Las del panel: entrar, la sesión y salir, y editar partidos, personas y citas. Exigen
 // sesión por la política por defecto, salvo entrar (D-23).

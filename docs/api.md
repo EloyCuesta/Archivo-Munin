@@ -280,6 +280,63 @@ La ficha pública de un partido publicado, con la fuente de su nombre y sus sigl
 | 200 | El partido existe (puede no tener personas: `people` vacío) |
 | 404 | No existe, está en borrador o el `slug` no es válido |
 
+### `GET /institutions`
+Las instituciones, ordenadas por nombre en el mismo orden alfabético que `GET /people`, con su ámbito (`state`, estatal, o `regional`, autonómica) y su territorio (D-31). Desde CAN03 (D-33).
+
+| Parámetro | Qué filtra |
+| --- | --- |
+| `scope` | `state` o `regional`: solo las de ese ámbito. Vacío, todas |
+
+```json
+[
+  { "slug": "parlamento-de-cantabria", "name": "Parlamento de Cantabria", "shortName": null, "scope": "regional", "territory": "Cantabria", "isDemo": false }
+]
+```
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | Siempre que llegue a la base. Sin instituciones, `[]` |
+| 400 | `scope` no es `state` ni `regional` |
+
+### `GET /institutions/{slug}`
+La ficha pública de una institución (CAN03, D-33): la fuente de su nombre (`source`, `reference`; null en las que no la tienen, como el Congreso), sus legislaturas de la más reciente a la más antigua y, en cada una, sus grupos por nombre con su periodo, su fuente y el partido de su lista (D-32). Solo sale un partido publicado: `unpublishedParties` cuenta los vínculos cuyo partido sigue en borrador, que no salen. Después, las personas publicadas con un cargo en esta institución, por nombre, con esos cargos del inicio más reciente al más antiguo. Ningún cargo de otra institución. El `slug` sigue las mismas reglas que en `GET /people/{slug}`.
+
+```json
+{
+  "slug": "parlamento-autonomico-demo",
+  "name": "Parlamento Autonómico Demo (ficticio)",
+  "shortName": "Parlamento Demo",
+  "scope": "regional",
+  "territory": "Comunidad Demo (ficticia)",
+  "isDemo": true,
+  "source": { "url": "https://example.org/…", "title": "Registro de diputados autonómicos de ejemplo (demo, documento ficticio)", "publisher": null, "publishedOn": null, "accessedOn": "2026-12-09", "lastUpdatedOn": null, "isDemo": true },
+  "reference": "Portada (referencia de ejemplo)",
+  "legislatures": [
+    {
+      "name": "I legislatura autonómica (demo)", "startsOn": "2023-06-01", "endsOn": null, "reference": "…", "isDemo": true, "source": { "…": "…" },
+      "groups": [
+        {
+          "name": "Grupo Autonómico Demo (ficticio)", "shortName": "GAD (demo)", "startsOn": "2023-06-10", "endsOn": null, "reference": "…", "isDemo": true, "source": { "…": "…" },
+          "parties": [ { "party": { "slug": "partido-demo", "name": "Partido Demo (ficticio)", "shortName": "DEMO", "isDemo": true }, "reference": "…", "isDemo": true, "source": { "…": "…" } } ],
+          "unpublishedParties": 0
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "person": { "slug": "persona-demo", "fullName": "Persona Demo (ficticia)", "isDemo": true },
+      "positions": [ { "title": "Diputada autonómica (demo)", "legislature": "I legislatura autonómica (demo)", "startsOn": "2023-06-01", "endsOn": "2024-12-20", "reference": "…", "isDemo": true, "source": { "…": "…" } } ]
+    }
+  ]
+}
+```
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | La institución existe (puede no tener legislaturas, grupos ni personas: listas vacías) |
+| 404 | No existe o el `slug` no es válido |
+
 ### `GET /topics`
 El catálogo de temas con que se etiquetan las declaraciones, por nombre, en el mismo orden alfabético que `GET /people`. No lleva `isDemo` (D-20).
 
@@ -496,6 +553,8 @@ El historial solo se lee en el panel: las rutas públicas dan de él la fecha de
 
 ## Cómo se usa desde la web
 `web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Los de personas y partidos llevan además `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-24). Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar.
+
+`web/lib/institutions.ts` pide las instituciones y la ficha de una cámara igual, con la etiqueta `instituciones` y `directorio` (CAN03). El filtro del listado de políticos (`filterPeople` en `web/lib/people.ts`) llama a `GET /people` con `institution` y `on`, sin caché: los traduce de `camara` y `fecha` en la URL de la web. Un 400, que solo puede deberse a la fecha, se muestra junto al formulario; una cámara que no está en `GET /institutions` no se pregunta a la API.
 
 La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación de filtros se pide en la visita (D-20). Traduce los nombres de la URL de la web (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`) a los de la API. Antes revisa las fechas, para avisar con el nombre del campo («Desde», «Hasta») sin preguntar a la API. Un 400 de la API, que entonces solo puede deberse al texto, se muestra con su `detail` junto al formulario, con el campo «Texto» marcado.
 

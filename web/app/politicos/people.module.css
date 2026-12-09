@@ -1,0 +1,74 @@
+/* El filtro del listado de políticos: como el formulario de la búsqueda. Solo tokens de tokens.css (docs/diseno.md). */
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Los botones ocupan toda la fila. */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.field label {
+  font-weight: var(--weight-semibold);
+}
+
+/* El borde distingue el campo del fondo: necesita 3:1 de contraste (docs/diseno.md). */
+.field input,
+.field select {
+  box-sizing: border-box; /* Chromium da content-box a los campos de fecha: sin esto, desbordan. */
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* Un filtro que no vale: borde más grueso en el color de error; el motivo va en el aviso. */
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.status {
+  margin: 0 0 var(--space-4);
+}
+
+/* Por debajo de 44 rem, una columna, como la búsqueda (docs/diseno.md). */
+@media (max-width: 44rem) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+}
