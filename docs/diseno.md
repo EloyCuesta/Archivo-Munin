@@ -108,3 +108,7 @@ En el navegador: escritorio y móvil (desde 360 px), claro y oscuro, con datos y
 Las votaciones muestran el punto concreto junto al acta y al texto de la iniciativa. En cada ficha se rotula el sentido del voto con palabras y se indica el escaño.
 
 Cada síntesis utiliza la lista compartida del directorio. La etiqueta «Síntesis editorial» separa el texto del archivo de la cita, el voto o el programa. Se incluyen el periodo, la autoría y el original.
+
+## Comparador de partidos
+
+Las dos columnas comparten anchura y tipografía. En móvil se apilan en el orden que eligió el lector. La cabecera fija tema, periodo y convocatoria. Cada columna muestra sus fuentes y distingue el número de documentos del número de síntesis. Las secciones de un mismo PDF cuentan como un documento. Cuando difieren los recuentos se avisa de la cobertura desigual. El volumen de evidencia no mide el apoyo a una propuesta.

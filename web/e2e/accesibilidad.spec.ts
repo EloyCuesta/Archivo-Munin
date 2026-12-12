@@ -9,6 +9,8 @@ import { expect, test } from "@playwright/test";
 // mismo «La API no responde»: el formulario, los resultados y el error de fechas solo se
 // prueban con la API encendida («Pendiente» en docs/decisiones.md).
 const pages = [
+  { path: "/comparador", name: "comparador" },
+  { path: "/comparador?a=partido-popular&b=partido-socialista-obrero-espanol&tema=vivienda&periodo=2023-07-01_2023-07-31_2023-07-23", name: "comparación de vivienda" },
   { path: "/temas", name: "temas" },
   { path: "/temas/vivienda", name: "posiciones de vivienda" },
   { path: "/votaciones", name: "votaciones nominales" },

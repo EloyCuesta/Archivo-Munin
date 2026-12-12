@@ -23,6 +23,7 @@ export default async function Topic({ params }: PageProps<"/temas/[slug]">) {
       <header className={shell.header}>
         <Link href="/temas">Todos los temas</Link>
         <h1>{topic.name}</h1>
+        <Link href={"/comparador?tema=" + topic.slug}>Comparar partidos en este tema</Link>
         <p className={shell.lead}>Cada síntesis se limita al periodo indicado. Abre la fuente para leer el original.</p>
       </header>
       <section><h2>Programas de partidos</h2><Policies rows={rows.filter((p) => p.kind === "programme")} /></section>
