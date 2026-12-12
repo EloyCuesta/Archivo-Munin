@@ -43,8 +43,8 @@
         {
           "id": "CAN06",
           "title": "Verificar las primeras citas autonómicas",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-12"
         }
       ]
     },

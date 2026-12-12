@@ -71,6 +71,10 @@ La beta empieza con 13 perfiles de la XV legislatura del Congreso y 26 citas suy
 
 Cobertura: cuatro citas de cada uno de los cuatro grupos mayores (dos por perfil) y dos de cada uno de los otros cinco. Las citas, su comprobación y lo que queda por contrastar están en [datos/congreso/xv/citas-piloto](../datos/congreso/xv/citas-piloto/LEEME.md). Entran como borradores: cada una se contrasta con el diario antes de publicarla en el panel. La web enlazará este criterio desde el directorio con la metodología (T24).
 
+### Parlamento de Cantabria
+
+La [muestra de CAN06](../datos/cantabria/parlamento/xi/citas-piloto/LEEME.md) recoge una intervención por cada uno de los cuatro grupos de la XI legislatura en un mismo debate de vivienda. Se toma un fragmento del primer turno de cada grupo y se indica el contexto en la referencia. La Presidencia identifica el grupo al conceder la palabra. Esa atribución vale para el turno y no acredita una afiliación, un periodo de pertenencia ni un voto. Las cuatro citas quedan en borrador hasta que una persona revise el original.
+
 ## Estados de un dato
 Valen para las declaraciones y, desde T08, para las personas y los partidos, salvo «Retirado», que por ahora solo tienen las citas (D-25). Lo que depende de algo sin publicar tampoco se ve: las citas de una persona en borrador, o su pertenencia a un partido en borrador. El partido en borrador de la lista de un grupo tampoco se nombra, pero la cámara dice que consta uno con «Pendiente de revisar» (D-33).
 

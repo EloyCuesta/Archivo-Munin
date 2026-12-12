@@ -1,0 +1,43 @@
+{
+  "institution": "parlamento-de-cantabria",
+  "legislature": 11,
+  "proceeding": "11L/4300-0279",
+  "statedOn": "2025-06-23",
+  "source": {
+    "url": "https://parlamento-cantabria.es/sites/default/files/11L%20Punto%207%20Pleno%20%2873-A%20fasc%C3%ADculo%201%29_firmado.pdf",
+    "title": "Diario de Sesiones del Parlamento de Cantabria, serie A, núm. 73, fascículo 1, 23 de junio de 2025, punto 7",
+    "publisher": "Parlamento de Cantabria",
+    "publishedOn": "2025-06-23",
+    "accessedOn": "2026-12-12"
+  },
+  "statements": [
+    {
+      "profile": "11l-iglesias-iglesias-mario",
+      "fullName": "Mario Iglesias Iglesias",
+      "group": "Grupo Parlamentario Socialista",
+      "text": "[…] cuyo precio no deja de crecer […]",
+      "reference": "Pág. 5731, punto 7 (11L/4300-0279). Defensa de la propuesta sobre vivienda. Se refiere al precio de la vivienda en Cantabria."
+    },
+    {
+      "profile": "11l-blanco-torcal-armando-antonio",
+      "fullName": "Armando Antonio Blanco Torcal",
+      "group": "Grupo Parlamentario Vox",
+      "text": "[…] nos ha surgido una serie de dudas […]",
+      "reference": "Pág. 5733, punto 7 (11L/4300-0279). Pide al grupo proponente aclaraciones en la réplica sobre los motivos y las medidas de vivienda."
+    },
+    {
+      "profile": "11l-hernando-garcia-pedro-jose",
+      "fullName": "Pedro José Hernando García",
+      "group": "Grupo Parlamentario Regionalista",
+      "text": "[…] es necesario un pacto nacional […]",
+      "reference": "Pág. 5734, punto 7 (11L/4300-0279). Tras hablar del esfuerzo de las familias para pagar el alquiler, pide un acuerdo sobre vivienda."
+    },
+    {
+      "profile": "11l-gandara-porres-rafael-de-la",
+      "fullName": "Rafael de la Gándara Porres",
+      "group": "Grupo Parlamentario Popular",
+      "text": "[…] no sabemos qué cuantía va a haber […]",
+      "reference": "Pág. 5735, punto 7 (11L/4300-0279). Cuestiona el compromiso de cofinanciar el plan estatal de vivienda sin conocer su importe."
+    }
+  ]
+}
