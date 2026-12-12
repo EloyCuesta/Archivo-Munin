@@ -109,8 +109,8 @@
         {
           "id": "T13",
           "title": "Mostrar votos y sus actas",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-12"
         },
         {
           "id": "T14",

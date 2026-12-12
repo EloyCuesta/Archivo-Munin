@@ -81,3 +81,5 @@ Sigue la [verificación local](../docs/verificacion.md) y comprueba la aceptaci�
 ## Si cambias esta zona
 
 Aplica la [tabla de documentación](../AGENTS.md#mantener-la-documentación). Si cambia la configuración, actualiza también `.env.example`, el arranque en `README.md` y «Configuración» en esta guía.
+
+El comando cargar-votaciones y la lectura pública GET /votings usan la muestra de la XV descrita en [importación](../docs/importacion.md).

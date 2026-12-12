@@ -16,6 +16,7 @@ internal sealed class DateOnlyToDateTimeConverter() : ValueConverter<DateOnly, D
 /// </summary>
 public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : DbContext(options)
 {
+    public DbSet<Voting> Votings => Set<Voting>();
     public DbSet<Party> Parties => Set<Party>();
     public DbSet<Person> People => Set<Person>();
     public DbSet<Source> Sources => Set<Source>();
@@ -48,6 +49,28 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Voting>(v =>
+        {
+            v.ToTable("votings", table => table.HasCheckConstraint("ck_vote_date", "`VotedOn` <= `AccessedOn`"));
+            v.Property(x => x.Slug).HasMaxLength(120);
+            v.HasIndex(x => x.Slug).IsUnique();
+            v.Property(x => x.File).HasMaxLength(40);
+            v.Property(x => x.Reference).HasMaxLength(200);
+            v.Property(x => x.Proposal).HasMaxLength(1000);
+            v.Property(x => x.Url).HasMaxLength(500);
+            v.Property(x => x.MotionUrl).HasMaxLength(500);
+            v.HasIndex(x => x.Url).IsUnique();
+        });
+        modelBuilder.Entity<IndividualVote>(v =>
+        {
+            v.ToTable("individual_votes", table => table.HasCheckConstraint("ck_vote_result",
+                "`Result` IN ('Yes','No','Abstain','Absent')"));
+            v.Property(x => x.Result).HasConversion<string>().HasMaxLength(12);
+            v.Property(x => x.Seat).HasMaxLength(20);
+            v.HasIndex(x => new { x.VotingId, x.PositionId }).IsUnique();
+            v.HasOne(x => x.Position).WithMany().HasForeignKey(x => x.PositionId).OnDelete(DeleteBehavior.Restrict);
+            v.HasOne(x => x.Voting).WithMany(x => x.Votes).HasForeignKey(x => x.VotingId).OnDelete(DeleteBehavior.Restrict);
+        });
         // Un partido o una persona publicados tienen siempre la fuente de su nombre (D-24).
         modelBuilder.Entity<Party>(party =>
         {

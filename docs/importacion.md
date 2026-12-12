@@ -239,3 +239,17 @@ El 9 de noviembre consta el alta en el Pleno. La pertenencia al grupo solo se ac
 El registro se conserva en el repositorio. La orden `importar-diputados` sigue leyendo el directorio de CAN04 y no incorpora esta relación ni la pertenencia a MySQL. Así se puede repetir el lote original sin alterar los cargos ya revisados.
 
 Para comprobar el caso desde la raíz, ejecuta `node --test scripts/sustituciones-cantabria.test.mjs`. Las pruebas cruzan las dos fichas, el alta del directorio y el grupo de CAN02. Al revisar el registro, abre también las fuentes de la tabla para contrastar fechas y referencias.
+
+## Votaciones nominales del Congreso
+
+Tras aplicar la [muestra de diputados](../datos/congreso/xv/muestra/LEEME.md) o el lote completo de la XV, ejecuta desde la raíz:
+
+```bash
+dotnet run --project api/ArchivoMunin.Api -- cargar-votaciones
+```
+
+El comando lee la [muestra revisada](../datos/congreso/xv/votaciones.json) incluida al compilar. Contrasta la cámara, la legislatura, el código oficial, el nombre y la vigencia del cargo. Aplica todo en una transacción. Si falta un cargo o los datos difieren, detiene el lote. Repetirlo conserva los registros iguales. Para ver los votos se necesita la ficha comprobada y publicada según el procedimiento de diputados.
+
+Se tomaron tres puntos ferroviarios con votación separada. Las actas identifican al diputado por nombre y escaño. Se contrastaron individualmente los códigos de las fichas del Congreso de Cristina Abades Martínez (160), Santiago Abascal Conde (317) y José Luis Aceves Galindo (64) con el buscador oficial de la XV. El número de escaño solo localiza la fila del acta. La muestra mantiene las mismas tres personas en los tres puntos y no permite inferir el resultado de la cámara.
+
+Para repetir la comprobación, abre el enlace de la moción y localiza el punto indicado. En el acta busca cada escaño y comprueba el nombre y el encabezado del bloque donde figura. La prueba `node --test scripts/votaciones.test.mjs` detecta cambios respecto al contraste del 12 de diciembre de 2026.

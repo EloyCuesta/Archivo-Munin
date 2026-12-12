@@ -211,6 +211,41 @@ namespace ArchivoMunin.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.IndividualVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("PositionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<string>("Seat")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("VotingId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PositionId");
+
+                    b.HasIndex("VotingId", "PositionId")
+                        .IsUnique();
+
+                    b.ToTable("individual_votes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_vote_result", "`Result` IN ('Yes','No','Abstain','Absent')");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
                 {
                     b.Property<int>("Id")
@@ -909,6 +944,62 @@ namespace ArchivoMunin.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Voting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AccessedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("File")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("MotionUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Proposal")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTime>("VotedOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Url")
+                        .IsUnique();
+
+                    b.ToTable("votings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_vote_date", "`VotedOn` <= `AccessedOn`");
+                        });
+                });
+
             modelBuilder.Entity("statement_topics", b =>
                 {
                     b.Property<int>("StatementId")
@@ -968,6 +1059,25 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Person");
 
                     b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.IndividualVote", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Voting", "Voting")
+                        .WithMany("Votes")
+                        .HasForeignKey("VotingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Position");
+
+                    b.Navigation("Voting");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Institution", b =>
@@ -1231,6 +1341,11 @@ namespace ArchivoMunin.Api.Migrations
             modelBuilder.Entity("ArchivoMunin.Api.Model.Statement", b =>
                 {
                     b.Navigation("Revisions");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Voting", b =>
+                {
+                    b.Navigation("Votes");
                 });
 #pragma warning restore 612, 618
         }

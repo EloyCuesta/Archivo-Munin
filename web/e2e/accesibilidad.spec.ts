@@ -9,6 +9,8 @@ import { expect, test } from "@playwright/test";
 // mismo «La API no responde»: el formulario, los resultados y el error de fechas solo se
 // prueban con la API encendida («Pendiente» en docs/decisiones.md).
 const pages = [
+  { path: "/votaciones", name: "votaciones nominales" },
+  { path: "/votaciones/andalucia-corredores", name: "detalle de la votación" },
   { path: "/", name: "portada" },
   { path: "/politicos", name: "listado de personas" },
   { path: "/partidos", name: "listado de partidos" },

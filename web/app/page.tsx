@@ -17,6 +17,7 @@ export default function Home() {
       <section className={styles.panel} aria-labelledby="apartados">
         <h2 id="apartados">Apartados</h2>
         <ul className={styles.sections}>
+          <li><Link href="/votaciones">Votaciones</Link><span className={styles.sectionNote}>Qué se votó en el Congreso y el acta de cada decisión.</span></li>
           <li>
             <Link href="/politicos">Políticos</Link>
             <span className={styles.sectionNote}>Las personas con ficha, sus cargos y sus declaraciones.</span>
