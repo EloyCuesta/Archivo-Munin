@@ -47,3 +47,9 @@ node scripts/check-docs.mjs
 ```
 
 Comparte con los revisores los comandos, el alcance, el resultado y quién los ejecutó. Reutiliza esa evidencia mientras los archivos y el entorno que afecten a la comprobación sigan iguales. Registra el resultado junto con la prueba de aceptación y señala qué queda por comprobar.
+
+## Comprobación del comparador
+
+La prueba completa usa una instalación local con los dos [programas revisados de julio de 2023](fuentes-y-evidencias.md#muestra-de-vivienda). Las fichas públicas corresponden a los slugs partido-popular y partido-socialista-obrero-espanol. Para el caso sin cobertura se usa coalicion-canaria, con fuente en la misma circunscripción del BOE, candidatura 3, y sin síntesis en esa muestra. No se escribe en la base durante las pruebas.
+
+Con la API y la web compilada preparadas, desde web ejecuta `MUNIN_COMPARISON=1 npm run test:a11y`. En la raíz, `MUNIN_TEST_API=http://127.0.0.1:5080 node --test scripts/posiciones.test.mjs` comprueba la API. Sin las variables, se omiten los casos que requieren la muestra.

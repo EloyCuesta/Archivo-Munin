@@ -121,8 +121,8 @@
         {
           "id": "T15",
           "title": "Comparar posiciones de partidos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-12"
         }
       ]
     },
