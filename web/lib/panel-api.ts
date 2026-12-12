@@ -247,3 +247,15 @@ export const publishPanelStatement = (id: number, updatedAt: string) =>
 /** Retira la cita: deja de verse en la web y no tiene vuelta atrás (D-25). */
 export const retirePanelStatement = (id: number, input: RetireInput) =>
   request<PanelStatement>(`/panel/statements/${id}/retire`, "POST", input);
+
+export type PanelPolicy = {
+  policy: import("./policies").Policy;
+  status: "draft" | "published" | "retired";
+  version: number;
+  valid: boolean;
+  history: { version: number; reason: string; summary: string; accountId: number; changedAt: string; status: string }[];
+};
+
+export const listPanelPolicies = () => request<PanelPolicy[]>("/panel/policies");
+export const savePolicy = (id: number | null, input: object) =>
+  request<{ id: number; version: number }>(id === null ? "/panel/policies" : "/panel/policies/" + id, "POST", input);

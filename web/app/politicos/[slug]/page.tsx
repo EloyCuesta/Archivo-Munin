@@ -1,3 +1,4 @@
+import { SubjectPolicies } from "@/app/temas/policies";
 import { Suspense } from "react";
 import { VotingList } from "@/app/votaciones/voting-list";
 import type { Metadata } from "next";
@@ -102,6 +103,12 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
             ))}
           </StatementList>
         )}
+      </section>
+      <section aria-labelledby="temas">
+        <h2 id="temas">Posiciones por tema</h2>
+        <Suspense fallback={<p>Consultando evidencias…</p>}>
+          <SubjectPolicies slug={person.slug} party={false} />
+        </Suspense>
       </section>
     </main>
   );

@@ -470,13 +470,16 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - El directorio escribe «Salmón Calva, Eva» y el dossier, «Eva Salmón Cava». Se sigue la ficha.
   - No se extrae una skill de importación: dos formatos aún no dicen qué es común.
 
+## D-35 · Síntesis por evidencia (T14)
+
+Cada síntesis utiliza un programa, una cita o un voto. Se deriva el titular de la evidencia y se comprueba de nuevo en cada lectura pública. La revisión de una cita invalida el enlace editorial hasta documentar otra síntesis. Los criterios de autoría y temas están en [fuentes y evidencias](fuentes-y-evidencias.md#posiciones-y-selección-de-temas).
+
 ## Pendiente
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
 - Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.
 - Cómo se aplica una relación del INE de otro año: un cambio de denominación, una fusión o un municipio nuevo, sin perder el enlace ni lo que dependa del municipio (D-29). Hoy sale como conflicto o como municipio que no está en el lote. Antes de importar la relación a 1 de enero de 2027.
 - Si cada pertenencia necesita su propia fecha de comprobación, en lugar de la de consulta de su fuente, que es compartida (D-18). Las importadas tienen una fuente por persona (D-26). Queda para cuando el panel edite pertenencias.
 - Cómo se resuelve un conflicto de cargo o de grupo entre dos lotes (una baja, un cambio de grupo), y cómo se registran esos cambios de periodo, que cambian el grupo de citas ya publicadas (D-18). El importador no sobrescribe y el panel no edita cargos ni pertenencias (D-27). Antes de aplicar un segundo lote de la XV.
-- De dónde sale el partido de un diputado importado, con el mismo criterio para todos, y si la web muestra la formación electoral rotulada como tal (D-26). Sin partido, sus citas salen con el partido «Sin dato publicado», también las del piloto (D-28). Antes de T14.
 - Dar fuente a la institución y la legislatura del Congreso, y a los grupos, que D-18 esperaba de T10. Desde CAN01 las columnas existen y el Parlamento de Cantabria la tiene (D-31); las del Congreso siguen vacías, porque su origen solo consta en `lote.json` y en D-26, y la URL del fichero de legislaturas cambia cada día. Para el inicio de la XV, una fuente estable sería el Diario de Sesiones de la sesión constitutiva. Los grupos de Cantabria la tienen desde CAN02 (D-32); los del Congreso, no.
 - Publicar los partidos que `registrar-grupos` dejó en borrador (Partido Popular, Partido Socialista Obrero Español, Partido Regionalista de Cantabria y «Partido Vox»), con la fuente de su nombre en el Registro de Partidos o el BOE, que puede escribirlo de otra forma (D-32). Antes de que la web muestre el partido de un grupo (CAN03).
 - Cómo se cierra una legislatura o se renueva la consulta de su fuente: `registrar-institucion` no cambia lo que ya está (D-31). Al terminar la XI del Parlamento de Cantabria.
@@ -487,7 +490,6 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 - Dónde se despliega la preproducción y la beta (T23).
 - Si se añaden tests automáticos de la API antes de T22, y con qué base de pruebas.
 - Si un lote de citas, como el del piloto, se carga con un comando, como los diputados, en lugar de crear cada borrador en el panel (D-28). Antes de llevar las citas del piloto a otra base.
-- Quién asigna los temas a las citas, con qué criterio escrito, qué abarca cada tema y quién amplía el catálogo (D-20). Las citas del piloto no llevan temas (D-28). Antes de T14, que redacta las posiciones por tema (`docs/fuentes-y-evidencias.md`).
 - Cómo se buscan las siglas de dos letras (D-20): bajar `innodb_ft_min_token_size` a 2 y reconstruir el índice, o buscar los términos cortos de otra forma. Ninguna de las 26 citas del piloto las lleva (D-28). Antes de T22, que prueba los recorridos de la beta.
 - Quién declara una comprobación o ejecuta una importación, y si renovar la comprobación de una persona publicada exige un motivo, como una corrección (D-27). Hoy el registro de importaciones no guarda la cuenta. Con los roles del panel.
 - Roles en el panel (quién prepara, quién revisa y quién publica) y si cada ruta de escritura exige uno (D-23). T09 se cerró sin roles: cualquier cuenta publica, corrige y retira, y el historial registra cuál (D-25). Antes de dar cuentas del panel a más personas.

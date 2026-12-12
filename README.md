@@ -219,3 +219,5 @@ docker compose down -v   # para MySQL y borra los datos
 ```
 
 En [/votaciones](web/app/votaciones/page.tsx) se consulta una muestra nominal de la XV. La [carga de actas](docs/importacion.md#votaciones-nominales-del-congreso) se hace después de importar diputados.
+
+En [/temas](web/app/temas/page.tsx) se distinguen los programas de las evidencias personales. El [panel de posiciones](web/app/panel/posiciones/page.tsx) permite revisar la [muestra de vivienda](docs/fuentes-y-evidencias.md#muestra-de-vivienda).

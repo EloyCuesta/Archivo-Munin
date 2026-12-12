@@ -62,6 +62,7 @@ function PanelBody({ check }: { check: SessionCheck }) {
               </li>
               <li>
                 <span className={shell.recordTitle}>
+                  <Link href="/panel/posiciones">Posiciones por tema</Link> ·
                   <Link href="/panel/citas">Citas</Link>
                 </span>
                 <span className={shell.recordLine}>

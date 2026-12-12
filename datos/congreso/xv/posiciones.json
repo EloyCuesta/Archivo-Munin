@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Partido Popular",
+    "shortName": "PP",
+    "input": {
+      "topic": "vivienda",
+      "startsOn": "2023-07-01",
+      "endsOn": "2023-07-31",
+      "summary": "Propuso avales para que jóvenes de hasta 35 años pudieran obtener hipotecas de hasta el 95 % del precio de la vivienda.",
+      "reference": "Medida 91 · Avales para jóvenes",
+      "electionOn": "2023-07-23",
+      "programme": {
+        "url": "https://www.pp.es/storage/2023/07/programa_electoral_pp_23j_feijoo_2023.pdf#page=34",
+        "title": "Programa electoral del PP · Elecciones generales del 23 de julio de 2023",
+        "publisher": "Partido Popular",
+        "accessedOn": "2026-12-12"
+      }
+    }
+  },
+  {
+    "name": "Partido Socialista Obrero Español",
+    "shortName": "PSOE",
+    "input": {
+      "topic": "vivienda",
+      "startsOn": "2023-07-01",
+      "endsOn": "2023-07-31",
+      "summary": "Propuso aplicar una línea de avales del ICO para facilitar a menores de 35 años la compra de su primera vivienda habitual.",
+      "reference": "Bloque III · Juventud · Vivienda, pág. impresa 126",
+      "electionOn": "2023-07-23",
+      "programme": {
+        "url": "https://www.psoe.es/media-content/2023/07/PROGRAMA_ELECTORAL-GENERALES-2023.pdf#page=130",
+        "title": "Programa electoral del PSOE · Elecciones generales del 23 de julio de 2023",
+        "publisher": "Partido Socialista Obrero Español",
+        "accessedOn": "2026-12-12"
+      }
+    }
+  }
+]
