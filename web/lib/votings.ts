@@ -1,3 +1,5 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { directoryCacheTag } from "./directory-cache";
 import { apiUrl } from "./api";
 
 export const voteLabels = { Yes: "A favor", No: "En contra", Abstain: "Abstención", Absent: "Ausencia acreditada" };
@@ -13,11 +15,11 @@ export type Voting = {
   votes: { id: number; slug: string; fullName: string; seat: string; result: keyof typeof voteLabels }[];
 };
 
-export async function listVotings(): Promise<Voting[] | null> {
-  try {
-    const response = await fetch(apiUrl("/votings"), { cache: "no-store" });
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
+export async function listVotings() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(directoryCacheTag);
+  const response = await fetch(apiUrl("/votings"), { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error("No se pudo consultar /votings.");
+  return (await response.json()) as Voting[];
 }

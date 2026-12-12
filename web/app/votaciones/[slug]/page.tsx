@@ -12,7 +12,7 @@ export const metadata = { title: "Votación nominal · Archivo Munin" };
 export default async function Detail({ params }: PageProps<"/votaciones/[slug]">) {
   await connection();
   const { slug } = await params;
-  const items = await listVotings();
+  const items = await listVotings().catch(() => null);
   if (!items) return <main className={shell.page}><h1>Votación</h1><ApiUnavailable /></main>;
   const item = items.find((v) => v.slug === slug);
   if (!item) notFound();

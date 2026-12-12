@@ -15,7 +15,7 @@ export function Act({ item }: { item: Voting }) {
 }
 
 export async function VotingList({ person }: { person?: string }) {
-  const items = await listVotings();
+  const items = person ? await listVotings() : await listVotings().catch(() => null);
   if (!items) return <ApiUnavailable />;
   const rows = person ? items.filter((v) => v.votes.some((b) => b.slug === person)) : items;
   if (!rows.length) return <p className={shell.empty}>Sin dato publicado</p>;
