@@ -17,6 +17,8 @@ export default function Home() {
       <section className={styles.panel} aria-labelledby="apartados">
         <h2 id="apartados">Apartados</h2>
         <ul className={styles.sections}>
+          <li><Link href="/comparador">Comparar partidos</Link><span className={styles.sectionNote}>Dos programas electorales, un tema y un periodo común.</span></li>
+          <li><Link href="/temas">Posiciones por tema</Link><span className={styles.sectionNote}>Propuestas, declaraciones y votos con sus fuentes.</span></li>
           <li><Link href="/votaciones">Votaciones</Link><span className={styles.sectionNote}>Qué se votó en el Congreso y el acta de cada decisión.</span></li>
           <li>
             <Link href="/politicos">Políticos</Link>

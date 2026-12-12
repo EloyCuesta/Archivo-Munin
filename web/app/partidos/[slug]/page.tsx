@@ -1,3 +1,5 @@
+import { SubjectPolicies } from "@/app/temas/policies";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -69,6 +71,12 @@ export default async function PartyPage({ params }: PageProps<"/partidos/[slug]"
             ))}
           </ul>
         )}
+      </section>
+      <section aria-labelledby="temas">
+        <h2 id="temas">Posiciones por tema</h2>
+        <Suspense fallback={<p>Consultando evidencias…</p>}>
+          <SubjectPolicies slug={party.slug} party={true} />
+        </Suspense>
       </section>
     </main>
   );

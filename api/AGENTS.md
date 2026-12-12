@@ -83,3 +83,5 @@ Sigue la [verificación local](../docs/verificacion.md) y comprueba la aceptaci�
 Aplica la [tabla de documentación](../AGENTS.md#mantener-la-documentación). Si cambia la configuración, actualiza también `.env.example`, el arranque en `README.md` y «Configuración» en esta guía.
 
 El comando cargar-votaciones y la lectura pública GET /votings usan la muestra de la XV descrita en [importación](../docs/importacion.md).
+
+Posiciones de T14 en Panel/PolicyEndpoints.cs. GET /policies es pública. GET y POST /panel/policies y POST /panel/policies/{id} exigen sesión. Consulta [API](../docs/api.md#posiciones-por-tema).

@@ -219,3 +219,9 @@ docker compose down -v   # para MySQL y borra los datos
 ```
 
 En [/votaciones](web/app/votaciones/page.tsx) se consulta una muestra nominal de la XV. La [carga de actas](docs/importacion.md#votaciones-nominales-del-congreso) se hace después de importar diputados.
+
+En [/temas](web/app/temas/page.tsx) se distinguen los programas de las evidencias personales. El [panel de posiciones](web/app/panel/posiciones/page.tsx) permite revisar la [muestra de vivienda](docs/fuentes-y-evidencias.md#muestra-de-vivienda).
+
+### Comparar partidos
+
+Abre [/comparador](web/app/comparador/page.tsx) desde la portada o desde un tema. Elige dos partidos, tema y periodo electoral. La URL conserva los cuatro filtros. La web cruza las síntesis de programas publicadas por la API para la misma convocatoria y excluye las atribuciones personales. Si falta información, se mantiene el partido elegido con «Sin posición documentada». Consulta la [preparación de la muestra](docs/verificacion.md#comprobación-del-comparador).

@@ -115,14 +115,14 @@
         {
           "id": "T14",
           "title": "Documentar posiciones por tema",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-12"
         },
         {
           "id": "T15",
           "title": "Comparar posiciones de partidos",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-12"
         }
       ]
     },

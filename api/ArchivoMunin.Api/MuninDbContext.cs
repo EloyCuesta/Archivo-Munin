@@ -16,6 +16,7 @@ internal sealed class DateOnlyToDateTimeConverter() : ValueConverter<DateOnly, D
 /// </summary>
 public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : DbContext(options)
 {
+    public DbSet<Policy> Policies => Set<Policy>();
     public DbSet<Voting> Votings => Set<Voting>();
     public DbSet<Party> Parties => Set<Party>();
     public DbSet<Person> People => Set<Person>();
@@ -49,6 +50,38 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Policy>(p =>
+        {
+            p.ToTable("policies", t =>
+            {
+                t.HasCheckConstraint("ck_policy_dates", "`StartsOn` <= `EndsOn`");
+                t.HasCheckConstraint("ck_policy_evidence", """
+                    ((ProgrammeId IS NOT NULL) + (StatementId IS NOT NULL) + (VoteId IS NOT NULL)) = 1
+                    AND (PartyId IS NULL) = (ProgrammeId IS NULL)
+                    AND (StatementId IS NULL) = (StatementVersion IS NULL)
+                    AND (ProgrammeId IS NULL OR (ElectionOn IS NOT NULL AND ElectionOn BETWEEN StartsOn AND EndsOn AND `Reference` IS NOT NULL))
+                    """);
+            });
+            p.Property(x => x.Version).IsConcurrencyToken();
+            p.Property(x => x.Summary).HasMaxLength(1200);
+            p.Property(x => x.Reference).HasMaxLength(200);
+            p.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            p.HasOne(x => x.Topic).WithMany().IsRequired().OnDelete(DeleteBehavior.Restrict);
+            p.HasOne(x => x.Party).WithMany().HasForeignKey(x => x.PartyId).OnDelete(DeleteBehavior.Restrict);
+            p.HasOne(x => x.Programme).WithMany().HasForeignKey(x => x.ProgrammeId).OnDelete(DeleteBehavior.Restrict);
+            p.HasOne(x => x.Statement).WithMany().HasForeignKey(x => x.StatementId).OnDelete(DeleteBehavior.Restrict);
+            p.HasOne(x => x.Vote).WithMany().HasForeignKey(x => x.VoteId).OnDelete(DeleteBehavior.Restrict);
+            p.HasMany(x => x.History).WithOne().HasForeignKey(x => x.PolicyId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PolicyRevision>(r =>
+        {
+            r.ToTable("policy_revisions");
+            r.HasOne<Account>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
+            r.Property(x => x.Reason).HasMaxLength(500);
+            r.Property(x => x.Summary).HasMaxLength(1200);
+            r.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            r.HasIndex(x => new { x.PolicyId, x.Version }).IsUnique();
+        });
         modelBuilder.Entity<Voting>(v =>
         {
             v.ToTable("votings", table => table.HasCheckConstraint("ck_vote_date", "`VotedOn` <= `AccessedOn`"));

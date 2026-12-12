@@ -565,3 +565,10 @@ Las rutas de `/panel` se llaman con `web/lib/panel-api.ts`, igual: sin caché y 
 ### GET /votings
 
 Lista de puntos de la XV por fecha descendente con slug, file, proposal, reference, votedOn, url, motionUrl, accessedOn y votes. Cada voto lleva id, slug y fullName del diputado, seat y result (Yes, No, Abstain o Absent). Solo aparecen votos de personas publicadas y ajenas a la demo. Una lista vacía indica falta de cobertura pública.
+
+## Posiciones por tema
+
+- GET /policies devuelve las síntesis publicadas con evidencia vigente. Incluye tema, titular, slug, fechas, tipo (programme, statement o vote), resumen y enlace original. Para las personas muestra la cita o el resultado y el enlace a la votación.
+- GET /panel/policies devuelve también borradores, retiradas, versión, vigencia e historial. Todas las rutas de panel requieren sesión.
+- POST /panel/policies crea un borrador (201). Envía topic, startsOn, endsOn y summary junto con statementId, voteId o el conjunto partyId, programme (campos de fuente), electionOn y reference. Solo una opción, con fecha dentro del intervalo.
+- POST /panel/policies/{id} recibe version y action. Para publish exige borrador válido. Para edit exige summary y reason y devuelve a borrador. Para retire exige reason. Las versiones antiguas o retiradas devuelven 409, una evidencia inválida 400, una posición inexistente 404. Ambas escrituras devuelven id y version.

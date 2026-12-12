@@ -1,0 +1,98 @@
+.page {
+  max-width: var(--width-page);
+  padding: var(--space-6) var(--gutter);
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  border-block: var(--space-1) solid var(--color-text-strong);
+  padding-block: var(--space-4);
+}
+
+.heading p {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  color: var(--color-link);
+}
+
+.heading h1 {
+  margin: var(--space-2) 0;
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.form, .columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--width-form)), 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin-block: var(--space-5);
+}
+
+.form label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+  min-width: 0;
+}
+
+.form select, .actions button {
+  min-height: var(--size-touch);
+  min-width: 0;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  grid-column: 1 / -1;
+}
+
+.actions button {
+  width: auto;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+}
+
+.column {
+  padding: var(--space-5);
+  min-width: 0;
+  background: var(--color-surface);
+  border-top: var(--space-1) solid var(--color-text-strong);
+}
+
+.column h3, .summary {
+  margin: 0;
+  line-height: var(--leading-tight);
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-tight);
+}
+
+.summary {
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.warning {
+  background: var(--color-surface);
+  border-inline-start: var(--space-1) solid var(--color-text-strong);
+  padding: var(--space-3);
+}

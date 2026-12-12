@@ -8,6 +8,8 @@ const sections = [
   { href: "/politicos", label: "Políticos" },
   { href: "/partidos", label: "Partidos" },
   { href: "/votaciones", label: "Votaciones" },
+  { href: "/temas", label: "Temas" },
+  { href: "/comparador", label: "Comparar" },
   { href: "/buscar", label: "Buscar" },
   { href: "/roadmap", label: "Roadmap" },
 ] as const;

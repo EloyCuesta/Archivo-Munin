@@ -59,7 +59,7 @@ Una posición por tema nunca es una evidencia por sí misma: es un resumen que e
 - Breves y con contexto: lo justo para entender qué se dijo y en qué debate.
 - Contrastadas con el texto original antes de publicar. Si la fuente solo da metadatos de una intervención, se abre el Diario de Sesiones para sacar la cita.
 - Atribuidas a la persona que habla, con el grupo y el partido que le correspondían en esa fecha, no los actuales. El grupo y el partido llevan al lado el periodo y la fuente de la pertenencia que los acredita, distinta de la fuente de la cita. Si no consta ninguna pertenencia, se muestra «Sin dato publicado»; si constan varias a la vez que se contradicen, «Pendiente de revisar». La regla de qué pertenencia acredita una fecha está en D-18 (`docs/decisiones.md`).
-- Pueden llevar temas (vivienda, sanidad…), que no son un dato de la fuente ni una posición (T14): no llevan fuente propia y la web los presenta como «Temas del archivo». Se asignarán con un criterio público, el mismo para todos los partidos y personas («Pendiente de decidir»). En la búsqueda, el filtro por partido usa el partido de la fecha de la cita, no el actual, y una cita cuyo partido de ese día no consta no sale con ningún partido (D-20).
+- Pueden llevar temas (vivienda, sanidad…), que no son un dato de la fuente ni una posición (T14): no llevan fuente propia y la web los presenta como «Temas del archivo». El equipo editorial aplica el criterio de temas de este documento. En la búsqueda, el filtro por partido usa el partido de la fecha de la cita, no el actual, y una cita cuyo partido de ese día no consta no sale con ningún partido (D-20).
 
 ## Perfiles y citas del piloto
 La beta empieza con 13 perfiles de la XV legislatura del Congreso y 26 citas suyas, elegidos con la misma regla para todos los grupos (T12, D-28):
@@ -67,7 +67,7 @@ La beta empieza con 13 perfiles de la XV legislatura del Congreso y 26 citas suy
 - **Sesiones.** De cada perfil, los dos últimos días de Pleno antes de la disolución en que intervino, según los diarios de esas sesiones.
 - **Fragmento.** De cada día, su primera intervención, con lo que sigue tras una breve interrupción de la Presidencia. De ella, el primer párrafo que no es solo un saludo ni una frase cortada. Si pasa de 500 caracteres, se corta al final de la última frase completa dentro de ellos y se marca con […]; si la primera frase ya pasa de 500, va entera.
 - **Fuente y referencia.** El texto íntegro del Diario de Sesiones en congreso.es, con su título, su fecha y la de consulta. La referencia da la página, lo que se debatía según el epígrafe del diario (a quién se dirige la pregunta, quién comparece y sobre qué, o la fase y la iniciativa) y el número de expediente: «Página 11 · Pregunta oral en Pleno al ministro de la Presidencia, Justicia y Relaciones con las Cortes, expediente 180/001177».
-- **Sin temas.** Las citas del piloto no llevan temas mientras no haya un criterio escrito («Pendiente de decidir»). El partido sale «Sin dato publicado», como el de cualquier diputado importado («Cargos y pertenencias»).
+- **Sin temas.** Las citas del lote de T12 se conservan sin temas. El partido sale «Sin dato publicado», como el de cualquier diputado importado («Cargos y pertenencias»).
 
 Cobertura: cuatro citas de cada uno de los cuatro grupos mayores (dos por perfil) y dos de cada uno de los otros cinco. Las citas, su comprobación y lo que queda por contrastar están en [datos/congreso/xv/citas-piloto](../datos/congreso/xv/citas-piloto/LEEME.md). Entran como borradores: cada una se contrasta con el diario antes de publicarla en el panel. La web enlazará este criterio desde el directorio con la metodología (T24).
 
@@ -118,6 +118,18 @@ Se usan siempre con estas mismas palabras.
 ## Pendiente de decidir
 Cuestiones que el calendario no fija y que decide la persona responsable antes de la tarea indicada:
 - Si se admiten medios de comunicación como fuente secundaria, y cómo se distinguirían de las oficiales. El piloto solo cita el Diario de Sesiones (D-28). Antes de admitir una cita que no salga de una fuente oficial.
-- Qué criterio escrito se usa para asignar un tema a una cita, qué abarca cada tema y quién lo asigna. Las citas del piloto no llevan temas (D-28). Antes de T14, que redacta las posiciones por tema.
-- De dónde sale el partido de un diputado importado, y si la web muestra la formación electoral rotulada como tal (antes de T14; «Pendiente» en `docs/decisiones.md`). Hasta entonces, las citas del piloto salen con el partido «Sin dato publicado».
 - Qué se hace con una cita que atribuye un delito o una situación penal a terceros identificables, aunque no los nombre («Datos personales»). En el piloto, la de Ester Muñoz de la Iglesia del 23 sep 2026 (`datos/congreso/xv/citas-piloto/LEEME.md`). Antes de publicarla.
+
+## Posiciones y selección de temas
+
+El equipo editorial elige un tema por afirmación y debe poder señalar el pasaje que lo justifica. Vivienda abarca compra, alquiler y acceso residencial. Sanidad cubre asistencia y servicios de salud. Impuestos requiere una medida tributaria concreta. Una mención incidental no basta. Antes de ampliar el catálogo, la persona responsable publica el alcance del nuevo tema. La etiqueta de la síntesis no cambia la clasificación original de una cita.
+
+Una propuesta de programa se atribuye al partido editor y se fecha por la elección identificada como tal. Cada síntesis tiene un titular, un intervalo cerrado y una evidencia. Para documentar más de un hecho se añade otra síntesis. Una cita o un voto solo acreditan a la persona que los emitió. El partido de una persona exige una pertenencia documentada que cubra el día. Sin ella se mantiene «Sin dato publicado». Ni el grupo ni la lista electoral acreditan por sí mismos esa pertenencia.
+
+Si se corrige o retira la cita, la síntesis anterior deja de aparecer. Para cambiar el soporte se retira la posición y se crea otra. Las correcciones del texto vuelven a borrador. Sin una síntesis publicada con respaldo válido se ofrece «Sin posición documentada».
+
+### Muestra de vivienda
+
+Los [dos borradores de julio de 2023](../datos/congreso/xv/posiciones.json) describen avales de acceso a la vivienda en los programas para las generales del 23 de julio. El periodo delimita la comparación electoral y no acredita vigencia posterior. La página impresa del programa del PSOE y la medida numerada del PP permiten verificar el contexto. La fecha de la elección no es la de publicación del PDF.
+
+Desde el panel, consulta el nombre y las siglas de cada partido en el [BOE de 27 de junio de 2023](https://www.boe.es/buscar/doc.php?id=BOE-A-2023-15066), candidaturas al Senado por La Gomera, números 1 y 2. Usa la ficha publicada que corresponda. En Posiciones elige el partido y copia los campos de su borrador. Revisa la autoría, la propuesta y el intervalo en el original antes de publicar. El fichero nunca se publica automáticamente.

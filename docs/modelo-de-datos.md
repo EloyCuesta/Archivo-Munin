@@ -329,3 +329,7 @@ municipalities >── 1 sources                        (la relación del INE)
 ## Votaciones de la XV (T13)
 
 `votings` identifica cada punto votado por un slug único y la URL única del acta. Conserva expediente, propuesta, referencia, enlace al texto de la iniciativa, fecha de votación y consulta. `individual_votes` identifica el resultado por votación y cargo (clave única, relaciones restrictivas). El escaño sirve de referencia. Los resultados son Yes, No, Abstain y Absent. Una fila que falta no acredita ausencia.
+
+## Posiciones editoriales (T14)
+
+`policies` guarda tema, periodo, síntesis, estado y versión para concurrencia. Admite exactamente una fuente de programa con partido, fecha electoral y referencia, una cita con su versión o un voto individual. Las relaciones son restrictivas. `policy_revisions` guarda el texto y estado tras cada cambio, cuenta, instante UTC y motivo. La pareja posición y versión es única. El historial es privado.

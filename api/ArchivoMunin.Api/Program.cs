@@ -199,6 +199,7 @@ app.MapAuth();
 app.MapPanelParties();
 app.MapPanelPeople();
 app.MapPanelStatements();
+app.MapPolicies(publicRoutes);
 
 // Si una ruta que escribe ha quedado abierta sin sesión, la API no arranca.
 var openWrites = EndpointGuard.OpenWrites(app);
