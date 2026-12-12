@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "rodalies-puntualidad",
+    "file": "173/000152",
+    "votedOn": "2026-02-26",
+    "reference": "Sesión 164 · Votación 13 · Punto 3",
+    "proposal": "Alcanzar el 98 % de puntualidad en Rodalies y publicar indicadores de calidad cada mes.",
+    "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion164/20260226/Votacion013/VOT_20260226153358.pdf",
+    "motionUrl": "https://www.congreso.es/backoffice_doc/atp/odiapleno_textos/173.152.pdf#page=8",
+    "accessedOn": "2026-12-12",
+    "votes": [
+      {
+        "code": "160",
+        "name": "Cristina Abades Martínez",
+        "seat": "2716",
+        "result": "Yes"
+      },
+      {
+        "code": "317",
+        "name": "Santiago Abascal Conde",
+        "seat": "3201",
+        "result": "Abstain"
+      },
+      {
+        "code": "64",
+        "name": "José Luis Aceves Galindo",
+        "seat": "1505",
+        "result": "Yes"
+      }
+    ]
+  },
+  {
+    "slug": "andalucia-cercanias",
+    "file": "173/000160",
+    "votedOn": "2026-04-15",
+    "reference": "Sesión 172 · Votación 14 · Punto 10",
+    "proposal": "Mejorar el servicio ferroviario convencional de media distancia y Cercanías en Andalucía.",
+    "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion172/20260415/Votacion014/VOT_20260415133908.pdf",
+    "motionUrl": "https://www.congreso.es/public_oficiales/L15/CONG/BOCG/D/BOCG-15-D-517.PDF#page=13",
+    "accessedOn": "2026-12-12",
+    "votes": [
+      {
+        "code": "160",
+        "name": "Cristina Abades Martínez",
+        "seat": "2716",
+        "result": "Yes"
+      },
+      {
+        "code": "317",
+        "name": "Santiago Abascal Conde",
+        "seat": "3201",
+        "result": "Yes"
+      },
+      {
+        "code": "64",
+        "name": "José Luis Aceves Galindo",
+        "seat": "1505",
+        "result": "Abstain"
+      }
+    ]
+  },
+  {
+    "slug": "andalucia-corredores",
+    "file": "173/000160",
+    "votedOn": "2026-04-15",
+    "reference": "Sesión 172 · Votación 15 · Punto 11",
+    "proposal": "Estudiar una delegación en Andalucía para planificar y ejecutar obras de los corredores mediterráneo y atlántico.",
+    "url": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion172/20260415/Votacion015/VOT_20260415133908.pdf",
+    "motionUrl": "https://www.congreso.es/public_oficiales/L15/CONG/BOCG/D/BOCG-15-D-517.PDF#page=13",
+    "accessedOn": "2026-12-12",
+    "votes": [
+      {
+        "code": "160",
+        "name": "Cristina Abades Martínez",
+        "seat": "2716",
+        "result": "Yes"
+      },
+      {
+        "code": "317",
+        "name": "Santiago Abascal Conde",
+        "seat": "3201",
+        "result": "Abstain"
+      },
+      {
+        "code": "64",
+        "name": "José Luis Aceves Galindo",
+        "seat": "1505",
+        "result": "No"
+      }
+    ]
+  }
+]

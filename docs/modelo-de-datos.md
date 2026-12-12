@@ -325,3 +325,7 @@ municipalities >── 1 sources                        (la relación del INE)
 | T16 a T18 | Conceptos económicos con importe decimal, moneda, periodo y naturaleza |
 | T19 y T20 | Declaraciones de bienes fechadas, por categorías |
 | T21 | Rectificaciones |
+
+## Votaciones de la XV (T13)
+
+`votings` identifica cada punto votado por un slug único y la URL única del acta. Conserva expediente, propuesta, referencia, enlace al texto de la iniciativa, fecha de votación y consulta. `individual_votes` identifica el resultado por votación y cargo (clave única, relaciones restrictivas). El escaño sirve de referencia. Los resultados son Yes, No, Abstain y Absent. Una fila que falta no acredita ausencia.

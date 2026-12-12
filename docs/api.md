@@ -561,3 +561,7 @@ La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación
 El panel (`web/lib/session.ts`) guarda el token en la cookie `munin_sesion` y llama a las rutas de `/auth` sin caché, con el token en `Authorization: Bearer` (D-23). Un 401 de `GET /auth/session` se muestra como sesión caducada o cerrada; cualquier otro error, como API que no responde.
 
 Las rutas de `/panel` se llaman con `web/lib/panel-api.ts`, igual: sin caché y con el token. Devuelve el resultado o el motivo: `invalid` con las claves de `errors`, `not-found`, `conflict` (409), `unauthorized` (sin sesión o un 401) o `unavailable` (la API no responde o da otro error). Los formularios traducen cada clave al campo y al aviso que la explica. Envían el `updatedAt` que leyó la página y, en «Guardar y publicar», publican con el que devuelve el guardado (D-25).
+
+### GET /votings
+
+Lista de puntos de la XV por fecha descendente con slug, file, proposal, reference, votedOn, url, motionUrl, accessedOn y votes. Cada voto lleva id, slug y fullName del diputado, seat y result (Yes, No, Abstain o Absent). Solo aparecen votos de personas publicadas y ajenas a la demo. Una lista vacía indica falta de cobertura pública.

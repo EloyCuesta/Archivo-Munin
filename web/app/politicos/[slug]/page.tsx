@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { VotingList } from "@/app/votaciones/voting-list";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NameOrigin, Origin, Period } from "@/app/_components/source";
@@ -82,6 +84,11 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="votos">
+        <h2 id="votos">Votaciones del Congreso</h2>
+        <Suspense fallback={<p>Consultando actas…</p>}><VotingList person={person.slug} /></Suspense>
       </section>
 
       <section aria-labelledby="declaraciones">

@@ -18,7 +18,7 @@ var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.Base
 // Cada uno se queda con sus argumentos y pasa el resto al host: los de los importadores llegan
 // hasta el primero que empieza por «--».
 const string LoadDemoCommand = "cargar-demo";
-var command = args.Length > 0 && args[0] is LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
+var command = args.Length > 0 && args[0] is VotingSample.Command or LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
         or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name or RegisterGroupsCommand.Name
     ? args[0]
     : null;
@@ -50,7 +50,7 @@ if ((command == CreateAccountCommand.Name && args.Length < 2)
 
 var builder = WebApplication.CreateBuilder(command switch
 {
-    LoadDemoCommand => args[1..],
+    VotingSample.Command or LoadDemoCommand => args[1..],
     CreateAccountCommand.Name => args[2..],
     ImportDeputiesCommand.Name or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name
         or RegisterGroupsCommand.Name =>
@@ -82,6 +82,15 @@ else
 }
 
 app.Logger.LogInformation("Base de datos: {Destino}.", DatabaseConnection.Describe(builder.Configuration));
+
+if (command == VotingSample.Command)
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<MuninDbContext>();
+    await db.Database.MigrateAsync();
+    Environment.ExitCode = await VotingSample.LoadAsync(db);
+    return;
+}
 
 if (command == LoadDemoCommand)
 {
@@ -150,6 +159,7 @@ app.UseAuthorization();
 
 // Las rutas públicas, que se leen sin sesión. Solo de lectura: EndpointGuard lo comprueba.
 var publicRoutes = app.MapGroup("").AllowAnonymous();
+publicRoutes.MapVotings();
 
 // Responde 200 si la API llega a MySQL y 503 si no puede conectarse.
 // El motivo de un fallo va al registro de la API, no a la respuesta.

@@ -37,7 +37,7 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Evidencia | Cualquier dato verificable que respalda algo: una declaración, un voto, un programa | — |
 | Declaración | Una cita literal de una persona, con fecha y fuente. No confundir con la declaración de bienes | `Statement`, tabla `statements` |
 | Intervención | Turno de palabra en una sesión, registrado en el Diario de Sesiones; de ahí salen las citas | — |
-| Votación nominal | Votación en la que consta el voto de cada persona: a favor, en contra, abstención o ausencia | Llega con T13 |
+| Votación nominal | Votación en la que consta el voto de cada persona: a favor, en contra, abstención o ausencia | `Voting` e `IndividualVote` (T13) |
 | Programa | Documento oficial de un partido con sus propuestas; es evidencia del partido, no de una persona | Llega con T14 |
 | Posición por tema | Resumen editorial de lo que dice o vota alguien sobre un tema, siempre enlazado a sus evidencias | Llega con T14 |
 | Tema | Etiqueta temática de una evidencia: vivienda, sanidad, impuestos… Es una clasificación del archivo, no un dato de la fuente ni una posición por tema. Hoy la llevan las declaraciones | `Topic`, tablas `topics` y `statement_topics` |

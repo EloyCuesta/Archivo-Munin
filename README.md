@@ -217,3 +217,5 @@ Para pararlo:
 docker compose down      # para MySQL y conserva los datos
 docker compose down -v   # para MySQL y borra los datos
 ```
+
+En [/votaciones](web/app/votaciones/page.tsx) se consulta una muestra nominal de la XV. La [carga de actas](docs/importacion.md#votaciones-nominales-del-congreso) se hace después de importar diputados.
