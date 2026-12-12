@@ -207,7 +207,7 @@ El lote no se lee si faltan filas (tiene que traer las de `directory.rows`), si 
 
 Se guarda lo mismo que en el Congreso, con estas diferencias: el cargo es «Diputado» o «Diputada», desde el alta en el Pleno y sin fin; la fuente es la ficha, con el título de su página («Iglesias Iglesias, Mario | Parlamento de Cantabria»), «Parlamento de Cantabria» como editor y sin fecha de actualización, que las fichas no dan; no hay pertenencia a grupo ni formación electoral.
 
-Una entrada sin alta en el Pleno (en la XI, 8 sustituidas según el dossier y una cuya ficha da el alta sin nombre de órgano) entra sin inicio ni fin. Un cargo sin inicio no cubre ningún día (D-18), así que no cuenta como escaño en activo en el filtro por fecha: sale en la cámara, con su referencia, y su periodo queda para CAN05.
+Una entrada sin alta en el Pleno (en la XI, 8 sustituidas según el dossier y una cuya ficha da el alta sin nombre de órgano) entra sin inicio ni fin. Un cargo sin inicio no cubre ningún día (D-18), así que no cuenta como escaño en activo en el filtro por fecha: sale en la cámara, con su referencia, y su periodo queda sin determinar. El registro de CAN05 se detalla más abajo.
 
 Para comprobar una ficha, la institución va delante del número de la legislatura:
 
@@ -220,3 +220,22 @@ Límites:
 - La relación es de un día: una baja o un alta posteriores exigen otro lote, y el importador no sobrescribe lo importado. Saldrá como conflicto.
 - La ficha da una sola alta por fila en el grupo, que no siempre es la de entrada (puede ser la de portavoz): los grupos no se importan (D-34).
 - No se importan la lista electoral, la biografía ni a quién sustituye cada uno.
+
+### Sustitución de Gema Igual por José Luis Blanco (CAN05)
+
+El [registro de la sustitución](../datos/cantabria/parlamento/xi/sustituciones/11l-8400-0014.json) enlaza las dos personas por su `perfil` del directorio de la XI. El Parlamento de Cantabria publicó las fuentes que se consultaron el 12 de diciembre de 2026. La fecha de consulta se aplica a todo el registro.
+
+| Hecho | Fecha de 2026 | Evidencia |
+| --- | --- | --- |
+| Entrada del escrito de renuncia de Gema Igual Ortiz | 3 nov | [Expediente 11L/8400-0013](https://parlamento-cantabria.es/actividad/tramitacion/expediente-no-11l8400-0013), registro 1115654 |
+| La Mesa toma conocimiento | 4 nov | [BOPCA 388, p. 19613](https://parlamento-cantabria.es/sites/default/files/bop-capitulos/11L-8400-0013-1_firmado.pdf), acuerdo publicado el 5 nov |
+| Baja efectiva | Sin dato publicado | El expediente y el acuerdo no precisan el día de efecto. Se conserva `outgoing.endsOn` a `null`. |
+| La Junta Electoral proclama a José Luis Blanco Fomperosa en sustitución de Gema Igual y el Pleno toma conocimiento | 9 nov | [BOPCA 392, p. 19713](https://parlamento-cantabria.es/sites/default/files/bop-capitulos/11L8400-0014-1_firmado.pdf), publicado el 16 nov |
+| Alta en el Pleno | 9 nov | [Ficha de Blanco](https://parlamento-cantabria.es/informacion-general/composicion/blanco-fomperosa-jose-luis), Cargos, fila del Pleno |
+| Alta en el Grupo Parlamentario Popular | 10 nov | Misma ficha, Cargos, fila del grupo |
+
+El 9 de noviembre consta el alta en el Pleno. La pertenencia al grupo solo se acredita desde el día 10. El boletín identifica la lista electoral y la sustitución. La fecha al pie del anuncio (10 de noviembre) tampoco acredita el alta en el grupo.
+
+El registro se conserva en el repositorio. La orden `importar-diputados` sigue leyendo el directorio de CAN04 y no incorpora esta relación ni la pertenencia a MySQL. Así se puede repetir el lote original sin alterar los cargos ya revisados.
+
+Para comprobar el caso desde la raíz, ejecuta `node --test scripts/sustituciones-cantabria.test.mjs`. Las pruebas cruzan las dos fichas, el alta del directorio y el grupo de CAN02. Al revisar el registro, abre también las fuentes de la tabla para contrastar fechas y referencias.

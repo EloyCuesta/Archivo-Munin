@@ -61,4 +61,4 @@ Reconoce el grupo por su nombre dentro de la legislatura y el partido por su `sl
 - No da de alta el Gobierno autonómico, ayuntamientos ni otras cámaras: cada una necesitaría su lote y su fuente.
 - No renueva la consulta ni cierra una legislatura: un fin nuevo sale como conflicto (`docs/decisiones.md`, «Pendiente»).
 - El Congreso lo sigue dando de alta `importar-diputados`, sin fuente propia en la institución, la legislatura ni los grupos.
-- No registra quién forma cada grupo. CAN04 tampoco importa pertenencias (D-34): quedan para CAN05.
+- No registra quién forma cada grupo. CAN04 tampoco importa pertenencias (D-34). CAN05 documenta el alta de Blanco en el Grupo Popular en un [registro separado](../datos/cantabria/parlamento/xi/sustituciones/11l-8400-0014.json).

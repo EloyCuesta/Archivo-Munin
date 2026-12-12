@@ -37,8 +37,8 @@
         {
           "id": "CAN05",
           "title": "Registrar las sustituciones de escaño",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-12"
         },
         {
           "id": "CAN06",
