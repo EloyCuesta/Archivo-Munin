@@ -30,7 +30,7 @@ No se usó un rastreador: 3 páginas y 43 fichas, una vez.
 - 9 no la tienen. Entran sin inicio ni fin, así que el filtro por fecha no las cuenta en ninguna fecha (D-18, D-34):
   - Noelia Cobo Pérez, Eugenia Gómez de Diego, Tamara González Sanz, Gema Igual Ortiz, Francisco Javier López Marcano, Roberto Media Sainz, María Jesús Susinos Tarrero y María Isabel Urrutia de los Mozos. Sus fichas no tienen fila del Pleno; siete dan en «Expedientes» un escrito de renuncia, y la de Francisco Javier López Marcano, ninguno en su primera página. En la pestaña «Cargos», Roberto Media Sainz y Tamara González Sanz figuran como consejeros. El dossier da a otra persona como sustituta de cada una en las notas 139 a 146 de la p. 35.
   - Ana Obregón Abascal, cuya ficha da dos filas «Diputada», con altas el 10 y el 20 de abril de 2026, sin nombre de órgano. El dossier la incluye en la relación de la XI, nota 143: sustituye a Francisco Javier López Marcano, BOPCA nº 320, 16/04/2026. Que no tenga alta en el Pleno en el lote no dice que haya dejado el escaño.
-- Las bajas, sus fechas y quién sustituye a quién son de CAN05.
+- El lote del directorio deja fuera las bajas y las sustituciones.
 
 ## Contraste de tres fichas
 
@@ -40,7 +40,7 @@ No se usó un rastreador: 3 páginas y 43 fichas, una vez.
 | Gema Igual Ortiz | Página 1. Sin fila del Pleno; en «Expedientes», la credencial de Diputada (11L/8103-0020) y el escrito de renuncia del 3 de noviembre de 2026 (11L/8400-0013) | Nota 142: renuncia al acta en el BOPCA nº 388, de 5 de noviembre de 2026 | Diputada, sin fechas |
 | José Luis Blanco Fomperosa | Página 0, enlace sin `11l-`. Pleno, alta el 9 de noviembre de 2026, «Diputado»; Grupo Popular, alta el 10 de noviembre | Nota 142: sustituye a Gema Igual Ortiz «en BOPC nº 392», de 16 de noviembre de 2026 | Diputado desde el 09/11/2026 |
 
-El alta en el Pleno (9 nov) y la publicación en el BOPCA (16 nov) de José Luis Blanco Fomperosa son fechas distintas. Se guarda la de la ficha. Cuál es la efectiva es de CAN05.
+El alta en el Pleno (9 nov) y la publicación en el BOPCA (16 nov) de José Luis Blanco Fomperosa son fechas distintas. Se guarda la de la ficha. El [registro de CAN05](../sustituciones/11l-8400-0014.json) recoge también el alta en el grupo el 10 nov. La fecha efectiva de baja de Gema Igual queda sin determinar.
 
 ## Lo que no se toma
 

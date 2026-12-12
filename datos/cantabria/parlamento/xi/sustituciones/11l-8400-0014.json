@@ -1,0 +1,48 @@
+{
+  "institution": "parlamento-de-cantabria",
+  "legislature": 11,
+  "publisher": "Parlamento de Cantabria",
+  "accessedOn": "2026-12-12",
+  "outgoing": {
+    "profile": "11l-igual-ortiz-gema",
+    "endsOn": null,
+    "resignation": {
+      "file": "11L/8400-0013",
+      "url": "https://parlamento-cantabria.es/actividad/tramitacion/expediente-no-11l8400-0013",
+      "reference": "Trámites, registro de entrada 1115654 y toma de conocimiento por la Mesa",
+      "registeredOn": "2026-11-03",
+      "boardAcknowledgedOn": "2026-11-04",
+      "bulletin": {
+        "url": "https://parlamento-cantabria.es/sites/default/files/bop-capitulos/11L-8400-0013-1_firmado.pdf",
+        "reference": "BOPCA 388, p. 19613, apartado 8.4, acuerdo de la Mesa",
+        "publishedOn": "2026-11-05"
+      }
+    }
+  },
+  "incoming": {
+    "profile": "blanco-fomperosa-jose-luis",
+    "proclamation": {
+      "file": "11L/8400-0014",
+      "electoralList": "Partido Popular",
+      "decidedOn": "2026-11-09",
+      "plenaryAcknowledgedOn": "2026-11-09",
+      "bulletin": {
+        "url": "https://parlamento-cantabria.es/sites/default/files/bop-capitulos/11L8400-0014-1_firmado.pdf",
+        "reference": "BOPCA 392, p. 19713, apartado 8.4, acuerdo de la Junta Electoral y toma de conocimiento por el Pleno",
+        "publishedOn": "2026-11-16"
+      }
+    },
+    "appointments": {
+      "url": "https://parlamento-cantabria.es/informacion-general/composicion/blanco-fomperosa-jose-luis",
+      "plenary": {
+        "reference": "Cargos, Pleno del Parlamento de Cantabria, Diputado",
+        "startsOn": "2026-11-09"
+      },
+      "group": {
+        "name": "Grupo Parlamentario Popular",
+        "reference": "Cargos, Grupo Parlamentario Popular, Diputado",
+        "startsOn": "2026-11-10"
+      }
+    }
+  }
+}

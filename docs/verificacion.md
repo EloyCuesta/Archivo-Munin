@@ -42,6 +42,7 @@ Playwright prueba la compilación en el puerto 3100. Si ya hay un servidor, comp
 ```bash
 node scripts/roadmap.mjs check
 node --test scripts/roadmap.test.mjs
+node --test scripts/sustituciones-cantabria.test.mjs
 node scripts/check-docs.mjs
 ```
 
