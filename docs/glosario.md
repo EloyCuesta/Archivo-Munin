@@ -44,10 +44,10 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Programa | Documento oficial de un partido con sus propuestas; es evidencia del partido, no de una persona | `Policy` y `PolicyRevision` (T14) |
 | Posición por tema | Resumen editorial de lo que dice o vota alguien sobre un tema, siempre enlazado a sus evidencias | `Policy` y `PolicyRevision` (T14) |
 | Tema | Etiqueta temática de una evidencia: vivienda, sanidad, impuestos… Es una clasificación del archivo, no un dato de la fuente ni una posición por tema. Hoy la llevan las declaraciones | `Topic`, tablas `topics` y `statement_topics` |
-| Concepto económico | Retribución, dieta o indemnización, con importe, moneda, periodo y alcance | Llega con T16 |
-| Baremo | Cuantía que corresponde a un cargo según la norma, no a una persona concreta | Llega con T16 |
-| Cifra declarada | Importe que declara la propia persona | Llega con T16 |
-| Pago documentado | Importe que consta pagado en un documento | Llega con T16 |
+| Concepto económico | Retribución, dieta o indemnización, con importe, moneda, periodo y alcance | `EconomicConcept`, tabla `economic_concepts` |
+| Baremo | Cuantía que corresponde a un cargo según la norma, no a una persona concreta | `AmountNature.Scale` |
+| Cifra declarada | Importe que declara la propia persona | `AmountNature.Declared` |
+| Pago documentado | Importe que consta pagado en un documento | `AmountNature.Paid` |
 | Declaración de bienes | Documento fechado en que una persona declara su patrimonio, por categorías | Llega con T19 |
 | Borrador | Dato en preparación, invisible en la web | `StatementStatus.Draft` en las declaraciones; `PublicationStatus.Draft` en personas y partidos |
 | Publicado | Dato revisado y con fuente, visible en la web | `StatementStatus.Published`; `PublicationStatus.Published` |

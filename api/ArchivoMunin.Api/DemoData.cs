@@ -21,6 +21,7 @@ internal sealed record TableCounts(
     int Positions,
     int Memberships,
     int Revisions,
+    int EconomicConcepts,
     int DemoRows)
 {
     public override string ToString() =>
@@ -29,7 +30,8 @@ internal sealed record TableCounts(
         $"temas de declaraciones {StatementTopics}, instituciones {Institutions}, " +
         $"legislaturas {Legislatures}, grupos parlamentarios {ParliamentaryGroups}, " +
         $"vínculos de grupo y partido {GroupParties}, cargos {Positions}, " +
-        $"pertenencias {Memberships}, cambios en el historial {Revisions}; filas de demo: {DemoRows}";
+        $"pertenencias {Memberships}, cambios en el historial {Revisions}, " +
+        $"conceptos económicos {EconomicConcepts}; filas de demo: {DemoRows}";
 }
 
 /// <summary>
@@ -56,6 +58,9 @@ internal static class DemoData
     private const string PartyRegistryUrl = "https://example.org/demo/registro-de-partidos-ficticio";
     private const string RegionalRegistryUrl = "https://example.org/demo/registro-de-diputados-autonomicos-ficticio";
     private const string RegionalDiaryUrl = "https://example.org/demo/diario-de-sesiones-autonomico-ficticio";
+    private const string ScaleUrl = "https://example.org/demo/baremo-de-retribuciones-ficticio";
+    private const string PaymentsUrl = "https://example.org/demo/relacion-de-pagos-ficticia";
+    private const string DeclarationUrl = "https://example.org/demo/declaracion-de-actividades-ficticia";
 
     /// <summary>Una cita de demo, con la persona que la dijo y los temas del catálogo con que se etiqueta.</summary>
     private sealed record DemoStatement(
@@ -121,6 +126,15 @@ internal static class DemoData
             [RegionalDiaryUrl] = await UpsertSourceAsync(db, RegionalDiaryUrl,
                 "Diario de Sesiones autonómico de ejemplo (demo, documento ficticio)", "Parlamento Autonómico Demo (ficticio)",
                 new DateOnly(2024, 5, 10), new DateOnly(2026, 12, 9), cancellationToken),
+            [ScaleUrl] = await UpsertSourceAsync(db, ScaleUrl,
+                "Baremo de retribuciones de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
+                new DateOnly(2026, 1, 10), new DateOnly(2026, 12, 13), cancellationToken),
+            [PaymentsUrl] = await UpsertSourceAsync(db, PaymentsUrl,
+                "Relación de pagos de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
+                new DateOnly(2026, 3, 2), new DateOnly(2026, 12, 13), cancellationToken),
+            [DeclarationUrl] = await UpsertSourceAsync(db, DeclarationUrl,
+                "Declaración de actividades de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
+                new DateOnly(2026, 1, 20), new DateOnly(2026, 12, 13), cancellationToken),
         };
 
         // Publicados, con la fuente de su nombre (D-24): el registro de partidos para los
@@ -224,9 +238,9 @@ internal static class DemoData
         var registry = sources[RegistryUrl];
 
         // Dos cargos de la misma persona, uno en cada legislatura.
-        await UpsertPositionAsync(db, person, firstLegislature, "Diputada (demo)",
+        var firstPosition = await UpsertPositionAsync(db, person, firstLegislature, "Diputada (demo)",
             new DateOnly(2025, 1, 13), new DateOnly(2026, 1, 9), registry, "Sección I (referencia de ejemplo)", cancellationToken);
-        await UpsertPositionAsync(db, person, secondLegislature, "Diputada (demo)",
+        var secondPosition = await UpsertPositionAsync(db, person, secondLegislature, "Diputada (demo)",
             new DateOnly(2026, 1, 10), null, registry, "Sección II (referencia de ejemplo)", cancellationToken);
 
         // El partido desde el primer cargo (lo acredita la fuente del cargo) y dos grupos
@@ -291,6 +305,23 @@ internal static class DemoData
         await UpsertGroupPartyAsync(db, firstGroup, party, registry,
             "Grupos: «de la lista del Partido Demo» (referencia de ejemplo)", cancellationToken);
 
+        // Conceptos económicos (T16, D-38). El baremo de la Asamblea Demo y el pago a la Persona Demo
+        // tienen el mismo nombre, importe, moneda y unidad: los distinguen la naturaleza y a quién se
+        // refieren. La dieta no tiene cuantía publicada y se queda sin importe, no en 0.
+        const string role = "Diputado o diputada (demo)";
+        await UpsertConceptAsync(db, "Asignación mensual (demo)", AmountNature.Scale, institution, role, null,
+            1000.00m, AmountUnit.Monthly, new DateOnly(2026, 1, 10), null,
+            sources[ScaleUrl], "Artículo 2 (referencia de ejemplo)", cancellationToken);
+        await UpsertConceptAsync(db, "Dieta por asistencia a sesión (demo)", AmountNature.Scale, institution, role, null,
+            null, AmountUnit.PerSession, new DateOnly(2026, 1, 10), null,
+            sources[ScaleUrl], "Artículo 5, sin cuantía (referencia de ejemplo)", cancellationToken);
+        await UpsertConceptAsync(db, "Asignación mensual (demo)", AmountNature.Paid, null, null, secondPosition,
+            1000.00m, AmountUnit.Monthly, new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 28),
+            sources[PaymentsUrl], "Febrero de 2026, fila 1 (referencia de ejemplo)", cancellationToken);
+        await UpsertConceptAsync(db, "Retribución anual declarada (demo)", AmountNature.Declared, null, null, firstPosition,
+            12000.00m, AmountUnit.Yearly, new DateOnly(2025, 1, 1), new DateOnly(2025, 12, 31),
+            sources[DeclarationUrl], "Apartado 1 (referencia de ejemplo)", cancellationToken);
+
         // Lo que se cambió desde el panel en estos registros se acaba de deshacer: su historial ya
         // no describe lo que tienen, y una cita no debe decir en la web que se corrigió (D-25).
         var statementIds = matches.OfType<Statement>().Select(s => (int?)s.Id).ToList();
@@ -313,7 +344,8 @@ internal static class DemoData
             await db.ParliamentaryGroups.CountAsync(g => g.IsDemo, cancellationToken) +
             await db.ParliamentaryGroupParties.CountAsync(l => l.IsDemo, cancellationToken) +
             await db.Positions.CountAsync(p => p.IsDemo, cancellationToken) +
-            await db.Memberships.CountAsync(m => m.IsDemo, cancellationToken);
+            await db.Memberships.CountAsync(m => m.IsDemo, cancellationToken) +
+            await db.EconomicConcepts.CountAsync(c => c.IsDemo, cancellationToken);
 
         return new TableCounts(
             await db.Parties.CountAsync(cancellationToken),
@@ -332,6 +364,7 @@ internal static class DemoData
             await db.Positions.CountAsync(cancellationToken),
             await db.Memberships.CountAsync(cancellationToken),
             await db.Revisions.CountAsync(cancellationToken),
+            await db.EconomicConcepts.CountAsync(cancellationToken),
             demoRows);
     }
 
@@ -425,7 +458,7 @@ internal static class DemoData
         return group;
     }
 
-    private static async Task UpsertPositionAsync(MuninDbContext db, Person person, Legislature legislature, string title,
+    private static async Task<Position> UpsertPositionAsync(MuninDbContext db, Person person, Legislature legislature, string title,
         DateOnly? startsOn, DateOnly? endsOn, Source source, string reference, CancellationToken cancellationToken)
     {
         var position = person.Id == 0 || legislature.Id == 0
@@ -443,6 +476,39 @@ internal static class DemoData
         position.Source = source;
         position.Reference = reference;
         position.IsDemo = true;
+        return position;
+    }
+
+    /// <summary>
+    /// Un concepto económico: un baremo lleva institución y cargo de la norma, y lo declarado o
+    /// pagado, el cargo de la persona; lo que no toca va nulo. Sin importe, tampoco hay moneda.
+    /// </summary>
+    private static async Task UpsertConceptAsync(MuninDbContext db, string name, AmountNature nature,
+        Institution? institution, string? role, Position? position, decimal? amount, AmountUnit unit,
+        DateOnly? startsOn, DateOnly? endsOn, Source source, string reference, CancellationToken cancellationToken)
+    {
+        var institutionId = institution?.Id;
+        var positionId = position?.Id;
+        var concept = institutionId == 0 || positionId == 0
+            ? null
+            : await db.EconomicConcepts.SingleOrDefaultAsync(
+                c => c.IsDemo && c.Name == name && c.Nature == nature
+                    && c.InstitutionId == institutionId && c.PositionId == positionId,
+                cancellationToken);
+        if (concept is null)
+        {
+            concept = new EconomicConcept { Name = name, Nature = nature, Institution = institution, Position = position };
+            db.EconomicConcepts.Add(concept);
+        }
+        concept.Role = role;
+        concept.Amount = amount;
+        concept.Currency = amount is null ? null : "EUR";
+        concept.Unit = unit;
+        concept.StartsOn = startsOn;
+        concept.EndsOn = endsOn;
+        concept.Source = source;
+        concept.Reference = reference;
+        concept.IsDemo = true;
     }
 
     private static async Task UpsertGroupPartyAsync(MuninDbContext db, ParliamentaryGroup group, Party party, Source source,

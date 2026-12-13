@@ -35,6 +35,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<ImportRun> ImportRuns => Set<ImportRun>();
     public DbSet<ImportRunItem> ImportRunItems => Set<ImportRunItem>();
     public DbSet<Municipality> Municipalities => Set<Municipality>();
+    public DbSet<EconomicConcept> EconomicConcepts => Set<EconomicConcept>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -500,6 +501,54 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             municipality.HasOne(m => m.Source)
                 .WithMany()
                 .HasForeignKey(m => m.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Retribuciones, dietas e indemnizaciones (T16, D-38).
+        modelBuilder.Entity<EconomicConcept>(concept =>
+        {
+            concept.ToTable("economic_concepts", table =>
+            {
+                table.HasCheckConstraint("ck_economic_concepts_nature", "`Nature` IN ('Scale','Declared','Paid')");
+                table.HasCheckConstraint("ck_economic_concepts_unit",
+                    "`Unit` IS NULL OR `Unit` IN ('Monthly','Yearly','Daily','PerSession','PerKilometre','OneOff')");
+
+                // Un baremo es de un cargo de una institución; lo declarado y lo pagado, de una
+                // persona por su cargo. Así un mismo importe no puede pasar de una naturaleza a otra
+                // sin cambiar también a quién se refiere.
+                table.HasCheckConstraint("ck_economic_concepts_scope", """
+                    (`Nature` = 'Scale' AND `InstitutionId` IS NOT NULL AND `Role` IS NOT NULL AND `PositionId` IS NULL)
+                    OR (`Nature` <> 'Scale' AND `PositionId` IS NOT NULL AND `InstitutionId` IS NULL AND `Role` IS NULL)
+                    """);
+
+                // Un importe lleva su moneda y su unidad. Sin importe no hay moneda: la ausencia no
+                // se rellena con 0.
+                table.HasCheckConstraint("ck_economic_concepts_amount",
+                    "`Amount` IS NULL OR (`Amount` >= 0 AND `Unit` IS NOT NULL)");
+                // La columna no distingue mayúsculas: «c» hace que el código vaya en mayúsculas, como en ISO 4217.
+                table.HasCheckConstraint("ck_economic_concepts_currency",
+                    "(`Amount` IS NULL) = (`Currency` IS NULL) AND (`Currency` IS NULL OR REGEXP_LIKE(`Currency`, '^[A-Z]{3}$', 'c'))");
+                table.HasCheckConstraint("ck_economic_concepts_dates", DatesInOrder);
+            });
+            concept.Property(c => c.Name).HasMaxLength(200);
+            concept.Property(c => c.Nature).HasConversion<string>().HasMaxLength(12);
+            concept.Property(c => c.Role).HasMaxLength(120);
+            concept.Property(c => c.Amount).HasPrecision(12, 2);
+            concept.Property(c => c.Currency).HasMaxLength(3).IsFixedLength();
+            concept.Property(c => c.Unit).HasConversion<string>().HasMaxLength(16);
+            concept.Property(c => c.Reference).HasMaxLength(200);
+
+            concept.HasOne(c => c.Institution)
+                .WithMany()
+                .HasForeignKey(c => c.InstitutionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            concept.HasOne(c => c.Position)
+                .WithMany()
+                .HasForeignKey(c => c.PositionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            concept.HasOne(c => c.Source)
+                .WithMany()
+                .HasForeignKey(c => c.SourceId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

@@ -288,6 +288,34 @@ El catálogo de municipios de la relación oficial del INE (MUN01, D-29; `docs/m
 - `ck_municipalities_ine_code`: `IneCode REGEXP '^[0-9]{5}$'`.
 - `ck_municipalities_reference_year`: `ReferenceYear BETWEEN 1900 AND 2999`.
 
+### `economic_concepts` — conceptos económicos
+Retribuciones, dietas e indemnizaciones tal como las da su fuente (T16, D-38). La entidad está en `api/ArchivoMunin.Api/Model/Economia.cs`. Ninguna ruta las devuelve todavía: la edición y la publicación llegan con T17.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `Name` | varchar(200) | El concepto como lo nombra la fuente: «Asignación constitucional» |
+| `Nature` | varchar(12) | `Scale` (baremo), `Declared` (cifra declarada) o `Paid` (pago documentado) |
+| `InstitutionId` | int, nulo | Solo en un baremo: la institución donde rige. Foránea a `institutions`, `RESTRICT` |
+| `Role` | varchar(120), nulo | Solo en un baremo: el cargo como lo nombra la norma, «Diputado». No es una fila de `positions` |
+| `PositionId` | int, nulo | Solo en lo declarado o pagado: el cargo de la persona, y con él la persona. Foránea a `positions`, `RESTRICT` |
+| `Amount` | decimal(12,2), nulo | El importe, si consta. Sin valor por defecto: si no consta queda nulo, nunca 0 |
+| `Currency` | char(3), nulo | Código ISO 4217 en mayúsculas, `EUR`. Va si y solo si hay importe |
+| `Unit` | varchar(16), nulo | A qué se refiere el importe: `Monthly`, `Yearly`, `Daily`, `PerSession`, `PerKilometre` u `OneOff` (pago puntual). Obligatoria con importe; nula si la fuente no la da |
+| `StartsOn` | date, nulo | Desde cuándo rige o inicio del periodo al que se refiere; nulo si no consta |
+| `EndsOn` | date, nulo | Fin de la vigencia o del periodo; nulo si no consta o sigue vigente |
+| `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
+| `Reference` | varchar(200), nulo | Artículo, tabla o fila dentro de la fuente |
+| `IsDemo` | tinyint(1) | |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: `InstitutionId`, `PositionId` y `SourceId`. Restricciones:
+- `ck_economic_concepts_nature` y `ck_economic_concepts_unit`: solo los valores de la tabla.
+- `ck_economic_concepts_scope`: un baremo lleva institución y cargo de la norma, y no lleva cargo de persona; lo declarado y lo pagado llevan el cargo de la persona, y no llevan institución ni cargo de la norma. Un mismo importe no cambia de naturaleza sin cambiar a quién se refiere.
+- `ck_economic_concepts_amount`: un importe no es negativo y lleva su unidad.
+- `ck_economic_concepts_currency`: hay moneda si y solo si hay importe, con tres letras mayúsculas.
+- `ck_economic_concepts_dates`: el fin no es anterior al inicio.
+
 ## Relaciones
 ```
 people, parties >── 0..1 sources              (la fuente del nombre)
@@ -305,6 +333,9 @@ statements, people, parties 1 ──< revisions >── 1 accounts
 import_runs 1 ──< import_run_items >── 0..1 people   (la persona y la elegida)
 import_runs >── 0..1 import_runs                    (la vista previa que aplica)
 municipalities >── 1 sources                        (la relación del INE)
+economic_concepts >── 0..1 institutions             (un baremo: institución y cargo de la norma)
+economic_concepts >── 0..1 positions                (lo declarado o pagado: el cargo de la persona)
+economic_concepts >── 1 sources
 ```
 
 ## Reglas del esquema
@@ -322,7 +353,7 @@ municipalities >── 1 sources                        (la relación del INE)
 | CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |
 | T14 y T15 | Programas y posiciones por tema, sobre el catálogo de `topics` |
-| T16 a T18 | Conceptos económicos con importe decimal, moneda, periodo y naturaleza |
+| T17 y T18 | Estado de borrador y publicación de los conceptos económicos (T16 creó `economic_concepts`) |
 | T19 y T20 | Declaraciones de bienes fechadas, por categorías |
 | T21 | Rectificaciones |
 

@@ -163,24 +163,29 @@ dotnet tool restore
 | Añadir una migración tras cambiar el modelo | `dotnet ef migrations add NombreDelCambio --project api/ArchivoMunin.Api --output-dir Migrations` |
 | Vaciar la base (quita todas las tablas y sus datos) | `dotnet ef database update 0 --project api/ArchivoMunin.Api` |
 
-Hay quince tablas:
+Hay veintitrés tablas:
 - `parties` (partidos), `people` (personas), `sources` (fuentes, con su URL y la fecha de consulta) y `statements` (declaraciones, con la fecha del hecho y la referencia a página, minuto o sección);
 - `topics` (temas) y `statement_topics` (los temas de cada declaración). La migración crea tres temas: vivienda, sanidad e impuestos;
-- `institutions`, `legislatures` y `parliamentary_groups`;
+- `institutions`, `legislatures`, `parliamentary_groups` y `parliamentary_group_parties` (el partido de la lista de un grupo, con su fuente);
 - `positions` (cargos) y `memberships` (pertenencias a un partido o a un grupo), con su periodo y su fuente;
 - `accounts` (cuentas del panel, con el hash de la contraseña) y `account_sessions` (sus sesiones, con el hash del token);
 - `revisions` (el historial de cambios del panel: qué cuenta cambió qué, cuándo y por qué);
-- `municipalities` (el catálogo de municipios del INE, con su código, su denominación y su fuente).
+- `import_runs` e `import_run_items` (el registro de cada importación de diputados y de sus filas);
+- `municipalities` (el catálogo de municipios del INE, con su código, su denominación y su fuente);
+- `votings` e `individual_votes` (votaciones nominales de la XV y el voto de cada cargo);
+- `policies` y `policy_revisions` (posiciones por tema y su historial);
+- `economic_concepts` (retribuciones, dietas e indemnizaciones: baremo, cifra declarada o pago documentado, con importe, moneda, unidad, vigencia y fuente).
 
 Una declaración, una persona o un partido pueden estar en borrador o publicados, y la base impide publicarlos sin fuente. Una declaración, además, puede estar retirada. El detalle está en [docs/modelo-de-datos.md](docs/modelo-de-datos.md).
 
 `cargar-demo` añade datos ficticios marcados con `IsDemo`:
 - dos partidos y dos personas, publicados con la fuente de su nombre;
-- seis fuentes en `example.org`;
-- cinco declaraciones, cuatro publicadas y una en borrador, con sus temas;
-- una institución con dos legislaturas y dos grupos parlamentarios;
-- tres cargos: dos de la Persona Demo y uno de la Otra Persona Demo;
-- seis pertenencias: la Persona Demo, a su partido y a dos grupos sucesivos; la otra persona, a un grupo y a dos partidos sucesivos (cambia de partido el 1 de marzo de 2026).
+- once fuentes en `example.org`;
+- seis declaraciones, cinco publicadas y una en borrador, con sus temas;
+- dos instituciones, una estatal y una autonómica, con tres legislaturas, tres grupos parlamentarios y dos vínculos de grupo y partido;
+- cuatro cargos: tres de la Persona Demo (uno autonómico) y uno de la Otra Persona Demo;
+- siete pertenencias: la Persona Demo, a su partido y a tres grupos sucesivos (uno autonómico); la otra persona, a un grupo y a dos partidos sucesivos (cambia de partido el 1 de marzo de 2026);
+- cuatro conceptos económicos (D-38): un baremo y un pago con el mismo importe mensual, una cifra declarada y una dieta sin cuantía publicada.
 
 Se puede repetir: actualiza esos registros en lugar de duplicarlos, deshace lo que se haya cambiado en ellos desde el panel y borra su historial. Al terminar muestra cuántas filas hay en cada tabla.
 

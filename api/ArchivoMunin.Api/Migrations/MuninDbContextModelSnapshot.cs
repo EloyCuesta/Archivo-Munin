@@ -96,6 +96,91 @@ namespace ArchivoMunin.Api.Migrations
                     b.ToTable("account_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.EconomicConcept", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("InstitutionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Nature")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<int?>("PositionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionId");
+
+                    b.HasIndex("PositionId");
+
+                    b.HasIndex("SourceId");
+
+                    b.ToTable("economic_concepts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economic_concepts_amount", "`Amount` IS NULL OR (`Amount` >= 0 AND `Unit` IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_economic_concepts_currency", "(`Amount` IS NULL) = (`Currency` IS NULL) AND (`Currency` IS NULL OR REGEXP_LIKE(`Currency`, '^[A-Z]{3}$', 'c'))");
+
+                            t.HasCheckConstraint("ck_economic_concepts_dates", "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`");
+
+                            t.HasCheckConstraint("ck_economic_concepts_nature", "`Nature` IN ('Scale','Declared','Paid')");
+
+                            t.HasCheckConstraint("ck_economic_concepts_scope", "(`Nature` = 'Scale' AND `InstitutionId` IS NOT NULL AND `Role` IS NOT NULL AND `PositionId` IS NULL)\nOR (`Nature` <> 'Scale' AND `PositionId` IS NOT NULL AND `InstitutionId` IS NULL AND `Role` IS NULL)");
+
+                            t.HasCheckConstraint("ck_economic_concepts_unit", "`Unit` IS NULL OR `Unit` IN ('Monthly','Yearly','Daily','PerSession','PerKilometre','OneOff')");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRun", b =>
                 {
                     b.Property<int>("Id")
@@ -1138,6 +1223,31 @@ namespace ArchivoMunin.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.EconomicConcept", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Institution", "Institution")
+                        .WithMany()
+                        .HasForeignKey("InstitutionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Institution");
+
+                    b.Navigation("Position");
+
+                    b.Navigation("Source");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRun", b =>

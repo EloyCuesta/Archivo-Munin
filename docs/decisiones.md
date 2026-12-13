@@ -484,7 +484,24 @@ Se sustituye el catálogo anterior por [cinco responsabilidades y cuatro procedi
 
 La portada usa componentes React del frontend actual y comparte estado con una lista accesible. Para que las fuentes institucionales se puedan consultar incluso sin datos personales publicados, se seleccionan [referencias institucionales](fuentes-y-evidencias.md#referencias-del-círculo) en el servidor desde los lotes existentes. La raíz de Turbopack incluye el repositorio para resolver esos ficheros al compilar. El navegador solo recibe las entradas seleccionadas. La API sigue siendo el origen de fichas y votos personales. Las maquetas ficticias permanecen separadas. No se crea una nueva dependencia ni un canal de escritura.
 
+## D-38 · Conceptos económicos: la naturaleza de la cifra decide a quién se refiere
+*13 dic 2026 · T16*
+- **Contexto.** T16 pide guardar retribuciones, dietas e indemnizaciones con importe, moneda, periodicidad, vigencia, fuente y alcance. Un baremo y un pago con el mismo importe deben seguir siendo datos distintos, y una cuantía que no consta no puede quedar en 0 ([datos económicos](fuentes-y-evidencias.md#datos-económicos)).
+- **Decisión.**
+  - **Una tabla.** `economic_concepts` guarda los tres tipos de cifra, separados por `Nature`: baremo, cifra declarada o pago documentado. El concepto conserva el nombre que le da la fuente.
+  - **Alcance por naturaleza.** Un baremo corresponde a un cargo según la norma, así que lleva la institución y el cargo como lo nombra la norma, sin persona. Lo declarado y lo pagado son de una persona por su cargo, así que llevan la fila de `positions`, que ya da persona, legislatura e institución (T04). La base lo comprueba (`ck_economic_concepts_scope`): un importe no puede pasar de baremo a pago sin cambiar también a quién se refiere.
+  - **Importe ausente.** `Amount` es `decimal(12,2)` nulo y sin valor por defecto. Con importe, la moneda (ISO 4217) y la unidad son obligatorias. Sin importe, no hay moneda, y la unidad se guarda si la fuente la da.
+  - **Unidad.** Una lista cerrada: mensual, anual, diaria, por sesión, por kilómetro o puntual. Así no se suman ni se comparan importes de distinta unidad.
+  - **Vigencia.** `StartsOn` y `EndsOn`, nulas si no constan, como en los cargos. En un baremo marcan cuándo rige; en lo declarado o pagado, el periodo al que se refiere.
+  - **Sin publicación.** T16 no añade estado ni rutas. El borrador, la edición y la lectura pública son de T17. La demo carga un baremo y un pago de 1.000,00 EUR mensuales, una cifra declarada y una dieta sin cuantía publicada.
+- **Consecuencias.**
+  - Que un pago documentado corresponda a un baremo no se guarda ni se deduce: son filas independientes.
+  - La base no comprueba que el periodo de lo pagado caiga dentro del cargo: MySQL no admite restricciones entre tablas. Lo comprobará quien edite (T17).
+  - Un total pagado por una institución sin desglose por persona no cabe hoy en la tabla. Queda «Pendiente».
+
 ## Pendiente
+- Cómo se registra un total económico de una institución sin desglose por persona (D-38): hoy un pago exige el cargo de una persona. Antes de registrar uno en T18.
+- Si un concepto económico admite importes negativos, como un reintegro (D-38). Hoy `ck_economic_concepts_amount` los rechaza.
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
 - Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.
 - Cómo se aplica una relación del INE de otro año: un cambio de denominación, una fusión o un municipio nuevo, sin perder el enlace ni lo que dependa del municipio (D-29). Hoy sale como conflicto o como municipio que no está en el lote. Antes de importar la relación a 1 de enero de 2027.
