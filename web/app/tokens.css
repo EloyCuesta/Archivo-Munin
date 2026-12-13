@@ -79,3 +79,58 @@
   --badge-done-bg: light-dark(#dff3ea, #173d2e);
   --badge-done-text: light-dark(#165941, #a6e8c9);
 }
+
+/* El círculo de Munin. El grabado conserva tinta y pergamino en ambos modos. */
+[data-munin], .site-header:has(~ [data-munin]:not([hidden])) {
+  color-scheme: dark;
+  --night: #091b25;
+  --sun: #ffad68;
+  --parchment: #fff1ce;
+  --deep: #05131b;
+  --sky: #103341;
+  --ink: #09202c;
+  --paper: #fff1ce;
+  --muted: #c1d6d4;
+  --fire: #ffad68;
+  --wax: #ff874c;
+  --ice: #81ded2;
+  --lilac: #ceb9ff;
+  --brass: #bb9c70;
+  --line: #577377;
+  --serif: "Baskerville Old Face", "Baskerville", "Palatino Linotype", Georgia, serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --mono: Consolas, "Courier New", monospace;
+  --coast-hatch: #34717b;
+  --coast-sea: #286374;
+  --coast-peaks: #103443;
+  --coast-tower: #397180;
+  --coast-stripes: #163342;
+  --coast-light: #70a6ac;
+  --circle-glow: #ff98402b;
+  --circle-backdrop: #020a10da;
+  --circle-accent-font: "Garamond", "Times New Roman", serif;
+  --circle-width: 84rem;
+  --circle-dial: min(100%, max(68svh, 35rem), 48rem);
+  --circle-title: clamp(3.2rem, 6.6vw, 6.8rem);
+  --circle-subtitle: clamp(2.2rem, 3.8vw, 3.6rem);
+  --circle-label: clamp(.95rem, 2.85cqw, 1.25rem);
+  --circle-caption: .83rem;
+  --circle-intro: clamp(1.05rem, 1.4vw, 1.22rem);
+  --circle-spacing: .1em;
+  --circle-dialog: 33rem;
+}
+@media (prefers-color-scheme: light) {
+  [data-munin], .site-header:has(~ [data-munin]:not([hidden])) {
+    color-scheme: light;
+    --night: #f7eed8;
+    --deep: #e0d7bc;
+    --sky: #e5e9d8;
+    --paper: #102a36;
+    --muted: #344f58;
+    --fire: #9c3d17;
+    --ice: #00605d;
+    --lilac: #614284;
+    --brass: #865a32;
+    --line: #887a62;
+  }
+}

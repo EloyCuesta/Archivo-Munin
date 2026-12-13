@@ -99,6 +99,23 @@ Hay una excepción: la comprobación de la ficha de un cargo importado (`importa
 
 Se usan siempre con estas mismas palabras.
 
+## Referencias del círculo
+
+La portada utiliza fechas, referencias y enlaces institucionales del inicio de la XI legislatura y de la constitución de grupos del Parlamento de Cantabria, el catálogo y recuento del INE y puntos votados por el Congreso. Las fuentes y sus fechas de consulta proceden de los lotes. La referencia a una votación documenta el punto y da acceso al acta. La muestra local no autoriza a presentar votos individuales o afiliaciones. Solo se enlazan fichas personales publicadas por la API. Una entrada de cobertura sin documento debe explicar el hueco y quedar fuera del filtro por año del hecho.
+
+## Financiación y relaciones de interés público
+
+Criterio para ampliar el portal. La [cobertura actual](../README.md) sigue siendo parcial. Solo se considera información pública de procedencia legítima, necesaria para entender una actividad o responsabilidad pública. Que un documento sea accesible no justifica reproducir datos privados ni perfilar relaciones familiares o personales. Minimiza también extractos, vínculos y metadatos que permitan deducir una identidad reservada.
+
+| Si el documento recoge… | Se puede mostrar | Límite |
+| --- | --- | --- |
+| Ingresos de un partido | Origen expresamente identificado, partido receptor, ámbito de las cuentas, concepto, fecha o periodo, naturaleza, cuantía y moneda si constan | Un total sin desglose permanece agregado. Explica si la fuente no identifica al financiador. No atribuyas el dinero a miembros, grupos o sedes. |
+| Dinero de una organización a un representante | Receptor directo identificado, origen, motivo, fecha, periodo, importe si consta y documento que lo acredita | Distingue declaración, concesión y pago efectivo. El nombre «donación» exige que la fuente lo respalde. |
+| Cargo, encuentro o actividad compartida | Entidades y participantes pertinentes, función pública, objeto, fecha y referencia del acto o periodo | Una agenda puede documentar una convocatoria. Para afirmar asistencia hace falta constancia. Sin prueba de pago no hay operación económica. |
+| Objetivo o compromiso | Responsable, finalidad, fecha, hitos y fuentes separadas para propuesta, decisión, voto, ejecución y resultado | Cumplimiento, causalidad, influencia o irregularidad no se deducen de coincidencias, vínculos ni secuencia temporal. |
+
+En todos los casos conserva URL, fecha de consulta y localizador. Si falta respaldo para la afirmación, mantenla fuera de publicación. Si hay un agregado acreditado pero el origen no es público, muestra «Sin dato publicado» y explica el límite. Un conflicto queda «Pendiente de revisar». Sin desglose nominal, un resultado de cámara no acredita votos individuales. Ningún hueco equivale a cero ni prueba que el hecho no ocurriera.
+
 ## Datos económicos
 - Cada importe muestra concepto, periodo y naturaleza de la cifra: **baremo** (lo que corresponde al cargo), **cifra declarada** (lo que declara la persona) o **pago documentado** (lo que consta pagado).
 - Importes de distinto periodo (mensual, anual) o tipo no se suman ni se comparan como si fueran iguales.

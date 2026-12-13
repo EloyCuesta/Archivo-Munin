@@ -3,6 +3,7 @@ paths:
   - "docs/**/*.md"
   - ".claude/**/*.md"
   - ".agents/**/*.md"
+  - ".codex/agents/*.toml"
   - "/README.md"
 ---
 # Documentación

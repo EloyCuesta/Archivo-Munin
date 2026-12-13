@@ -3,6 +3,8 @@ import { formatDate } from "@/lib/format";
 import type { PublicSource } from "@/lib/people";
 import styles from "./source.module.css";
 
+type OriginSource = Pick<PublicSource, "title" | "url" | "accessedOn"> & Partial<Pick<PublicSource, "lastUpdatedOn">>;
+
 // Las piezas con las que se muestra el origen de un dato publicado (docs/diseno.md):
 // su fuente enlazada, su periodo, sus fechas y los textos fijos de lo que falta.
 
@@ -74,7 +76,7 @@ export function SourceLink({ source }: { source: Pick<PublicSource, "url" | "tit
  * «datos actualizados» y no «actualizada»: la fecha es la de los datos que publica la institución
  * (en el Congreso, sus ficheros abiertos), no la de la página enlazada.
  */
-function SourceDates({ source }: { source: PublicSource }) {
+function SourceDates({ source }: { source: OriginSource }) {
   return (
     <>
       {NBSP}· consultada{NBSP}el{NBSP}<DateText date={source.accessedOn} />
@@ -96,7 +98,7 @@ export function Origin({
   reference,
   children,
 }: {
-  source: PublicSource;
+  source: OriginSource;
   reference: string | null;
   children?: ReactNode;
 }) {

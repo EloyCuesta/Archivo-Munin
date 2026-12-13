@@ -17,6 +17,8 @@ La web pública y el panel privado (D-23) usan Next.js 16 con App Router, TypeSc
 
 ## Estructura
 
+- `app/page.tsx` monta el círculo de portada. `app/_circle/` separa la selección institucional del servidor, los clientes públicos de la API y la navegación React. Conserva lista, URL, vuelta y el aviso de cobertura. Revisa [la arquitectura](../docs/arquitectura.md#portada-y-fuentes-institucionales) y prueba `e2e/circulo.spec.ts`. Los ejemplos ficticios de las maquetas se quedan en la documentación.
+
 - `app/` contiene las rutas, la navegación en `app/layout.tsx` y los componentes compartidos en `app/_components/`. Busca los patrones de citas, fuentes y estados en [Componentes que ya existen](../docs/diseno.md#componentes-que-ya-existen).
 - `lib/` contiene el cliente, los tipos de respuesta y los formatos. `lib/api.ts` resuelve `API_URL` con `apiUrl()`. La configuración local va en `web/.env.local`.
 - `app/autonomicos/` es el apartado regional (CAN03, D-33): el listado de cámaras autonómicas y la ficha de cada una (`app/autonomicos/[slug]/`), con sus diputados y sus grupos por legislatura. Se llega desde la portada. El filtro por cámara y fecha está en el listado de `app/politicos/`.

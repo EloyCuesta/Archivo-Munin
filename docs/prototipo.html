@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archivo Munin · Prototipo de transparencia pública</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#142b40,#f4f1e7);
+    --paper: light-dark(#faf6eb,#101d28);
+    --sheet: light-dark(#fffefa,#192c3c);
+    --soft: light-dark(#465c68,#b8cad5);
+    --mark: light-dark(#aa3b14,#ffae73);
+    --line: light-dark(#c2c6bd,#4d6576);
+    --orange: #ff9550;
+    --navy: #142b40;
+    --cream: #fff6dd;
+    --gap: clamp(1rem,3vw,2rem);
+    --rule: 2px solid var(--ink);
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.5 system-ui,sans-serif; overflow-wrap: anywhere }
+  header,main,footer { width: min(72rem,100% - 2rem); margin: auto }
+  header,.row,.intro,nav { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap }
+  header { padding-block: .85rem; border-bottom: var(--rule) }
+  .logo,h1,h2,h3 { font-family: Georgia,serif; font-weight: bold; margin: 0; line-height: 1.1; text-wrap: balance }
+  .logo { font-size: 1.75rem; letter-spacing: -.06em }
+  .logo::after { content: "."; color: var(--mark) }
+  nav { gap: 1.5rem }
+  a,summary,button { color: inherit; font: inherit; font-weight: 700; cursor: pointer; text-underline-offset: .22em; min-height: 2.75rem; padding-block: .65rem }
+  a:hover,summary:hover { color: var(--mark) }
+  :focus-visible { outline: 3px solid var(--mark); outline-offset: 3px }
+  .tag,.kicker,dt { font-size: .79rem; letter-spacing: .08em; font-weight: 750; text-transform: uppercase }
+  .tag { background: var(--orange); color: var(--navy); padding: .25rem .55rem; transform: rotate(-1deg); display: inline-block }
+  .intro { padding: var(--gap) 0; flex-wrap: nowrap }
+  .intro div { flex: 1 }
+  h1 { font-size: clamp(2.4rem,5.3vw,4.7rem); letter-spacing: -.055em; margin: .25rem 0 .75rem; line-height: 1 }
+  h1 em,.kicker,summary { color: var(--mark) }
+  .intro p { font-size: clamp(1rem,2vw,1.15rem); max-width: 41rem; margin: 0 }
+  svg { width: 29%; max-width: 20rem; color: var(--ink) }
+  form { background: var(--sheet); padding: 1rem; border: var(--rule); border-radius: .55rem; box-shadow: .24rem .24rem var(--ink);
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr .58fr auto; gap: 1rem; align-items: end }
+  label { font-size: .88rem; font-weight: 700; min-width: 0 }
+  input,select,button { font: inherit; font-size: 1rem; font-weight: 400; padding: .55rem; border-radius: .3rem; min-height: 2.85rem; color: var(--ink); background: var(--sheet); border: 1px solid var(--soft); width: 100%; margin-top: .3rem }
+  input::placeholder { color: var(--soft); opacity: 1 }
+  button { background: var(--ink); color: var(--paper); font-weight: bold; padding-inline: 1.1rem }
+  button:hover { color: var(--navy); background: var(--orange) }
+  .layout { display: grid; grid-template-columns: minmax(0,2.4fr) minmax(0,1fr); gap: var(--gap); margin: 2.5rem 0 }
+  h2 { font-size: 1.65rem; letter-spacing: -.035em }
+  h3 { font-size: 1.5rem; letter-spacing: -.02em; margin-top: .65rem }
+  p { margin: .6rem 0 }
+  article { background: var(--sheet); border: 1px solid var(--line); border-top: var(--rule); padding: clamp(1rem,2vw,1.5rem); margin-top: 1.15rem }
+  small,dt,.muted,aside p,footer { color: var(--soft); font-size: .92rem }
+  dt { font-size: .76rem }
+  dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin: 1rem 0 }
+  dd { margin: .2rem 0 0; font-weight: 650 }
+  details { margin-top: .75rem; border-top: 1px solid var(--line) }
+  details[open] { background: var(--paper); padding: 0 .75rem .75rem }
+  blockquote { margin: .5rem 0; border-left: .2rem solid var(--mark); padding-left: .8rem }
+  aside section { border-top: var(--rule); padding-top: 1rem; margin: 1.15rem 0 }
+  aside strong { display: block; color: var(--ink) }
+  aside p + p { padding-top: .7rem; border-top: 1px solid var(--line) }
+  footer { padding: 1rem 0 2rem; border-top: var(--rule) }
+  #empty { padding: 1.25rem 0 }
+  @media(max-width: 63rem) {
+    form { grid-template-columns: 1fr 1fr }
+    button { grid-column: 1 / -1 }
+    .layout { grid-template-columns: 1fr }
+    svg { width: 24% }
+  }
+  @media(max-width: 40rem) {
+    nav { gap: .8rem; font-size: .9rem }
+    header { gap: .4rem; padding-bottom: .3rem }
+    .intro { display: block; position: relative }
+    svg { position: absolute; width: 4.5rem; right: 0; top: .25rem }
+    .intro .tag { max-width: calc(100% - 5rem); font-size: .7rem }
+    h1 { margin-top: 1.15rem }
+    form,dl { grid-template-columns: 1fr; gap: .55rem }
+    form { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr) }
+    form label:nth-child(-n+2) { grid-column: 1 / -1 }
+    .layout { margin-top: 1.75rem }
+    dd { margin-top: 0 }
+  }
+  @media(max-width: 22rem) {
+    form { grid-template-columns: minmax(0,1fr) }
+    svg { display: none }
+    .intro .tag { max-width: 100% }
+  }
+</style>
+<header>
+  <span class="logo">Archivo Munin</span>
+  <nav aria-label="Principal"><a href="#consulta">Consultar</a><a href="#cobertura">Cobertura</a><a href="#criterio">Fuentes</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <span class="tag">Prototipo · Datos ficticios</span>
+      <h1>El dinero y los vínculos<br>del <em>poder público</em></h1>
+      <p>Explora quién financia a los partidos, qué pagos reciben los representantes y con quién se reúnen. Empieza por Cantabria.</p>
+    </div>
+    <svg aria-hidden="true" viewBox="0 0 320 210" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <circle cx="185" cy="99" r="87" fill="var(--orange)" stroke="none"/>
+      <path d="M17 86l43-40 36 31 27-22 41 36m73-19 26-21 45 39m-9 5V74m-12 21V63M14 178h294M49 190h214m-41 10h34"/>
+      <path d="M27 178V86h48v92m-55-93 31-23 32 23zM39 98v39m12-39v39m12-39v39m185 41v-66h47v66m-54-67 31-22 31 22zM261 124v38m19-38v38" fill="var(--paper)"/>
+      <g stroke="var(--navy)" stroke-width="4">
+        <path d="M137 76Q132 25 182 24q43-1 48 59 3 35 40 77l-46-11q-15 25-64 17Q99 151 137 76" fill="var(--navy)"/>
+        <path d="M141 49Q100 43 82 71l61 1 11-11z" fill="var(--cream)"/>
+        <circle cx="165" cy="49" r="13" fill="var(--cream)"/><circle cx="161" cy="51" r="4" fill="var(--navy)"/>
+        <path d="M175 166v12m24-13 6 13" stroke="currentColor"/>
+        <path d="M216 84q48 35 78 7l-4 18 13 9q-44 21-94-12M129 78q42 20 99-2l5 16q-60 25-111 1z" fill="var(--orange)"/>
+        <path d="M70 111l90-17 14 84H85z" fill="var(--cream)"/>
+        <path d="M88 122l51-10m-48 21 29-6m-25 16 42-8m-39 18 32-6"/>
+        <path d="M213 111q12 32-49 37l-15-17 44-23" fill="var(--navy)" stroke="var(--cream)" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+  <form role="search" aria-label="Consultar ejemplos" id="consulta">
+    <label>Persona, partido o entidad
+      <input type="search" id="query" placeholder="Ej. Partido Demo" autocomplete="off">
+    </label>
+    <label>Ámbito territorial
+      <select id="area">
+        <option value="">Todos los ámbitos</option>
+        <option value="local">Municipal</option>
+        <option value="regional">Ámbito autonómico</option>
+        <option value="government">Gobierno de Cantabria</option>
+        <option value="camera">Parlamento de Cantabria</option>
+        <option value="national">Gobierno de España</option>
+        <option value="congress">Congreso</option>
+      </select>
+    </label>
+    <label>Tipo de dato
+      <select id="type">
+        <option value="">Todos los datos</option>
+        <option value="party">Partidos · Ingresos</option>
+        <option value="personal">Pagos personales</option>
+        <option value="link">Vínculos</option>
+        <option value="track">Compromisos</option>
+      </select>
+    </label>
+    <label>Año
+      <select id="year">
+        <option value="">Todos</option>
+        <option>2026</option>
+        <option>2025</option>
+      </select>
+    </label>
+    <button type="reset">Quitar filtros</button>
+  </form>
+  <noscript>Sin JavaScript se muestran todos los ejemplos y sus fuentes. Activa JavaScript para filtrarlos.</noscript>
+  <div class="layout">
+    <section aria-labelledby="results">
+      <div class="row"><h2 id="results">Documentos de ejemplo</h2><span class="muted" role="status" id="status">4 registros ficticios</span></div>
+      <p id="empty" hidden>La maqueta no incluye registros para esta selección. Esto no indica que no haya actividad. Prueba a quitar los filtros.</p>
+      <article data-year="2026" data-type="party" data-area="regional" data-subjects="Partido Demo | Agencia Regional Demo">
+        <div class="row"><span class="kicker">Financiación de partido</span><small>12 mar 2026 · Autonómico · Cantabria</small></div>
+        <h3>Subvención para gastos de funcionamiento</h3>
+        <dl>
+          <div><dt>Origen</dt><dd>Agencia Regional Demo</dd></div>
+          <div><dt>Receptor</dt><dd>Partido Demo</dd></div>
+          <div><dt>Pago acreditado</dt><dd>12.400 €</dd></div>
+        </dl>
+        <p>Primer trimestre de 2026. El justificante identifica al partido como receptor. No acredita pagos a sus miembros.</p>
+        <details><summary>Ver justificante ficticio · pág. 3</summary>
+          <blockquote>Agencia Regional Demo · Transferencia abonada el 12 de marzo de 2026 al Partido Demo por 12.400 € para funcionamiento del primer trimestre.</blockquote>
+          <small>Extracto ficticio · Consulta simulada del 18 mar 2026 · example.org/demo/justificante</small>
+        </details>
+      </article>
+      <article data-year="2026" data-type="personal" data-area="local" data-subjects="Fundación Demo | Representante Demo | Ayuntamiento Demo">
+        <div class="row"><span class="kicker">Pago individual</span><small>7 mar 2026 · Municipal · Cantabria</small></div>
+        <h3>Honorarios por una conferencia pública</h3>
+        <dl>
+          <div><dt>Origen</dt><dd>Fundación Demo</dd></div>
+          <div><dt>Receptora</dt><dd>Representante Demo</dd></div>
+          <div><dt>Pago acreditado</dt><dd>350 €</dd></div>
+        </dl>
+        <p>La concejala del Ayuntamiento Demo recibió el pago por la conferencia del 2 mar 2026. El pago consta a título individual.</p>
+        <details><summary>Ver liquidación ficticia · asiento 8</summary>
+          <blockquote>Fundación Demo · Abonados 350 € a Representante Demo, concejala del Ayuntamiento Demo, el 7 de marzo de 2026 por la conferencia del 2 de marzo.</blockquote>
+          <small>Extracto ficticio · Consulta simulada del 18 mar 2026 · example.org/demo/liquidacion</small>
+        </details>
+      </article>
+      <article data-year="2026" data-type="link" data-area="local" data-subjects="Representante Demo | Empresa Demo | Ayuntamiento Demo">
+        <div class="row"><span class="kicker">Vínculo público</span><small>4 feb 2026 · Municipal · Cantabria</small></div>
+        <h3>Reunión sobre transporte local</h3>
+        <p>El acta recoge la participación de Representante Demo, concejala del Ayuntamiento Demo, y de Empresa Demo.</p>
+        <p><strong>Sin constancia de pago.</strong> El acta acredita la reunión y su objeto. No permite atribuir influencia sobre una decisión.</p>
+        <details><summary>Ver acta ficticia · punto 2</summary>
+          <blockquote>Ayuntamiento Demo · 4 de febrero de 2026. Asisten la concejala Representante Demo y Empresa Demo para tratar los horarios del transporte local.</blockquote>
+          <small>Extracto ficticio · Consulta simulada del 18 mar 2026 · example.org/demo/acta</small>
+        </details>
+      </article>
+      <article data-year="2025" data-type="party" data-area="regional" data-subjects="Partido Demo">
+        <div class="row"><span class="kicker">Financiación de partido</span><small>Ejercicio 2025 · Autonómico · Cantabria</small></div>
+        <h3>Cuotas declaradas sin desglose individual</h3>
+        <dl>
+          <div><dt>Quién aportó</dt><dd>Sin dato publicado</dd></div>
+          <div><dt>Receptor</dt><dd>Partido Demo</dd></div>
+          <div><dt>Total declarado</dt><dd>2.100 €</dd></div>
+        </dl>
+        <p>Las cuentas autonómicas solo publican el total anual. La fuente no identifica a quienes aportaron ni detalla cada cuota.</p>
+        <details><summary>Ver cuentas ficticias · apartado 4</summary>
+          <blockquote>Partido Demo · Cuentas autonómicas de Cantabria, 2025. Ingresos por cuotas de afiliación en el ejercicio, 2.100 €.</blockquote>
+          <small>Extracto ficticio · Consulta simulada del 18 mar 2026 · example.org/demo/cuentas</small>
+        </details>
+      </article>
+    </section>
+    <aside id="cobertura" aria-label="Alcance del proyecto">
+      <h2>Cobertura de Munin</h2>
+      <section>
+        <h3>Cantabria</h3>
+        <p><strong>Municipios</strong>Hay un catálogo geográfico. La actividad de los ayuntamientos está pendiente.</p>
+        <p><strong>Parlamento</strong>La aplicación admite fichas y grupos de la XI legislatura. La muestra depende de lo publicado.</p>
+        <p><strong>Gobierno de Cantabria</strong>Sin cobertura propia por ahora.</p>
+      </section>
+      <section>
+        <h3>España</h3>
+        <p><strong>Congreso</strong>Hay muestras de declaraciones, votos y programas. Falta el seguimiento completo de compromisos.</p>
+        <p><strong>Gobierno de España</strong>Sin cobertura propia por ahora.</p>
+      </section>
+      <section id="criterio">
+        <h3>Cómo leer las fuentes</h3>
+        <p>Esta maqueta simula funciones futuras. Todos los sujetos, documentos e importes de los ejemplos son ficticios.</p>
+        <p>En el portal cada dato debe enlazar al original, indicar su fecha y explicar qué permite comprobar.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>Archivo Munin · Prototipo local sin conexión a la API. Las búsquedas se quedan en este navegador.</footer>
+<script>
+  const form = document.querySelector("form");
+  const input = document.querySelector("#query");
+  const area = document.querySelector("#area");
+  const type = document.querySelector("#type");
+  const year = document.querySelector("#year");
+  const entries = [...document.querySelectorAll("article")];
+  const normalize = value => value.toLocaleLowerCase("es").normalize("NFD").replace(/\p{M}/gu, "");
+  function filter() {
+    const terms = normalize(input.value.trim()).split(/\s+/);
+    let count = 0;
+    for (const entry of entries) {
+      const match = (!year.value || entry.dataset.year === year.value)
+        && (!area.value || entry.dataset.area === area.value)
+        && (!type.value || entry.dataset.type === type.value)
+        && normalize(entry.dataset.subjects).split(" | ").some(subject =>
+          terms.every(term => subject.includes(term)));
+      entry.hidden = !match;
+      if (match) count++;
+    }
+    document.querySelector("#empty").hidden = count > 0;
+    document.querySelector("#status").textContent = count === 1 ? "1 registro ficticio" :
+      count ? count + " registros ficticios" : "Sin ejemplos para estos filtros";
+  }
+  form.addEventListener("input", filter);
+  form.addEventListener("submit", event => { event.preventDefault(); filter(); });
+  form.addEventListener("reset", () => requestAnimationFrame(filter));
+  filter();
+</script>
+</html>

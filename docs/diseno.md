@@ -2,6 +2,47 @@
 
 Cómo se ve y cómo habla Archivo Munin. Los valores viven en `web/app/tokens.css`; aquí se explica qué significa cada uno y cuándo se usa.
 
+## El círculo de Munin
+
+La [portada en React](../web/app/page.tsx) se recorre por niveles. La vista inicial separa **Dinero y vínculos**, personas, partidos y tres entradas institucionales y territoriales. Toca Parlamento, elige XI legislatura y abre la ficha oficial. Vuelve al mismo nivel, cambia a lista y revisa otra fuente. Prueba también Congreso y Municipios. En Dinero y vínculos debe quedar claro por qué faltan importes. La proximidad en el anillo solo indica opciones de navegación.
+
+El centro lleva al inicio o abre la lista desde la portada. Las flechas recorren opciones, Intro abre una y Escape vuelve desde el contenido o cierra un diálogo. Los filtros y la selección se conservan en la dirección. Hay hasta seis entradas por página. En móvil el detalle ocupa el lugar del anillo con un botón de vuelta. La cabecera mantiene las rutas habituales. El pie permite comprobar el servicio.
+
+Los tokens de la portada se limitan a la página y su cabecera. La tipografía de lectura usa el sistema, los titulares combinan serifas y cursiva y las marcas de nivel usan monoespaciada. La tinta y el pergamino cambian con el tema y el naranja identifica la selección. Los símbolos van acompañados de texto. Comprueba el tamaño táctil, los nombres largos y el contraste de la prueba en ambos temas.
+
+### Casos ficticios para comparar diseños
+
+[Explorar la segunda maqueta](circulo.html) · [Comparar con la primera](prototipo.html). Ambas son autónomas y usan los mismos cuatro casos ficticios. La segunda necesita JavaScript local para cambiar de vista. Ninguna altera la aplicación ni la base de datos.
+
+El lector puede empezar por alguien que conoce sin saber qué documento buscar. Al elegir un nombre, ese sujeto ocupa el centro y el borde pasa a mostrar los documentos que lo mencionan en una función identificada. Se puede cambiar de sujeto desde el extracto. La lista ofrece otra entrada a las mismas pruebas.
+
+El cuervo de Odín da al archivo una imagen de memoria y observación. Su ojo abre el índice. El anillo de signos angulares originales cambia con la profundidad de lectura. Son marcas de orientación sin interpretación histórica ni valor probatorio. La costa cántabra sitúa el punto de partida. La composición combina titulares de serifas y cursiva, etiquetas horizontales de lectura rápida y referencias monoespaciadas. El movimiento se puede reducir sin perder información.
+
+**Qué debe poder comprobarse**
+
+- Al entrar por Partido Demo se distinguen el pago y las cuotas anuales. El segundo documento no permite identificar aportantes.
+- Al entrar por Representante Demo, la forma redonda identifica dinero acreditado y el rombo una reunión. El texto sigue indicando la diferencia sin color. Al abrir el acta se lee quién asistió y qué queda sin acreditar.
+- La órbita inicial es un selector. Las posiciones no representan cercanía política ni conexiones personales. En una consulta más amplia habría que acotar la selección o paginar antes de amontonar nombres en el círculo.
+- Prueba una búsqueda, entra y vuelve, cambia a lista y abre la misma fuente. Compara con la [primera composición](prototipo.html) por errores de atribución y facilidad para recuperar el contexto. Comprueba el recorrido en móvil, con teclado y con movimiento reducido.
+
+Parte de la pregunta de cada pantalla. No traslades la rueda a formularios, tablas o comparaciones sin probar qué mejora aporta. Para evaluar identidad, legibilidad y utilidad sigue [el procedimiento visual](procedimientos/evaluar-consulta.md).
+
+## Primera propuesta para la portada y la ficha
+
+Abre [la maqueta local](prototipo.html) en un navegador. Los casos y documentos son ficticios. La propuesta no cambia la aplicación ni añade registros.
+
+Antes del círculo la navegación se repartía entre siete enlaces de cabecera y cinco apartados. A 360 px se repetía la marca y la cámara autonómica quedaba al final del listado. El diagnóstico de desarrollo exponía el servicio técnico. [Buscar](../web/app/buscar/page.tsx) solo busca declaraciones. [Políticos](../web/app/politicos/page.tsx) filtra por cámara y fecha. Ninguna de esas rutas busca financiadores.
+
+La propuesta sitúa Cantabria y el alcance de la muestra antes de los resultados. El lector elige ámbito, sujeto, año o tipo de registro. La búsqueda distingue a los participantes de una simple mención en el texto. La ficha distingue quién entrega dinero y quién lo recibe, muestra concepto, periodo y fuente y reserva otra composición para encuentros. La fuente se despliega junto al hecho sin perder los filtros. Los gobiernos tienen una entrada separada de las cámaras. El diagnóstico técnico queda para desarrollo. El cuervo orienta desde la cabecera y nunca califica a una persona.
+
+**Prueba de aceptación de la propuesta**
+
+1. En móvil, localiza la financiación del partido ficticio y abre su justificante. Vuelve al total sin desglose. Debe quedar claro qué origen se desconoce.
+2. Encuentra el pago individual y después la reunión. Comprueba que se puede explicar quién recibe el pago, por qué y qué acredita el acta sin atribuir otro pago ni influencia.
+3. Cambia a un ámbito sin registros, identifica la carencia y vuelve a la muestra con teclado. La ausencia no puede leerse como cero. Repite en oscuro y con zoom.
+
+Antes de integrar un buscador general, define un contrato público para cada categoría y contrasta el primer caso con un documento real autorizado.
+
 ## Principios
 1. **El dato y su fuente, juntos.** Cada dato publicado se ve con su fecha y un enlace a su fuente al lado, no en una nota aparte.
 2. **Ilustrado y legible.** La portada tiene humor y personalidad; las fichas priorizan lectura, contraste y evidencia. La ilustración nunca es necesaria para entender un dato.
@@ -13,7 +54,7 @@ Cómo se ve y cómo habla Archivo Munin. Los valores viven en `web/app/tokens.cs
 
 La portada invita a curiosear; la ficha explica sin obligar a entender el dibujo. Usa tinta gruesa de forma puntual, figuras redondeadas, fondo crema, tinta azul oscuro y naranja como acento en la versión clara. Define valores solo en `web/app/tokens.css`, con su equivalente oscuro y contraste comprobado. Reserva la textura de impresión para ilustraciones, nunca detrás del texto. No imites personajes, marcas ni portadas existentes.
 
-El cuervo con bufanda y el quiosco de barrio dan identidad sin banderas ni estética institucional. Utiliza pocos marcos ilustrados: que una composición remita a un tebeo no obliga a convertir cada bloque en una viñeta. Conserva etiquetas directas y fuentes junto a cada hecho. Para el guion, la sátira y la revisión, sigue `docs/procedimientos/diseno-guion-tebeo.md`.
+El cuervo con bufanda y el quiosco de barrio dan identidad sin banderas ni estética institucional. Utiliza pocos marcos ilustrados: que una composición remita a un tebeo no obliga a convertir cada bloque en una viñeta. Conserva etiquetas directas y fuentes junto a cada hecho. Si hay una viñeta, rotúlala «Sátira» y aplica el [criterio editorial](plan-cantabria-municipios.md#criterio-editorial-interno--quién-pone-las-opciones).
 
 ## Tokens
 Todos los colores se escriben con un token. Los tamaños, espacios y radios también, salvo ajustes finos de una sola pieza (una altura de 0,625 rem en una barra, por ejemplo). `scripts/check-docs.mjs` rechaza colores escritos a mano fuera de `tokens.css`.
@@ -44,14 +85,14 @@ Cada color tiene versión clara y oscura con `light-dark()`. Al añadir uno, com
 ### Espacio y forma
 - Espacios: `--space-1` (0,25 rem) a `--space-8` (4 rem). Dentro de un componente, pasos pequeños; entre bloques, `--space-5` o más.
 - Radios: `--radius-sm` (insignias), `--radius-md` (paneles pequeños), `--radius-lg` (tarjetas y paneles grandes).
-- Anchos: `--width-text` (44 rem) para páginas de lectura, como la portada o una ficha, `--width-page` (70 rem) para rejillas, como el roadmap, y `--width-form` (26 rem) para un formulario corto de una columna, como el de entrar en el panel. Margen lateral con `--gutter`.
+- Anchos: `--width-text` (44 rem) para páginas de lectura, como una ficha, `--width-page` (70 rem) para rejillas, como el roadmap, y `--width-form` (26 rem) para un formulario corto de una columna, como el de entrar en el panel. Margen lateral con `--gutter`.
 - Tamaños: `--size-touch` (2,75 rem, 44 px) es la altura mínima de lo que se toca, campos y botones (`.button`).
 - Punto de corte: por debajo de 44 rem, las rejillas pasan a una columna.
 
 ## Componentes que ya existen
 | Componente | Dónde | Notas |
 | --- | --- | --- |
-| Cabecera con navegación | `web/app/layout.tsx`, `web/app/_components/section-links.tsx` | Nombre de la web a la izquierda y enlaces a la derecha (Políticos, Partidos, Buscar, Roadmap), dentro de `nav aria-label="Principal"`. La sección actual lleva `aria-current` (`page` en su portada, `true` en una ficha), subrayado grueso y `--weight-semibold`, no solo otro color. Por debajo de 30 rem, el nombre va en su línea, sin ocupar más que su texto, y los enlaces debajo (`.site-sections`), que pasan a otra línea si no caben |
+| Cabecera con navegación | `web/app/layout.tsx`, `web/app/_components/section-links.tsx` | Nombre de la web a la izquierda y enlaces a la derecha (Autonómicos, Políticos, Partidos, Votaciones, Temas, Comparar, Buscar citas y Roadmap), dentro de `nav aria-label="Principal"`. La sección actual lleva `aria-current` (`page` en su portada, `true` en una ficha), subrayado grueso y `--weight-semibold`, no solo otro color. Por debajo de 30 rem, el nombre va en su línea, sin ocupar más que su texto, y los enlaces debajo (`.site-sections`), que pasan a otra línea si no caben |
 | Panel de estado | `web/app/page.tsx` | Lista de definición (`dl`) con resultado en `--color-ok` o `--color-error` |
 | Resumen destacado | `web/app/roadmap/roadmap-view.tsx` | Fondo `--color-brand`, cifra en `--text-display` y barra de progreso |
 | Tarjeta | `web/app/roadmap/roadmap.module.css` (`.week`) | `--color-surface`, borde y `--radius-lg` |
@@ -74,7 +115,7 @@ Cada color tiene versión clara y oscura con `light-dark()`. Al añadir uno, com
 | Retirar una cita | `web/app/panel/citas/[id]/page.tsx` (`RetireSection`) | Una sección con su título bajo el formulario de la cita, con lo que pasa al retirarla (deja de verse y no tiene vuelta atrás), el campo obligatorio «Motivo de la retirada» y su propio botón, en un formulario aparte: no se confunde con guardar. Una cita retirada muestra sus datos en una `dl`, sin formulario |
 | Historial de cambios | `web/app/panel/_components/revision-history.tsx`, con `panel.module.css` | Bajo el formulario de una cita, una persona o un partido, con su título: los cambios del más reciente al más antiguo, entre filetes como la lista de registros. Cada uno con su acción y su fecha y hora (peninsular) como título, la cuenta en `--color-text-muted`, el motivo si lo hay y una `dl` en `--text-sm` con cada campo que cambió, con el nombre y en el orden del formulario, «Antes:» y «Después:» (en un alta, solo el valor). Lo vacío dice «(vacío)», y las fechas no se parten entre líneas. Solo en el panel |
 | Fuente del nombre | `web/app/_components/source.tsx` (`NameOrigin`) | Bajo el título de una ficha: «Fuente del nombre» (o «del nombre y las siglas»), la fuente enlazada, la referencia, la fecha de consulta y, si la tiene, la de actualización, en `--text-sm`. Sin fuente, que la base no permite en algo publicado, «Pendiente de revisar» |
-| Apartados de la portada | `web/app/page.tsx`, con `page.module.css` (`.sections`) | En la tarjeta «Apartados», cada enlace en su línea, en `--weight-semibold` y con la altura de `--size-touch`, y debajo lo que contiene en `--color-text-muted` (CAN03) |
+| Círculo de la portada | `web/app/page.tsx` y `web/app/_circle/` | [Navegación circular y lista](#el-círculo-de-munin) con la misma selección y cobertura |
 | Filtro de un listado | `web/app/politicos/page.tsx`, con `people.module.css` | Como el formulario de la búsqueda, sin `role="search"`, en dos columnas y una por debajo de 44 rem: «Cámara» (empieza por «Todas»; un valor de la URL que no está, «Valor no reconocido») y «En una fecha», cada uno con su ayuda, y «Filtrar» y «Quitar filtros». Debajo, el título «Personas», al que van la vista y el foco al filtrar sin recargar (`ResultsHeading`), y el aviso con `role="status"`: el recuento con los filtros, que no hay nadie o qué filtro no vale, en `--color-error` (CAN03) |
 | Cámara autonómica | `web/app/autonomicos/[slug]/page.tsx`, con `regional.module.css` | Sobre el título, el enlace a «Parlamentos autonómicos» en `--text-sm`, con la altura de `--size-touch`. Bajo él, el territorio y la fuente del nombre. «Diputados», como las personas de un partido, con cada cargo y su periodo. «Legislaturas y grupos»: un `h3` por legislatura con su periodo y su fuente, y sus grupos en una lista de registros con su periodo, su fuente y «Partido de su lista» enlazado al partido, «Pendiente de revisar» si su partido está en borrador o «Sin dato publicado» si no consta (CAN03) |
 | Página 404 | `web/app/not-found.tsx` | Etiqueta pequeña («Error 404»), título que dice qué pasa y una salida: «Volver a la portada» |
@@ -101,7 +142,7 @@ Antes de crear un componente nuevo, mira si uno de estos sirve. Si se repite en 
 - Enlaces con texto que diga adónde llevan; los que abren una fuente externa lo indican.
 
 ## Cómo revisar un cambio visual
-En el navegador: escritorio y móvil (desde 360 px), claro y oscuro, con datos y sin datos, con la API encendida y apagada. El agente `revisor-ui` (`.claude/agents/revisor-ui.md`) hace esta revisión.
+En el navegador: escritorio y móvil (desde 360 px), claro y oscuro, con datos y sin datos, con la API encendida y apagada. Sigue [evaluar la consulta](procedimientos/evaluar-consulta.md). El [equipo](equipo.md) distingue diseño de verificación independiente.
 
 `npm run test:a11y` pasa axe en esos cuatro casos y comprueba que haya un solo `h1` y ningún desborde horizontal (D-21 en `docs/decisiones.md`). Encuentra el contraste insuficiente o un campo sin nombre, pero no sustituye a la revisión en el navegador: el teclado, el foco, los textos y la fuente junto al dato se miran a mano.
 

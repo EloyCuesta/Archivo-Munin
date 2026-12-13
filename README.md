@@ -1,10 +1,38 @@
 # Archivo Munin
 
-Web de transparencia política: declaraciones, votos, retribuciones y bienes declarados de cargos públicos, cada dato enlazado a su fuente oficial. El plan de trabajo de la beta está en [Calendario_Claude_Code_Transparencia.md](Calendario_Claude_Code_Transparencia.md), y el de la ampliación a Cantabria, en [Calendario_Cantabria.md](Calendario_Cantabria.md).
+**¿De dónde viene el dinero de cada partido? ¿Qué organizaciones pagan directamente a representantes públicos? ¿Qué otros vínculos constan en documentos públicos?** Munin quiere que cualquier persona pueda comprobarlo, empezando en Cantabria y ampliando la cobertura a toda España.
+
+El objetivo es poder elegir una persona, partido, empresa, organización o institución y acotar el territorio, el periodo y el tipo de dato. La ficha debe permitir distinguir un ingreso del partido, un pago personal y una reunión, abrir la fuente y saber qué información falta. Así se pueden estudiar las relaciones de poder sin atribuir favores ni irregularidades por cercanía. Solo interesa la actividad pública documentada.
+
+**[Arrancar la aplicación](#arranque-en-local)** · [Abrir el círculo local](http://localhost:3000/) · [Trabajar con los cinco agentes](docs/equipo.md)
+
+La portada en React permite explorar las referencias institucionales y los datos publicados por la API. Empieza por **Parlamento → XI legislatura** para ver la fecha, la fuente y sus límites. El ojo del cuervo abre la lista. Busca por nombre o título y filtra por ámbito, tipo de dato y año. **Dinero y vínculos** explica qué falta por documentar.
+
+Los casos de financiación y reuniones de [la maqueta circular](docs/circulo.html) y [la primera propuesta](docs/prototipo.html) son ficticios. Se abren sin servicios, separados de la aplicación. [Cómo evaluar el diseño](docs/diseno.md#el-círculo-de-munin).
+
+## Qué se puede consultar hoy
+
+| Ámbito | Qué existe en el proyecto | Qué queda por cubrir |
+| --- | --- | --- |
+| Municipal | Catálogo del INE de [102 municipios de Cantabria](docs/municipios.md) y trabajo de cartografía | Directorio público y [actividad de los ayuntamientos](docs/plan-cantabria-municipios.md) |
+| Autonómico | [Parlamento de Cantabria](web/app/autonomicos/page.tsx), XI legislatura, grupos y fichas publicadas | El Gobierno de Cantabria tiene competencias y fuentes propias. El piloto parlamentario no lo cubre. |
+| Nacional | Muestras del Congreso, fichas, [declaraciones](web/app/buscar/page.tsx), votos y comparación de programas | Gobierno de España y ampliación de las muestras |
+
+La cobertura efectiva depende de los registros cargados, revisados y publicados. Los filtros actuales de personas son cámara y fecha. «Buscar citas» consulta declaraciones. El círculo excluye la demo y utiliza solo los resultados más recientes de esa búsqueda. Una búsqueda vacía no demuestra que algo no ocurriera.
+
+## Qué construir primero
+
+1. **Seguir el dinero en Cantabria.** Probar de principio a fin un ingreso documentado de un partido, un pago a un representante y un agregado sin desglose. Mostrar el origen solo cuando se pueda acreditar y publicar.
+2. **Entender los vínculos.** Registrar cargos y reuniones de interés público entre representantes, organizaciones, empresas y otras personas. Cada relación ha de poder explicarse por sí sola, sin suponer un pago.
+3. **Seguir la actividad pública.** Conectar objetivos, compromisos, propuestas, declaraciones, quién votó qué y qué se ejecutó. Ampliar a retribuciones, bienes y otros datos institucionales conforme haya fuentes. Cada paso necesita [evidencia propia](docs/fuentes-y-evidencias.md#financiación-y-relaciones-de-interés-público).
+
+Esta prioridad de producto orienta el siguiente encargo. Los [planes vigentes](#roadmap) mantienen sus dependencias. El trabajo sobre retribuciones de cargos cubre una parte distinta de la financiación política.
+
+## Mapa del proyecto
 
 | Carpeta | Qué contiene |
 | --- | --- |
-| `web/` | La web, con Next.js 16 (App Router) y TypeScript |
+| `web/` | Next.js 16 (App Router), React 19 y TypeScript. La [portada](web/app/page.tsx) monta el [círculo](web/app/_circle/) |
 | `api/` | La API, con ASP.NET Core 10 y Entity Framework Core sobre MySQL (proveedor `MySql.EntityFrameworkCore`) |
 | `scripts/crear-base-local.sql` | La base y el usuario de desarrollo en un MySQL local, para ejecutarlo en MySQL Workbench |
 | `scripts/roadmap.mjs` | Consulta y actualiza el estado de las tareas que muestran `/roadmap` y `/roadmap/cantabria` (consulta [Roadmap](#roadmap)) |
@@ -67,13 +95,21 @@ En Windows PowerShell 5.1, escribe `curl.exe` en lugar de `curl`.
 | `200 {"status":"ok","database":"ok"}` | La API responde y se conecta a MySQL. |
 | `503 {"status":"degraded","database":"unreachable"}` | La API responde, pero no llega a la base de datos. Revisa que MySQL esté en marcha, que hayas ejecutado el script del paso 2 y que la clave coincida con la del `.env`. |
 
-La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en cada visita y muestra el estado de la API y de MySQL.
+La portada de la web (`http://localhost:3000`) consulta ese mismo endpoint en cada visita y muestra el estado de la API y de MySQL en «Estado del servicio».
 
 Con la demo cargada (`cargar-demo`), el directorio está en `http://localhost:3000/politicos` y `http://localhost:3000/partidos`, enlazado desde la cabecera. Solo muestra las personas y los partidos publicados. Cada listado lleva a su ficha, que dice bajo el título de qué fuente salen el nombre y las siglas. La de un partido, como `http://localhost:3000/partidos/partido-demo`, muestra las personas cuya pertenencia consta, con su periodo y su fuente.
 
 La ficha de ejemplo de una persona está en `http://localhost:3000/politicos/persona-demo`. Muestra sus dos cargos y sus grupos y partidos, cada uno con su periodo y su fuente. Después vienen las dos citas publicadas con su fecha, su fuente y su referencia. Junto a cada una aparecen el grupo parlamentario y el partido que tenía la persona ese día, con la fuente que lo acredita, y sus temas. La primera cita es anterior a su cambio de grupo y conserva el grupo de entonces. El borrador no aparece. Un identificador que no existe, como `http://localhost:3000/politicos/no-existe`, devuelve la página 404. Desde la portada, «Parlamentos autonómicos» (`http://localhost:3000/autonomicos`) lleva a cada cámara autonómica, con sus diputados y sus grupos: la de demostración, con la persona de ejemplo, y el Parlamento de Cantabria, con los diputados de la XI que se hayan importado, comprobado y publicado (CAN04). El listado de políticos filtra por cámara y por fecha. El contrato de la API está en [docs/api.md](docs/api.md).
 
 La búsqueda está en `http://localhost:3000/buscar`, también enlazada desde la cabecera. Filtra las declaraciones publicadas por texto, persona, partido, tema y fechas, y los filtros se combinan. El partido es el que tenía la persona el día de la cita. La dirección guarda la búsqueda, así que se puede compartir: por ejemplo, `http://localhost:3000/buscar?tema=vivienda&partido=partido-demo` da solo la cita de la Persona Demo con el tema Vivienda. Y `http://localhost:3000/buscar?persona=otra-persona-demo&partido=partido-demo` da solo la cita de la Otra Persona Demo posterior a su cambio de partido: la anterior era de otro partido. Si nada coincide, la página lo dice y ofrece quitar los filtros. Funciona también sin JavaScript.
+
+En [/votaciones](web/app/votaciones/page.tsx) se consulta una muestra nominal de la XV. La [carga de actas](docs/importacion.md#votaciones-nominales-del-congreso) se hace después de importar diputados.
+
+En [/temas](web/app/temas/page.tsx) se distinguen los programas de las evidencias personales. El [panel de posiciones](web/app/panel/posiciones/page.tsx) permite revisar la [muestra de vivienda](docs/fuentes-y-evidencias.md#muestra-de-vivienda).
+
+### Comparar partidos
+
+Abre [/comparador](web/app/comparador/page.tsx) desde la portada o desde un tema. Elige dos partidos, tema y periodo electoral. La URL conserva los cuatro filtros. La web cruza las síntesis de programas publicadas por la API para la misma convocatoria y excluye las atribuciones personales. Si falta información, se mantiene el partido elegido con «Sin posición documentada». Consulta la [preparación de la muestra](docs/verificacion.md#comprobación-del-comparador).
 
 ### El panel
 
@@ -150,7 +186,7 @@ Se puede repetir: actualiza esos registros en lugar de duplicarlos, deshace lo q
 
 ## Roadmap
 
-Hay dos roadmaps. Cada uno muestra el porcentaje global, el de cada semana y el estado de cada tarea. Se pasa de uno a otro con los enlaces de arriba de la página.
+La [beta del Congreso](Calendario_Claude_Code_Transparencia.md) y el [piloto del Parlamento de Cantabria](Calendario_Cantabria.md) tienen roadmaps separados. Cada uno muestra el porcentaje global, el de cada semana y el estado de cada tarea. Se pasa de uno a otro con los enlaces de arriba de la página.
 
 | Roadmap | Dirección | Tareas | Estado |
 | --- | --- | --- | --- |
@@ -192,11 +228,7 @@ En desarrollo, el cambio se ve al recargar la página. En la web publicada, cuan
 | Por qué se decidió cada cosa | [docs/decisiones.md](docs/decisiones.md) |
 | Cómo se hace una tarea del calendario o una migración | [docs/procedimientos/](docs/procedimientos/) |
 
-El repositorio está preparado para Claude Code y para Codex:
-- **Instrucciones.** Codex lee `AGENTS.md` directamente. Claude Code lo importa desde `CLAUDE.md` y carga las reglas de `.claude/rules/` al trabajar con los archivos pertinentes. `/memory` muestra qué instrucciones ha cargado y `/context` permite ver el espacio que ocupan. [Documentación de Claude Code](https://code.claude.com/docs/en/memory)
-- **Órdenes.** «Planifica T04», «Implementa T04» y «Continúa T04» (sección «Órdenes de trabajo» de `AGENTS.md`).
-- **Skills.** `tarea-del-calendario` y `nueva-migracion` están en `.claude/skills/` y en `.agents/skills/`, con un procedimiento común en `docs/procedimientos/`.
-- **Revisores.** `revisor-editorial` y `revisor-ui` están en `.claude/agents/`. En Codex se aplican sus listas.
+Consulta el [equipo y sus skills](docs/equipo.md) para usar Claude Code o Codex en el proyecto.
 
 Las [comprobaciones de cierre](docs/verificacion.md#al-cerrar) reproducen los bloques de GitHub Actions en local.
 
@@ -217,11 +249,3 @@ Para pararlo:
 docker compose down      # para MySQL y conserva los datos
 docker compose down -v   # para MySQL y borra los datos
 ```
-
-En [/votaciones](web/app/votaciones/page.tsx) se consulta una muestra nominal de la XV. La [carga de actas](docs/importacion.md#votaciones-nominales-del-congreso) se hace después de importar diputados.
-
-En [/temas](web/app/temas/page.tsx) se distinguen los programas de las evidencias personales. El [panel de posiciones](web/app/panel/posiciones/page.tsx) permite revisar la [muestra de vivienda](docs/fuentes-y-evidencias.md#muestra-de-vivienda).
-
-### Comparar partidos
-
-Abre [/comparador](web/app/comparador/page.tsx) desde la portada o desde un tema. Elige dos partidos, tema y periodo electoral. La URL conserva los cuatro filtros. La web cruza las síntesis de programas publicadas por la API para la misma convocatoria y excluye las atribuciones personales. Si falta información, se mantiene el partido elegido con «Sin posición documentada». Consulta la [preparación de la muestra](docs/verificacion.md#comprobación-del-comparador).

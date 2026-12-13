@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Archivo Munin",
-  description: "Transparencia política: declaraciones, votos y datos económicos con su fuente.",
+  description: "Explora las fuentes de la actividad pública de Cantabria y del Congreso. Consulta la cobertura de financiación, pagos y vínculos.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -17,6 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="site-header">
           <nav aria-label="Principal">
             <Link href="/" className="site-name">
+              <svg aria-hidden="true" className="site-eye" viewBox="0 0 52 50"><use href="#eye" /></svg>
               Archivo Munin
             </Link>
             <div className="site-sections">

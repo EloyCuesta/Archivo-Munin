@@ -308,7 +308,7 @@ municipalities >── 1 sources                        (la relación del INE)
 ```
 
 ## Reglas del esquema
-- **Solo migraciones.** Cada cambio es una migración nueva (skill `nueva-migracion`); una que ya está en `main` no se edita.
+- **Solo migraciones.** Cada cambio es una migración nueva (skill `integrar-datos`); una que ya está en `main` no se edita.
 - **Nombres.** Tablas en minúsculas y en plural (D-07 en `docs/decisiones.md`); columnas con el nombre de la propiedad.
 - **Textos.** Siempre con longitud máxima, salvo los largos de verdad (`text`). Un índice sobre texto no puede superar 768 caracteres en utf8mb4.
 - **Fechas.** `date` para las de calendario (`DateOnly`, con el conversor de D-03) y `datetime(6)` en UTC para las de alta y cambio.

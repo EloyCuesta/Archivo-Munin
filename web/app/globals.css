@@ -86,3 +86,26 @@ code {
     margin-right: 0;
   }
 }
+
+.site-eye { display: none; }
+
+/* La portada conserva los mismos enlaces y la misma estructura que el resto de rutas. */
+.site-header:has(~ [data-munin]:not([hidden])) {
+  color: var(--paper);
+  background: var(--night);
+  border-color: var(--line);
+  --color-focus: var(--ice);
+
+  nav { max-width: var(--circle-width); }
+  .site-name {
+    font: var(--space-6)/1 var(--serif);
+    letter-spacing: var(--tracking-tight);
+    white-space: nowrap;
+  }
+  .site-sections { font-size: var(--text-md); }
+  .site-eye { display: inline-block; width: 1.15em; height: 1.1em; color: var(--fire); vertical-align: middle; margin-right: var(--space-2); }
+  @media (max-width: 65rem) {
+    nav { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+    .site-sections { gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+  }
+}

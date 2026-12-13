@@ -76,7 +76,7 @@ Consulta el [contrato](../docs/api.md) para cuerpos, filtros y códigos. Usa una
 
 ## Pruebas
 
-Sigue la [verificación local](../docs/verificacion.md) y comprueba la aceptación contra la base local. Los [comandos de base de datos](../README.md#base-de-datos) y la skill `nueva-migracion` cubren la preparación y las migraciones.
+Sigue la [verificación local](../docs/verificacion.md) y comprueba la aceptación contra la base local. Los [comandos de base de datos](../README.md#base-de-datos) y la skill `integrar-datos` cubren la preparación y las migraciones.
 
 ## Si cambias esta zona
 

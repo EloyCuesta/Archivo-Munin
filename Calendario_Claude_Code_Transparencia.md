@@ -7,7 +7,7 @@
 Prioriza un recorrido completo: **edición privada → citas publicadas con fuente → votos y comparación → economía y bienes → beta verificable**. No saltes a un importador generalista, un rediseño ni al piloto regional solo porque tengan tareas disponibles.
 
 1. Ejecuta `node scripts/roadmap.mjs next beta` para ver qué retomar y qué tareas están listas. Consulta solo la elegida con `node scripts/roadmap.mjs show ID`.
-2. Usa `Planifica ID` para una sesión de solo lectura, `Implementa ID` para ejecutar una tarea y `Continúa ID` para retomar la primera comprobación pendiente. Aplica el [procedimiento común](docs/procedimientos/tarea-del-calendario.md).
+2. Usa `Planifica ID` para una sesión de solo lectura, `Implementa ID` para ejecutar una tarea y `Continúa ID` para retomar la primera comprobación pendiente. Aplica el [procedimiento común](docs/procedimientos/acotar-entrega.md).
 3. Si no cabe en una sesión, conserva el ID y divide en entregas internas verticales. Cierra solo cuando pase el criterio completo. Si detectas trabajo ajeno, apúntalo aparte; no lo implementes en la misma rama.
 
 T10 puede prepararse cuando su dependencia esté terminada, pero por defecto se termina primero el flujo T07–T09. T23 puede prepararse aparte con un entorno de pruebas; T24 es la puerta editorial y técnica de apertura. Los IDs y estados de tareas ya realizadas no se reinician al precisar sus descripciones.

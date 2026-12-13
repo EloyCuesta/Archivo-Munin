@@ -27,7 +27,7 @@ export async function ApiStatus() {
   if (!result.reachable) {
     return (
       <p className={styles.error}>
-        La API no responde en <code>{url}</code>.
+        La API no responde. Vuelve a intentarlo en unos instantes.
       </p>
     );
   }

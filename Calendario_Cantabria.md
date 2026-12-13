@@ -2,7 +2,7 @@
 
 **12 tareas en cuatro hitos.** Reutiliza el modelo, la edición, los importadores y la UI de la beta. La XI legislatura es el candidato inicial por su documentación oficial. El piloto cubre el Parlamento de Cantabria, no el Gobierno autonómico ni los ayuntamientos.
 
-Usa `node scripts/roadmap.mjs next cantabria` y luego `node scripts/roadmap.mjs show ID`. Las dependencias incluyen los bloqueos del Congreso y del propio piloto. Si el directorio, el importador o la edición aún no están listos, documentar una fuente no autoriza a saltarse el bloqueo ni a abrir otra implementación. Lee el [procedimiento común](docs/procedimientos/tarea-del-calendario.md) para planificar, implementar o continuar.
+Usa `node scripts/roadmap.mjs next cantabria` y luego `node scripts/roadmap.mjs show ID`. Las dependencias incluyen los bloqueos del Congreso y del propio piloto. Si el directorio, el importador o la edición aún no están listos, documentar una fuente no autoriza a saltarse el bloqueo ni a abrir otra implementación. Lee el [procedimiento común](docs/procedimientos/acotar-entrega.md) para planificar, implementar o continuar.
 
 ## Semana 1 · Institución y apartado regional
 

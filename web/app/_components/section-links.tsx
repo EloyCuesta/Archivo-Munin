@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 
 /** Las secciones de la navegación principal, en el orden en que se ven. */
 const sections = [
+  { href: "/autonomicos", label: "Autonómicos" },
   { href: "/politicos", label: "Políticos" },
   { href: "/partidos", label: "Partidos" },
   { href: "/votaciones", label: "Votaciones" },
   { href: "/temas", label: "Temas" },
   { href: "/comparador", label: "Comparar" },
-  { href: "/buscar", label: "Buscar" },
+  { href: "/buscar", label: "Buscar citas" },
   { href: "/roadmap", label: "Roadmap" },
 ] as const;
 

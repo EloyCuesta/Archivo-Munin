@@ -1,6 +1,8 @@
 # Archivo Munin — Guía para agentes
 
-Web pública de transparencia política. La web usa Next.js y consume una API ASP.NET Core con EF Core y MySQL. Arranque y alcance público en [README.md](README.md).
+Munin empieza en Cantabria para que cualquiera pueda seguir el dinero y comprobar vínculos y actividad pública. Distingue financiación de partidos, pagos personales y relaciones sin pago acreditado. Lee [propósito y cobertura](README.md) antes de prometer datos o funciones.
+
+Elige solo la ayuda necesaria del [equipo de cinco agentes](docs/equipo.md). Una revisión o un plan no autorizan cambios. Para una consulta sencilla basta responder directamente.
 
 ## Antes de cambiar archivos
 
@@ -9,17 +11,17 @@ Comprueba `git status --short --branch` y respeta los cambios previos. Consulta 
 | Si vas a tocar… | Lee |
 | --- | --- |
 | `api/` | [Guía de la API](api/AGENTS.md). Para cambios entre capas, [arquitectura](docs/arquitectura.md). |
-| Modelo o migraciones | Skill `nueva-migracion` y [modelo de datos](docs/modelo-de-datos.md). |
+| Modelo o migraciones | Skill `integrar-datos` y [modelo de datos](docs/modelo-de-datos.md). |
 | `web/` | [Guía web](web/AGENTS.md) y la guía de Next.js pertinente que indica. |
-| Estilos o componentes visibles | Skill `diseno-guion-tebeo`, [Diseño](docs/diseno.md) y `web/app/tokens.css`. |
-| Datos publicables o su presentación | [Fuentes y evidencias](docs/fuentes-y-evidencias.md) y [glosario](docs/glosario.md). |
+| Estilos o componentes visibles | Skill `evaluar-consulta`, [Diseño](docs/diseno.md) y `web/app/tokens.css`. |
+| Datos publicables o su presentación | Skill `documentar-actividad`, [Fuentes y evidencias](docs/fuentes-y-evidencias.md) y [glosario](docs/glosario.md). |
 | `datos/`, el importador o un lote oficial | [Importación de diputados](docs/importacion.md), [catálogo de municipios](docs/municipios.md), [instituciones](docs/instituciones.md) y [fuentes y evidencias](docs/fuentes-y-evidencias.md). |
 | Roadmap, script o calendarios | [Roadmap](#roadmap). |
 | Documentación o configuración de agentes | [Mantener la documentación](#mantener-la-documentación). |
 
 ## Órdenes de trabajo
 
-Para TXX o CANXX, usa `tarea-del-calendario` y lee la ficha con `node scripts/roadmap.mjs show ID`. Si te preguntan qué sigue en el calendario, usa `node scripts/roadmap.mjs next` para proponer qué retomar o planificar. Empezar requiere una orden de trabajo.
+Para TXX o CANXX, usa `acotar-entrega` y lee la ficha con `node scripts/roadmap.mjs show ID`. Si te preguntan qué sigue en el calendario, usa `node scripts/roadmap.mjs next` para proponer qué retomar o planificar. Empezar requiere una orden de trabajo.
 
 - **«Planifica ID».** Solo lectura. Devuelve alcance, dependencias con su estado, hasta tres pasos y prueba de aceptación.
 - **«Implementa ID».** Presenta el plan antes de abrir la rama o ejecutar `start`. Con las dependencias terminadas, trabaja solo en esa tarea.
@@ -46,13 +48,13 @@ Actualiza los JSON solo con `scripts/roadmap.mjs`. Usa `start ID` al empezar y `
 
 ## Terminado significa
 
-Comprueba la aceptación en el navegador, la API o la base, según corresponda. Ejecuta las [comprobaciones de cierre](docs/verificacion.md#al-cerrar), actualiza la documentación afectada y resume cambios, resultados y comprobaciones pendientes. Indica quién o qué hizo cada comprobación y deja la evidencia en el commit y en la PR.
+Si cambia la experiencia, aplica `evaluar-consulta`. Si cambia lo que se afirma, contrasta cada dato con `documentar-actividad`. Comprueba la aceptación en el navegador, la API o la base, según corresponda. Ejecuta las [comprobaciones de cierre](docs/verificacion.md#al-cerrar), actualiza la documentación afectada y resume cambios, resultados y comprobaciones pendientes. Indica quién o qué hizo cada comprobación y deja la evidencia en el commit y en la PR.
 
 ## Mantener la documentación
 
 - Cada explicación vive en un sitio y los demás enlazan. Respeta las rutas que valida `scripts/check-docs.mjs`. Escribe las rutas futuras sin comillas invertidas.
 - Cada AGENTS.md lleva un CLAUDE.md con solo `@AGENTS.md`. Cada skill lleva dos SKILL.md breves e iguales en `.claude/skills/` y `.agents/skills/`, con un procedimiento común en `docs/procedimientos/`.
-- Los procedimientos indican cuándo aplicar los revisores de `.claude/agents/`. Codex usa sus listas.
+- Mantén los cinco agentes y las skills según [el equipo](docs/equipo.md#mantener-la-paridad). Revisa los originales y ejecuta `node scripts/check-docs.mjs --sync` para regenerar sus copias.
 
 | Si cambias… | Actualiza |
 | --- | --- |
@@ -65,6 +67,6 @@ Comprueba la aceptación en el navegador, la API o la base, según corresponda. 
 | Capas o comunicación web y API | `docs/arquitectura.md` |
 | Arranque o experiencia pública | `README.md` |
 | Dependencias o aceptación de una tarea | Fila del calendario y comprobación con `node scripts/roadmap.mjs check` |
-| Orden u opción del script del roadmap | `scripts/roadmap.test.mjs`, «Roadmap» de este archivo, `README.md`, `.claude/rules/roadmap.md` y procedimiento `tarea-del-calendario` |
+| Orden u opción del script del roadmap | `scripts/roadmap.test.mjs`, «Roadmap» de este archivo, `README.md`, `.claude/rules/roadmap.md` y procedimiento `acotar-entrega` |
 | Pasos de una skill | Su procedimiento en `docs/procedimientos/` |
 | Una zona nueva | Sus guías, el mapa del `README.md` y la tabla de lecturas |

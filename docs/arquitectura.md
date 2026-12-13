@@ -22,6 +22,14 @@ Navegador ──► web (Next.js, :3000) ──► API (ASP.NET Core, :5080) ─
 
 El navegador nunca llama directamente a la API: todo pasa por el servidor de la web. Por eso la API no tiene CORS.
 
+## Portada y fuentes institucionales
+
+El servidor prepara el círculo en `web/app/_circle/catalog.ts` dentro de Suspense. Consulta los clientes públicos de personas, partidos, cámaras, votaciones, posiciones y declaraciones. Un fallo parcial permite seguir abriendo las referencias del archivo con un aviso y opción de reintento. Los datos de personas y partidos pasan por los servicios públicos. El círculo excluye la demostración.
+
+`web/app/_circle/archive.ts` solo se ejecuta en el servidor. Lee cuatro ficheros versionados de datos institucionales al compilar y selecciona referencias concretas según [el criterio de publicación](fuentes-y-evidencias.md#referencias-del-círculo). Las votaciones publicadas tienen prioridad sobre la referencia local con el mismo identificador. Para actualizar estos ficheros hay que volver a compilar.
+
+`web/app/_circle/explorer.tsx` comparte entre círculo y lista el árbol de entradas. La dirección conserva filtros, vista, página y la secuencia de identificadores en el parámetro abrir. El navegador puede volver atrás sin repetir las consultas. Los documentos externos se abren por sus enlaces. La interacción del círculo requiere JavaScript.
+
 ## Sesión del panel
 ```
 Navegador ──cookie munin_sesion──► web (/panel) ──Authorization: Bearer──► API (/auth/…, /panel/…) ──► account_sessions

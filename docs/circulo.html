@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archivo Munin · El ojo del cuervo · Demostración</title>
+<style>
+:root {
+  color-scheme: dark;
+  --night: #091b25;
+  --sun: #ffad68;
+  --parchment: #fff1ce;
+  --mark: #ffad68;
+  --deep: #05131b;
+  --sky: #103341;
+  --ink: #09202c;
+  --paper: #fff1ce;
+  --muted: #c1d6d4;
+  --fire: #ffad68;
+  --wax: #ff874c;
+  --ice: #81ded2;
+  --lilac: #ceb9ff;
+  --brass: #bb9c70;
+  --line: #577377;
+  --serif: "Baskerville Old Face", "Baskerville", "Palatino Linotype", Georgia, serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --mono: Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100svh; background: var(--night); color: var(--paper);
+  font: 1.05rem/1.48 var(--sans); position: relative; isolation: isolate;
+  background-image: radial-gradient(ellipse at 68% 42%, var(--sky),transparent 58%),linear-gradient(165deg,var(--night) 53%,var(--deep));
+}
+[hidden] { display: none !important }
+button,input,select { color: inherit; font: inherit; border: 0; padding: 0; background: none; min-height: 2.75rem }
+button { cursor: pointer; touch-action: manipulation; text-align: inherit }
+button:focus-visible,select:focus-visible,input:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px }
+button:hover { color: var(--fire) }
+h1,h2,h3,p,blockquote { margin: 0 }
+h1,h2,h3 { font-family: var(--serif); font-weight: 400; line-height: 1; text-wrap: balance }
+h1 { font-size: clamp(3.2rem,6.6vw,6.8rem); letter-spacing: -.05em; line-height: .96 }
+em { color: var(--fire); font-family: "Garamond","Times New Roman",serif; font-weight: 400 }
+h2, h1.sub { font-size: clamp(2.2rem,3.8vw,3.6rem); letter-spacing: -.035em }
+h3 { font-size: 1.65rem; margin-block: 1.3rem .6rem }
+.page { width: min(94%,84rem); margin: auto }
+.sky,.coast { position: absolute; pointer-events: none; z-index: -1; width: 100%; left: 0 }
+.sky { height: 100%; inset: 0; opacity: .63 }
+.coast { bottom: 0; max-height: 28rem }
+header,nav,.row,.brand,.controls,.switch,.end { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
+header,.row,.end { justify-content: space-between }
+header { padding: .8rem 0; border-bottom: 1px solid var(--line); position: relative }
+header::after { content: ""; position: absolute; bottom: -.24rem; width: .44rem; height: .44rem; left: 50%; transform: rotate(45deg); background: var(--fire) }
+.brand { font: 2rem/1 var(--serif); letter-spacing: -.045em; gap: .6rem; white-space: nowrap }
+.brand svg { width: 2.65rem; color: var(--fire) }
+nav { font-size: .99rem; font-weight: 600; column-gap: 1.6rem }
+nav button,.controls button,.switch button,.back { display: inline-flex; gap: .5rem; align-items: center; justify-content: center }
+.icon { width: 1.3em; height: 1.3em; flex: none; vertical-align: middle }
+.meta,.demo,.label,.tag,.end { font: 700 .83rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase }
+.meta,.label { color: var(--fire) }
+.demo { color: var(--fire); border: 1px solid var(--brass); padding: .24rem .58rem; letter-spacing: .06em }
+main { padding-bottom: 5rem }
+.controls { min-height: 3.9rem; justify-content: space-between; font-size: .93rem }
+.controls button { min-width: 2.75rem; font-weight: 600 }
+.switch { gap: 1.3rem }
+.switch [aria-pressed=true] { color: var(--fire); box-shadow: inset 0 -2px var(--fire) }
+#status { font-size: .92rem; color: var(--muted) }
+#reset { text-decoration: underline; text-underline-offset: .22em; padding-inline: .5rem }
+.scene { display: grid; grid-template-columns: minmax(0,39fr) minmax(0,61fr); align-items: center; gap: 1.4rem; min-height: min(74svh,51rem) }
+.story { padding: 1rem 0 2rem 5%; overflow-wrap: anywhere }
+.story:focus { outline: none }
+.story p { margin: 1.25rem 0; max-width: 36ch; color: var(--muted); font-size: clamp(1.05rem,1.4vw,1.22rem) }
+.story .meta { display: block; margin-bottom: 1.25rem }
+.story .proof .meta { margin-bottom: .5rem }
+.story h1 em { letter-spacing: -.04em }
+.flourish { display: block; width: 10rem; margin-top: 1.35rem; color: var(--brass) }
+.legend { display: grid; gap: .62rem; font-size: .98rem; margin-top: 1.7rem }
+.legend span { display: flex; align-items: center; gap: .75rem }
+.dot { height: .88rem; width: .88rem; display: inline-block; flex: none; background: var(--fire); border-radius: 50% }
+.dot.link { background: transparent; border: 2px solid var(--ice); border-radius: 0; transform: rotate(45deg) }
+.dot.sum { border-radius: 0; background: repeating-linear-gradient(0deg,var(--lilac) 0 2px,transparent 2px 5px) }
+.hint { color: var(--muted); font-size: .93rem }
+.back { text-decoration: underline; text-underline-offset: .25em; font-weight: 600; margin-bottom: .6rem }
+.wheel { width: min(100%, max(68svh,35rem),48rem); justify-self: center; position: relative; aspect-ratio: 1; container-type: inline-size; isolation: isolate }
+.plate { position: absolute; width: 100%; height: 100%; color: var(--brass); inset: 0; pointer-events: none }
+.wheel button { position: absolute; left: var(--x,50%); top: var(--y,50%); transform: translate(-50%,-50%); display: grid; justify-items: center; align-content: center; text-align: center; min-height: 0 }
+.hub { --fire: var(--sun); --paper: var(--parchment); width: 36%; aspect-ratio: 1; color: var(--ink); border-radius: 50%; background: var(--fire); box-shadow: 0 0 3rem #ff98402b }
+.hub:hover { color: var(--ink); background: var(--paper) }
+.hub .raven { width: 100%; height: 100%; position: absolute; inset: 0 }
+.hub .homeLabel { position: absolute; background: var(--ink); padding: 0 .25em; bottom: 12%; color: var(--paper); font-size: clamp(.85rem,2.7cqw,1.2rem); font-weight: 650; letter-spacing: .02em }
+.hub .pupil { transform-origin: 120px 85px; animation: blink 8s ease-in-out infinite }
+.hub:hover .pupil { fill: var(--paper) }
+.hub .icon { width: 26%; height: auto }
+.hub .name { font: 700 clamp(1rem,3.65cqw,1.65rem)/1.04 var(--serif); max-width: 86%; margin: .25rem auto }
+.hub .return { font: 600 clamp(.82rem,2.4cqw,1rem)/1.3 var(--sans); text-decoration: underline; text-underline-offset: .15em }
+.node { width: 30%; gap: .3rem; padding: .12rem 0; color: var(--paper); font: 600 clamp(.95rem,2.85cqw,1.25rem)/1.14 var(--sans); text-wrap: balance }
+.node .seal { display: grid; place-items: center; width: 11cqw; min-width: 3rem; aspect-ratio: 1; border-radius: 50%; color: var(--paper); background: var(--sky); border: 1px solid var(--paper); outline: 1px solid var(--brass); outline-offset: 3px; margin-bottom: .25rem; transition: background .2s, transform .2s }
+.node .seal svg { width: 70%; height: auto }
+.node .caption { min-width: 0; overflow-wrap: anywhere; background: var(--night); padding: .12rem .18rem; box-shadow: 0 0 .38rem .18rem var(--night) }
+.node:not(.fact) .caption { max-width: min(100%,10.4rem) }
+.node.pole { width: 34% }
+.peer { font: 500 clamp(.87rem,2.4cqw,1.05rem)/1.15 var(--sans); color: var(--paper) }
+.node.fact .seal { margin-bottom: .12rem }
+.hub .name { overflow-wrap: anywhere }
+#applied { font-size: .94rem; overflow-wrap: anywhere; color: var(--muted) }
+#applied:not(:empty) { text-align: right; margin-bottom: .6rem }
+#applied:empty { display:none }
+.node:hover .seal,.node:focus-visible .seal,.node[aria-current=true] .seal { transform: scale(1.09); background: var(--paper); color: var(--ink) }
+.fact { width: 42%; gap: .35rem; font: 600 clamp(.95rem,2.8cqw,1.25rem)/1.2 var(--sans); --color: var(--fire) }
+.link { --color: var(--ice); --mark: #81ded2 }
+.sum { --color: var(--lilac); --mark: #ceb9ff }
+.fact .seal { width: 9cqw; min-width: 2.8rem; color: var(--color); border-color: var(--color); outline-color: var(--color) }
+.fact.link .seal { border-radius: 0; transform: rotate(45deg) scale(.8) }
+.fact.link .seal svg { transform: rotate(-45deg) }
+.fact.sum .seal { border-radius: 0; border-top: 3px double }
+.fact .caption { color: var(--color); display: grid; gap: .1rem }
+.fact b { font: bold clamp(1.18rem,4cqw,1.9rem)/1.05 var(--serif); color: var(--paper) }
+.fact:hover .seal,.fact:focus-visible .seal,.fact[aria-current=true] .seal { background: var(--color); color: var(--ink) }
+.fact[aria-current=true] .caption { text-decoration: underline; text-underline-offset: .22em }
+.glyphs { transform-origin: center; transition: transform .6s cubic-bezier(.15,.7,.25,1) }
+@keyframes blink { 0%,94%,98%,100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+@media(prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important } }
+.end { padding: .8rem 0 1.25rem; color: var(--muted); font-size: .77rem; letter-spacing: .075em }
+.tag { display: flex; gap: .6rem; align-items: center; margin-bottom: .7rem; color: var(--color,var(--fire)) }
+.proof h1.sub { font-size: clamp(1.9rem,3.05vw,3rem) }
+.proof .line { display: block; margin: .7rem 0 1rem; font-weight: 600 }
+.proof p { font-size: 1rem; margin: .8rem 0; max-width: none; color: var(--paper) }
+.excerpt { margin-top: 1rem; padding: 1rem 1.1rem; background: var(--parchment); color: var(--ink); border-left: .35rem solid var(--color,var(--fire)) }
+.excerpt strong,.excerpt small { display: block; font-size: .88rem }
+.excerpt blockquote { font: 1.32rem/1.28 var(--serif); margin: .5rem 0 }
+mark { color: inherit; background: transparent; box-shadow: inset 0 -.48em var(--mark) }
+.excerpt small { line-height: 1.4 }
+.jump { font-weight: 600; margin-right: .9rem; text-decoration: underline; text-underline-offset: .2em; color: var(--ice) }
+#list { width: min(50rem,100%); margin: 2rem auto; padding-bottom: 6rem }
+#list h1 { margin-bottom: 1.4rem }
+#list button { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 1rem; padding: 1.15rem 0; border-top: 1px solid var(--line) }
+#list .tag { margin: 0 0 .3rem }
+#list b { display: block; font: 1.65rem/1.1 var(--serif) }
+#list small { color: var(--muted); display: block; margin-top: .3rem }
+dialog { width: min(94%,33rem); padding: clamp(1.2rem,4vw,2rem); color: var(--paper); background: var(--night); border: 1px solid var(--brass); max-height: 90svh; overflow-y: auto }
+dialog::backdrop { background: #020a10da }
+dialog h2 { font-size: 2.1rem }
+dialog p { color: var(--muted); margin: .75rem 0 }
+dialog button { padding: .4rem .6rem; text-decoration: underline; text-underline-offset: .2rem }
+dialog .close { font-size: 1.7rem; padding: 0; text-decoration: none; width: 2.75rem; text-align: center }
+label { display: grid; margin: .9rem 0; gap: .25rem; font-weight: 600; font-size: .95rem }
+input,select { width: 100%; font-size: 1rem; padding: .6rem; font-weight: 400; background: var(--sky); border: 1px solid var(--muted) }
+input::placeholder { color: var(--muted) }
+.primary { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none; padding: .55rem 1rem }
+.primary:hover { color: var(--ink); background: var(--parchment) }
+#matches { margin: 1rem 0 }
+#empty { padding: 4rem 0 12rem; max-width: 32rem; margin: auto }
+#empty p { margin: 1rem 0 }
+@media (max-width: 58rem) {
+  .scene { grid-template-columns: minmax(0,1fr); gap: .6rem; min-height: 0 }
+  .wheel { width: min(100%,34rem); margin: 0 auto }
+  .story { text-align: center; padding: .5rem 0 0 }
+  .story p { margin: .7rem auto; font-size: 1rem }
+  .story h1 { font-size: clamp(2rem,6.8vw,3rem); line-height: 1.05 }
+  .flourish { display: none }
+  .story .meta { margin-bottom: .4rem }
+  .legend { display: flex; flex-wrap: wrap; gap: .45rem 1.3rem; justify-content: center; margin: .5rem auto; font-size: .87rem }
+  .legend span { gap: .5rem }
+  .proof { text-align: left; width: min(100%,34rem); margin: auto }
+  .proof .back { margin: 0 0 .5rem }
+  .reading .wheel { display: none }
+  .coast { width: 100%; height: 10rem }
+  main { padding-bottom: 6rem }
+  .end { font-size: .7rem }
+  .end span:last-child { display: none }
+}
+@media (max-width: 39rem) {
+  .page { width: calc(100% - 1.55rem) }
+  header { gap: .25rem; padding: .3rem 0 }
+  .brand { font-size: 1.5rem; gap: .3rem }
+  .brand svg { width: 1.9rem }
+  nav { gap: .8rem; font-size: .91rem }
+  nav .icon { display: none }
+  .demo { order: 3; border: 0; padding: 0 0 .4rem; font-size: .76rem; flex-basis: 100%; text-align: center }
+  .controls { min-height: 3.25rem; gap: .4rem; font-size: .9rem }
+  .switch { gap: .8rem }
+  #status { font-size: .83rem }
+  .node { font-size: .9rem }
+  .node:not(.pole):not(.fact) { width: 31% }
+  .hub .homeLabel { bottom: 10% }
+  .wheel { aspect-ratio: .86 }
+  .plate { height: 86%; top: 7% }
+  .hub { width: 34% }
+  .node .caption { padding: 0 }
+  .node.fact { width: 65%; gap: .1rem }
+  .story .meta { font-size: .74rem }
+  .story h1.sub { font-size: 2rem }
+  .legend { font-size: .85rem }
+  .proof h1.sub { font-size: 1.85rem }
+  .hub .name { font-size: .95rem; max-width: 93% }
+  .hub .icon { width: 22% }
+  .back { margin: 0 }
+}
+@media(max-width: 23rem) {
+  .brand svg { display: none }
+  .wheel { aspect-ratio: .79 }
+  .plate { height: 79%; top: 10.5% }
+  .node { font-size: .85rem }
+  .node:not(.pole):not(.fact) { width: 33% }
+  .hub { width: 32% }
+  .hub .homeLabel { font-size: .76rem; bottom: 10% }
+  .hub .name { font-size: .89rem }
+  .hub .return { font-size: .75rem }
+  .hub .icon { display: none }
+}
+@media(prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --night: #f7eed8;
+    --deep: #e0d7bc;
+    --sky: #e5e9d8;
+    --paper: #102a36;
+    --muted: #344f58;
+    --fire: #9c3d17;
+    --ice: #00605d;
+    --lilac: #614284;
+    --brass: #865a32;
+    --line: #887a62;
+  }
+  .coast { --deep: #09202c; --fire: var(--sun) }
+  .end { color: var(--parchment) }
+  .sky { opacity: .32 }
+  .hub { background: var(--sun); color: var(--ink) }
+  .hub:hover { background: #ffbd77 }
+  .node:hover .seal,.node:focus-visible .seal,.node[aria-current=true] .seal { color: var(--parchment) }
+  .node:not(.fact) .seal { background: var(--night) }
+  .node:not(.fact):hover .seal,.node:not(.fact):focus-visible .seal { background: var(--paper) }
+  .fact .seal { background: var(--night) }
+  .fact:hover .seal,.fact:focus-visible .seal,.fact[aria-current=true] .seal { background: var(--color) }
+}
+/* Con texto muy ampliado, conserva los botones y su orden sin solapar los nombres. */
+@container (width < 18rem) {
+  .plate { display: none }
+  #nodes { display: grid; gap: .75rem; justify-items: center }
+  .wheel .node,.wheel .hub { transform: none; position: static; width: 100%; padding: .5rem; gap: .5rem; border-top: 1px solid var(--line) }
+  .wheel .hub { max-width: 8rem }
+  .hub .name { max-width: 100% }
+  .hub .icon { display:none }
+  .hub .homeLabel { font-size: .75rem }
+  .node .caption,.node:not(.fact) .caption { max-width: 100% }
+}
+@media(forced-colors: active) { .node .seal,.hub,.dot { border: 2px solid CanvasText } }
+</style>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="eye" viewBox="0 0 52 50">
+      <path d="M1 22 19 8l7-7 7 7 18 14-25 27z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M1 22Q26-5 51 22Q26 48 1 22Z" fill="currentColor"/>
+      <circle cx="26" cy="22" r="10" fill="var(--ink)"/><circle cx="29" cy="18" r="3" fill="var(--fire)"/>
+      <path d="m15 31 11 11 11-11" fill="none" stroke="currentColor"/>
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></g></symbol>
+    <symbol id="lines" viewBox="0 0 24 24"><path d="M1 5h3m3 0h16M1 12h3m3 0h16M1 19h3m3 0h16" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" fill="none"/><path d="m12 6 3 6-3 6-3-6z" fill="currentColor"/><circle cx="4" cy="8" r="2.5" fill="currentColor"/><circle cx="20" cy="16" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="party" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-width="3"><path d="M10 55h44V35l-7-10h-6m-20 0h-4l-7 10h44M20 30h25M30 30 17 17 34 3l14 15-13 12"/>
+      <path d="m28 17 5 1 1-7m-13 35h22"/></g>
+    </symbol>
+    <symbol id="person" viewBox="0 0 64 64">
+      <path fill="currentColor" d="M7 56v-7q1-8 17-11v-4q-5-5-5-14C19 1 44 2 45 19l-1 7-5 9v3q16 4 18 11v7H37l-4-10 5-6-6 2-7-2 5 6-4 10z"/>
+      <path d="M22 18q3-10 14-8m-23 42 5-7m0 7 4-5m18-6 9 10" fill="none" stroke="var(--sky)" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="agency" viewBox="0 0 64 64">
+      <path fill="currentColor" d="m4 23 28-17 28 17zm5 3h46v4H9zm3 6h6v15h-6zm11 0h6v15h-6zm12 0h6v15h-6zm11 0h6v15h-6zM9 49h46v3H9zm-4 5h54v4H5z"/>
+      <circle cx="32" cy="17" r="3" fill="var(--sky)"/>
+    </symbol>
+    <symbol id="foundation" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-width="3"><path d="M32 54Q19 47 5 48V15q16 1 27 9 10-8 27-9v33q-15 0-27 6V24M11 23l14 5m-14 3 14 5m-14 3 14 5m14-16 14-5m-14 13 14-5m-14 13 14-5M32 16V4m-6 13-7-9m19 9 7-9"/></g>
+    </symbol>
+    <symbol id="company" viewBox="0 0 64 64">
+      <path fill="none" stroke="currentColor" stroke-width="3" d="M6 54V31l16-10v10l16-10v10l7-4 1-17h8l3 44H6zm6-13h6m4 0h6m4 0h6m4 0h6"/>
+    </symbol>
+    <symbol id="town" viewBox="0 0 64 64">
+      <path fill="none" stroke="currentColor" stroke-width="3" d="M5 55h54M9 55V28h13v-9l10-12 10 12v9h13v27M22 28v27m20-27v27m-14 0V43a4 4 0 0 1 8 0v12M15 34v5m34-5v5M15 43v6m34-6v6"/><circle cx="32" cy="24" r="4" fill="currentColor"/>
+    </symbol>
+    <symbol id="money" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4" d="M47 16C21-4 9 61 47 49M10 27h31M10 36h27"/></symbol>
+    <symbol id="meeting" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="3" d="M6 10h36v26H23l-11 9v-9H6zM46 24h11v24h-6v8l-11-8H25v-7M14 20h20m-20 7h13"/></symbol>
+    <symbol id="total" viewBox="0 0 64 64"><path fill="none" stroke="currentColor" stroke-width="4" d="M9 14h26m6 0h14M9 25h26m6 0h14M9 36h26m6 0h14M9 44h46M28 52h27"/></symbol>
+    <symbol id="star" viewBox="0 0 20 24"><path fill="currentColor" d="M10 0 12 10 20 12 12 14 10 24 8 14 0 12 8 10Z"/></symbol>
+    <symbol id="raven" viewBox="0 0 240 240">
+      <defs>
+        <clipPath id="disc"><circle cx="120" cy="120" r="119"/></clipPath>
+        <pattern id="engrave" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v4" stroke="var(--ink)" stroke-width="1"/></pattern>
+      </defs>
+      <g clip-path="url(#disc)">
+        <path d="M0 159Q49 87 126 80T240 32V240H0Z" fill="url(#engrave)" opacity=".32"/>
+        <g fill="var(--ink)">
+          <path d="M13 109Q19 75 82 66Q103 19 168 41L155 43Q188 44 207 79L191 69Q220 104 218 143L205 121L247 171L229 166L254 196L216 246H57Q85 198 65 171L79 178L72 154Q88 157 93 129L86 139L87 113L73 111L30 95L15 111Z"/>
+          <path d="M23 92Q40 108 88 122L103 103Z"/>
+        </g>
+        <g fill="var(--fire)">
+          <path d="M18 98Q38 77 91 71L55 81L64 82Q40 84 18 98M26 94Q52 106 86 103Q59 101 26 94M90 69Q111 46 145 48L125 52L134 53ZM93 81Q116 52 162 66L143 68L153 70Q121 63 93 81M152 83L183 99L169 96L198 126ZM105 108L149 94L132 105L143 103ZM98 122L123 113L94 141L107 125ZM166 116L206 168L178 145L190 149Z"/>
+          <path d="M78 166Q134 158 178 125Q149 160 84 179L89 173L80 175ZM86 184Q152 166 171 145Q163 164 102 185Z"/>
+        </g>
+        <g fill="none" stroke="var(--fire)" stroke-width="1.35">
+          <path d="M146 48Q168 51 183 66M156 54Q178 63 188 85M99 62Q122 40 158 45M89 155L107 139M91 159L125 136M113 143L146 115M123 140L159 111M149 72L181 85M160 71L178 78M189 105L208 134M187 117L211 150M125 182L166 159M157 175L178 157"/>
+        </g>
+        <path d="M94 86Q118 64 147 84Q117 108 94 86Z" fill="var(--paper)"/>
+        <circle cx="120" cy="85" r="12" fill="var(--wax)"/>
+        <path class="pupil" d="M120 73 127 85 120 97 113 85Z" fill="var(--ink)"/>
+        <circle cx="123" cy="81" r="2.6" fill="white"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<svg class="sky" aria-hidden="true"><defs>
+  <pattern id="stars" width="317" height="241" patternUnits="userSpaceOnUse">
+    <g fill="var(--muted)">
+      <circle cx="9" cy="31" r=".7"/><circle cx="42" cy="210" r=".9"/><circle cx="80" cy="131" r="1"/><circle cx="134" cy="183" r=".55"/><circle cx="183" cy="103" r=".7"/><circle cx="161" cy="20" r=".55"/><circle cx="243" cy="107" r=".65"/><circle cx="311" cy="176" r=".7"/><circle cx="280" cy="80" r="1"/><circle cx="70" cy="84" r=".5"/><circle cx="232" cy="197" r=".8"/>
+    </g>
+    <use href="#star" x="106" y="52" width="6" height="8" color="var(--brass)"/>
+  </pattern>
+</defs><rect width="100%" height="100%" fill="url(#stars)"/></svg>
+<svg aria-hidden="true" class="coast" viewBox="0 0 1500 200" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <pattern id="hatch" width="6" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0v8" stroke="#34717b" stroke-width="1.5"/></pattern>
+    <pattern id="water" width="120" height="13" patternUnits="userSpaceOnUse"><path d="M0 1h45m4 0h8M64 9h30m6 0h15" stroke="#286374" stroke-width="1"/></pattern>
+  </defs>
+  <path d="M0 80 46 59 101 93 148 72 192 108 274 64 305 87 321 79 375 112 432 91 480 123 567 87 591 107 620 96 698 137 799 100 840 112 862 97 941 129 1030 91 1080 114 1180 122 1223 77 1262 97 1352 46 1399 83 1450 41 1500 80V173H0Z" fill="#103443"/>
+  <path d="m0 83 46-24 47 34-40-21-26 24zm175 43 99-62-23 26 23-8zm110 0 36-47 57 34-57-21zm212-9 70-30-14 20zm359-8 6-12 80 34-60-12zm333 11 34-43 39 20-40-8zm70-20 93-54 42 32-50-14zm149-16 42-43 50 39-48-18z" fill="url(#hatch)"/>
+  <path d="M0 101 77 83 113 109 197 119 229 143 396 141 472 115 531 133 578 141 677 144 737 132 879 150 1025 140 1116 114 1158 128 1270 102 1323 111 1404 76 1500 97V200H0Z" fill="var(--deep)"/>
+  <path d="M0 146H1500V200H0Z" fill="url(#water)" opacity=".6"/>
+  <path d="m0 90 40 1 62 25 86 14 22 19 53 24 59 15 58 12H0zm1500-2-70 11-22 26-67 3-32 31-63 7-54 34h308z" fill="var(--deep)"/>
+  <g transform="translate(1399,44)">
+    <path d="m2 80 8-65h17l8 65zm3-66h27L18 3Z" fill="#397180"/>
+    <path d="M9 24h19l2 15H7zm-4 33h27l3 15H4zM6 22h25v4H6z" fill="#163342"/>
+    <path d="M13 14h11v8H13z" fill="var(--fire)"/>
+    <path d="m13 14-226-14 226 22z" fill="var(--fire)" opacity=".14"/>
+    <path d="M18 4V-5M4 23h29" stroke="#70a6ac" stroke-width="2"/>
+  </g>
+</svg>
+<div class="page">
+  <header>
+    <button class="brand" id="home" aria-label="Archivo Munin, volver al inicio"><svg aria-hidden="true" viewBox="0 0 52 50"><use href="#eye"/></svg>Archivo Munin</button>
+    <span class="demo">Prototipo · Datos ficticios</span>
+    <nav aria-label="Herramientas">
+      <button id="find"><svg aria-hidden="true" class="icon"><use href="#search"/></svg>Buscar</button>
+      <button id="about">Cobertura</button>
+    </nav>
+  </header>
+  <main>
+    <noscript>Activa JavaScript para explorar esta maqueta interactiva. Todos los ejemplos son ficticios.</noscript>
+    <div class="controls">
+      <div class="switch" aria-label="Vista" role="group">
+        <button id="orbit" aria-pressed="true"><svg aria-hidden="true" class="icon"><use href="#circle"/></svg>Círculo</button>
+        <button id="index" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#lines"/></svg>Lista</button>
+      </div>
+      <div><span id="status" role="status"></span> <button id="reset" hidden>Limpiar</button></div>
+    </div>
+    <p id="applied"></p>
+    <div class="scene" id="scene">
+      <section id="story" class="story" tabindex="-1" aria-labelledby="heading"></section>
+      <div class="wheel" id="wheel" role="group" aria-label="Explorar el círculo">
+        <svg aria-hidden="true" viewBox="0 0 600 600" class="plate" fill="none" stroke="currentColor">
+          <circle cx="300" cy="300" r="238" stroke-width="1.4"/>
+          <circle cx="300" cy="300" r="231" stroke-width="1" opacity=".6"/>
+          <circle cx="300" cy="300" r="213" stroke-dasharray="1 9" stroke-width="2"/>
+          <circle cx="300" cy="300" r="171" stroke-width=".8" opacity=".55"/>
+          <circle cx="300" cy="300" r="158" stroke-dasharray="3 7"/>
+          <circle cx="300" cy="300" r="151"/>
+          <circle cx="300" cy="300" r="118"/>
+          <circle cx="300" cy="300" r="112" stroke-width="2"/>
+          <g id="ticks"></g><g class="glyphs" id="glyphs"></g>
+        </svg>
+        <div id="nodes"></div>
+      </div>
+    </div>
+    <section hidden id="list" aria-label="Lista de documentos"></section>
+    <section hidden id="empty" tabindex="-1"><h1 class="sub">Sin ejemplos para esta búsqueda</h1><p>No hay coincidencias en la maqueta. Esto no indica que no exista actividad.</p><button class="primary" id="clear">Ver toda la muestra</button></section>
+  </main>
+  <footer class="end"><span>Cantabria · España</span><span>Archivo Munin &nbsp; / &nbsp; Muestra sin conexión</span></footer>
+</div>
+<dialog id="filters" aria-labelledby="filterTitle">
+  <form id="form">
+    <div class="row"><h2 id="filterTitle">Buscar en el círculo</h2><button class="close" type="button" aria-label="Cerrar búsqueda">×</button></div>
+    <label>Persona, partido o entidad<input id="query" type="search" placeholder="Ej. Partido Demo" autocomplete="off"></label>
+    <label>Ámbito o institución<select id="area">
+      <option value="">Todos los ámbitos</option><option value="local">Municipal · Cantabria</option><option value="regional">Autonómico · Cantabria</option><option value="government">Gobierno de Cantabria</option><option value="camera">Parlamento de Cantabria</option><option value="national">Gobierno de España</option><option value="congress">Congreso</option>
+    </select></label>
+    <label>Tipo de dato<select id="type">
+      <option value="">Todos</option><option value="party">Financiación de partidos</option><option value="personal">Pagos individuales</option><option value="link">Vínculos públicos</option><option value="track">Compromisos y actividad</option>
+    </select></label>
+    <label>Año<select id="year"><option value="">Todos</option><option>2026</option><option>2025</option></select></label>
+    <p id="matches" role="status"></p>
+    <div class="row"><button type="reset">Quitar filtros</button><button type="submit" class="primary">Ver resultados</button></div>
+  </form>
+</dialog>
+<dialog id="coverage" aria-labelledby="coverageTitle">
+  <div class="row"><h2 id="coverageTitle">Cobertura</h2><button class="close" aria-label="Cerrar cobertura">×</button></div>
+  <p>La financiación, los pagos y los vínculos de esta maqueta son ejemplos ficticios. El círculo muestra opciones de consulta. La proximidad entre dos nombres no acredita una relación.</p>
+  <h3>Cantabria</h3>
+  <p>Hay un catálogo de municipios. Falta incorporar la actividad de los ayuntamientos. La aplicación admite fichas y grupos de la XI legislatura del Parlamento. El Gobierno de Cantabria aún no tiene cobertura propia.</p>
+  <h3>España</h3>
+  <p>Hay muestras de declaraciones, votos del Congreso y programas. El Gobierno de España y el seguimiento completo de compromisos quedan pendientes.</p>
+  <h3>El ojo de Munin</h3>
+  <p>El cuervo de Odín inspira este archivo de memoria pública. Los signos del anillo son dibujos propios. Marcan el avance de la consulta. Ninguna muestra es exhaustiva.</p>
+</dialog>
+<script>
+  const byId = id => document.getElementById(id);
+  const icon = id => '<svg aria-hidden="true" class="icon" viewBox="0 0 64 64"><use href="#'+id+'"/></svg>';
+  const people = {
+    party: "Partido Demo", person: "Representante Demo", company: "Empresa Demo",
+    town: "Ayuntamiento Demo", foundation: "Fundación Demo", agency: "Agencia Regional Demo"
+  };
+  // Los participantes son explícitos. El buscador nunca deduce identidad de una mención.
+  const records = [
+    {
+      id: "subsidy", kind: "money", type: "party", area: "regional", date: "12 mar 2026",
+      roles: { party: "Pago recibido", agency: "Pago emitido" }, amount: "12.400 €",
+      title: "Subvención para gastos de funcionamiento",
+      nature: "Pago al partido",
+      fact: "Agencia Regional Demo abonó 12.400 € a Partido Demo por el primer trimestre de 2026.",
+      limit: "El receptor es el partido. El justificante no acredita pagos a sus miembros.",
+      source: "Justificante · pág. 3", path: "justificante",
+      quote: "Agencia Regional Demo · Transferencia abonada el 12 de marzo de 2026 a <mark>Partido Demo</mark> por <mark>12.400 €</mark> para funcionamiento del primer trimestre."
+    },
+    {
+      id: "fees", kind: "money", type: "personal", area: "local", date: "7 mar 2026",
+      roles: { person: "Pago recibido", foundation: "Pago emitido", town: "Cargo de la receptora" }, amount: "350 €",
+      title: "Honorarios por una conferencia",
+      nature: "Pago individual",
+      fact: "Fundación Demo pagó 350 € a Representante Demo, concejala del Ayuntamiento Demo, por la conferencia del 2 mar 2026.",
+      limit: "La concejala cobró a título individual. El ayuntamiento solo identifica su cargo.",
+      source: "Liquidación · asiento 8", path: "liquidacion",
+      quote: "Fundación Demo · Abonados <mark>350 € a Representante Demo</mark>, concejala del Ayuntamiento Demo, el 7 de marzo de 2026 por la conferencia del 2 de marzo."
+    },
+    {
+      id: "meeting", kind: "link", type: "link", area: "local", date: "4 feb 2026",
+      roles: { person: "Asistente", company: "Asistente", town: "Acta municipal" },
+      title: "Reunión sobre transporte local",
+      nature: "Vínculo público",
+      fact: "Representante Demo y Empresa Demo participaron en una reunión sobre horarios del transporte local.",
+      limit: "<strong>Sin constancia de pago.</strong> El acta acredita la reunión y su objeto. No permite atribuir influencia sobre una decisión.",
+      source: "Acta · punto 2", path: "acta",
+      quote: "Ayuntamiento Demo · 4 de febrero de 2026. <mark>Asisten</mark> la concejala Representante Demo y Empresa Demo para tratar los horarios del transporte local."
+    },
+    {
+      id: "dues", kind: "sum", type: "party", area: "regional", date: "Ejercicio 2025",
+      roles: { party: "Total declarado" }, amount: "2.100 €",
+      title: "Cuotas sin desglose individual",
+      nature: "Total anual declarado",
+      fact: "Partido Demo declaró 2.100 € en cuotas de afiliación en sus cuentas autonómicas de 2025.",
+      limit: "<strong>Quién aportó · Sin dato publicado.</strong> La fuente recoge el total anual. No identifica a quienes aportaron ni detalla cada cuota.",
+      source: "Cuentas · apartado 4", path: "cuentas",
+      quote: "Partido Demo · Cuentas autonómicas de Cantabria, 2025. Ingresos por cuotas de afiliación <mark>en el ejercicio, 2.100 €</mark>."
+    }
+  ];
+  const signs = ["M0-9V9M-6-4 0 2 6-4","M-5 8V-8L5 0-5 4","M-6 7 0-8 6 7M-3 2H3","M-6-7 6 7M6-7-6 7M0-8V8","M-5-8V8L5-2V8","M-5 0 0-8 5 0 0 8Z","M-6 8V-7L5 5V-8","M-6-2 0-8 6-2M0-8V8L5 3"];
+  const series = (length, draw) => Array.from({length}, (_,i) => draw(i)).join("");
+  byId("ticks").innerHTML = series(120, i => '<path transform="rotate('+i*3+' 300 300)" d="M300 62v-'+(i%10 ? i%5 ? 5 : 10 : 16)+'"/>')
+    + series(12, i => '<g transform="rotate('+(15+i*30)+' 300 300)"><path d="M300 147v-27"/><path fill="currentColor" d="m300 113 3 6-3 6-3-6z"/></g>');
+  byId("glyphs").innerHTML = series(24, i => '<path transform="rotate('+i*15+' 300 300) translate(300 165)" stroke-width="2.4" d="'+signs[i%signs.length]+'"/>');
+
+  let actor = "", selected = "", listMode = false, fromList = false;
+  const trail = [];
+  let filters = { query: "", type: "", area: "", year: "" };
+  const normalize = value => value.toLocaleLowerCase("es").normalize("NFD").replace(/\p{M}/gu,"");
+  function matchesName(key, query) {
+    return normalize(query.trim()).split(/\s+/).every(word => normalize(people[key]).includes(word));
+  }
+  function matching(search) {
+    return records.filter(item =>
+      (!search.type || search.type === item.type) &&
+      (!search.year || item.date.endsWith(search.year)) &&
+      (!search.area || search.area === item.area) &&
+      Object.keys(item.roles).some(key => matchesName(key,search.query)));
+  }
+  const getSearch = () => Object.fromEntries(Object.keys(filters).map(key => [key,byId(key).value]));
+  const total = n => n === 1 ? "1 documento" : n+" documentos";
+  const locationText = item => (item.area === "local" ? "Municipal" : "Autonómico")+" · Cantabria";
+  const glyph = item => '<i aria-hidden="true" class="dot '+item.kind+'"></i>';
+  const legend = '<div class="legend"><span><i class="dot"></i>Pago acreditado</span><span><i class="dot link"></i>Vínculo sin pago acreditado</span><span><i class="dot sum"></i>Total sin desglose</span></div>';
+  const back = label => '<button class="back" data-action="back">← '+label+'</button>';
+  function showProof(item) {
+    const links = Object.keys(item.roles).filter(id => id !== actor).map(id =>
+      '<button class="jump" data-actor="'+id+'">Ver '+people[id]+'</button>').join("");
+    return '<div class="proof '+item.kind+'">'+back(fromList ? "Volver a la lista" : "Volver a "+people[actor])+'<span class="meta">03 / Lee la prueba</span>'+
+      '<span class="tag">'+glyph(item)+item.nature+' · Ficticio</span><h1 id="heading" class="sub">'+item.title+
+      '</h1><span class="line">'+item.date+' · '+locationText(item)+'</span><p>'+item.fact+'</p>'+
+      '<div class="excerpt"><strong>'+item.source+' · Extracto ficticio</strong><blockquote>«'+item.quote+
+      '»</blockquote><small>Consulta simulada del 18 mar 2026<br>example.org/demo/'+item.path+
+      '</small></div><p>'+item.limit+'</p>'+links+'</div>';
+  }
+  function drawWheel(keys,items) {
+    const level = selected ? 2 : actor ? 1 : 0;
+    byId("glyphs").style.transform = "rotate("+level*15+"deg)";
+    [...byId("glyphs").children].forEach((el,i) => el.setAttribute("stroke",i<level*8 ? "var(--fire)" : "currentColor"));
+    const center = actor
+      ? '<button data-action="home" class="hub" >'+icon(actor)+'<span class="name">'+people[actor]+'</span><span class="return">← Inicio</span></button>'
+      : '<button data-action="list" class="hub" aria-label="Ver lista de documentos, ojo de Munin"><svg aria-hidden="true" class="raven" viewBox="0 0 240 240"><use href="#raven"/></svg><span class="homeLabel">Ver lista</span></button>';
+    const entries = actor ? items : keys;
+    const orbit = entries.map((entry,i) => {
+      const angle = 2*Math.PI*i/entries.length;
+      const x = 50 + (entries.length === 4 ? 33.25 : 38.4)*Math.sin(angle);
+      const y = 50 - (actor ? 36 : 39)*Math.cos(angle);
+      const pos = 'style="--x:'+x+'%;--y:'+y+'%"';
+      if (!actor) return '<button class="node '+(Math.abs(x-50)<1 ? "pole" : "")+'" data-actor="'+entry+'" '+pos+'><span class="seal">'+icon(entry)+'</span><span class="caption">'+people[entry]+'</span></button>';
+      const label = entry.id === "meeting" ? "Reunión" : entry.id === "fees" && actor === "town" ? "Conferencia" : entry.amount;
+      const role = entry.kind === "link" ? "Sin pago acreditado" : entry.roles[actor];
+      const peer = entry.kind === "sum" ? "Sin desglose" : entry.kind === "link" ? "Transporte local"
+        : actor === "town" ? "Pago a la concejala" : (entry.roles[actor] === "Pago emitido" ? "A " : "De ")+
+          people[Object.keys(entry.roles).find(key=>key!==actor && key!=="town")];
+      return '<button class="node fact '+entry.kind+'" data-item="'+entry.id+'" '+pos+' aria-current="'+
+        (entry.id===selected)+'"><span class="seal">'+icon(entry.kind==="sum"?"total":entry.kind==="link"?"meeting":"money")+
+        '</span><span class="caption"><b>'+label+'</b>'+role+'<span class="peer">'+peer+'</span></span></button>';
+    }).join("");
+    byId("nodes").innerHTML = center+orbit;
+  }
+  function render(focus = true) {
+    const results = matching(filters);
+    const keys = Object.keys(people).filter(key => matchesName(key,filters.query) && results.some(item => key in item.roles));
+    const items = actor ? results.filter(item => actor in item.roles) : results;
+    const item = items.find(row => row.id === selected);
+    const active = Object.values(filters).some(Boolean);
+    byId("reset").hidden = !active;
+    byId("applied").textContent = Object.keys(filters).filter(key=>filters[key]).map(key=>
+      key === "query" ? "«"+filters.query+"»" : byId(key).selectedOptions[0].textContent).join(" · ");
+    byId("status").textContent = (active ? "Filtro · " : "")+total(items.length);
+    byId("scene").hidden = listMode || !items.length;
+    byId("scene").classList.toggle("reading",!!item);
+    byId("list").hidden = !listMode || !items.length;
+    byId("empty").hidden = !!items.length;
+    byId("orbit").setAttribute("aria-pressed",String(!listMode));
+    byId("index").setAttribute("aria-pressed",String(listMode));
+    const story = byId("story");
+    if (listMode) {
+      byId("list").innerHTML = '<h1 class="sub" tabindex="-1">Documentos ficticios</h1>'+results.map(row =>
+        '<button data-item="'+row.id+'"><span><span class="tag '+row.kind+'">'+glyph(row)+row.nature+'</span><b>'+row.title+
+        '</b><small>'+row.date+' · '+locationText(row)+'</small><small>'+row.fact+'</small></span><span aria-hidden="true">→</span></button>').join("");
+    } else if (items.length) {
+      if (item) story.innerHTML = showProof(item);
+      else if (actor) story.innerHTML = back(trail.length ? "Volver al documento" : "Todos los nombres")+'<span class="meta">02 / Elige un documento</span><h1 id="heading" class="sub">'+people[actor]+'</h1>'+
+        '<p>Abre un apunte del círculo para leer la prueba y saber qué acredita.</p>'+legend;
+      else story.innerHTML = '<span class="meta">01 / Elige un nombre</span><h1 id="heading">Sigue la pista <em>del dinero.</em></h1>'+
+        '<svg aria-hidden="true" class="flourish" viewBox="0 0 164 14"><path fill="none" stroke="currentColor" d="M1 7h66l7-5 8 5 8-5 7 5h66M54 7l12 5 8-5 8 5 8-5 8 5 12-5"/></svg>'+
+        '<p>Toca un nombre del círculo para explorar quién financia a los partidos, qué cobran los representantes y con quién se reúnen.</p>'+legend;
+      drawWheel(keys,items);
+    }
+    if (!focus) return;
+    const destination = !items.length ? byId("empty") : listMode ? byId("list").firstElementChild : story;
+    destination.focus({preventScroll:true});
+    if (matchMedia("(max-width:58rem)").matches || destination.getBoundingClientRect().top < 0) window.scrollTo(0,0);
+  }
+  function home(asList=false) {
+    trail.length = 0;
+    actor = selected = "";
+    listMode = asList;
+    fromList = false;
+    render();
+  }
+  function openActor(key,button) {
+    const old = button.getBoundingClientRect();
+    const jump = button.classList.contains("jump");
+    if (jump) {
+      trail.push({actor,selected,fromList,query:filters.query});
+      filters.query = "";
+      byId("query").value = "";
+    }
+    actor = key;
+    selected = "";
+    listMode = fromList = false;
+    render();
+    const target = document.querySelector(".hub");
+    if (!jump && getComputedStyle(target).position === 'absolute' && target.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const dest = target.getBoundingClientRect();
+      const dx = old.left+old.width/2-dest.left-dest.width/2;
+      const dy = old.top+old.height/2-dest.top-dest.height/2;
+      target.animate([{translate:dx+"px "+dy+"px",scale:.5},{translate:"0px 0px",scale:1}],{duration:420,easing:"cubic-bezier(.15,.7,.25,1)"});
+    }
+  }
+  function previous() {
+    if (!selected && trail.length) {
+      const prior = trail.pop();
+      actor = prior.actor;
+      selected = prior.selected;
+      fromList = prior.fromList;
+      filters.query = prior.query;
+      byId("query").value = prior.query;
+      render();
+      return;
+    }
+    if (!selected) return home();
+    if (fromList) return home(true);
+    selected = "";
+    render();
+  }
+  document.querySelector("main").addEventListener("click",event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const {action,actor:key,item} = button.dataset;
+    if (key) openActor(key,button);
+    else if (item) {
+      if (listMode) {
+        actor = Object.keys(records.find(row=>row.id===item).roles).find(id=>matchesName(id,filters.query));
+        listMode = false;
+        fromList = true;
+      }
+      selected = item;
+      render();
+    } else if (action === "home") home();
+    else if (action === "list") home(true);
+    else if (action === "back") previous();
+  });
+  byId("wheel").addEventListener("keydown",event => {
+    const delta = {ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const nodes = [...byId("nodes").querySelectorAll(".node")];
+    const current = nodes.indexOf(document.activeElement);
+    nodes[current<0 ? 0 : (current+delta+nodes.length)%nodes.length].focus();
+  });
+  document.addEventListener("keydown",event => {
+    if (event.key === "Escape" && !document.querySelector("dialog[open]") && (actor || listMode)) previous();
+  });
+  byId("home").onclick = byId("clear").onclick = byId("reset").onclick = () => {
+    byId("form").reset();
+    filters = getSearch();
+    home();
+  };
+  byId("orbit").onclick = () => home();
+  byId("index").onclick = () => home(true);
+  byId("about").onclick = () => byId("coverage").showModal();
+  for (const close of document.querySelectorAll(".close")) close.onclick = () => close.closest("dialog").close();
+  function preview() { byId("matches").textContent = total(matching(getSearch()).length)+" en la muestra ficticia"; }
+  byId("find").onclick = () => {
+    for (const [id,value] of Object.entries(filters)) byId(id).value = value;
+    preview();
+    byId("filters").showModal();
+    byId("query").focus();
+  };
+  byId("form").oninput = preview;
+  byId("form").onreset = () => requestAnimationFrame(preview);
+  byId("form").onsubmit = event => {
+    event.preventDefault();
+    filters = getSearch();
+    byId("filters").close();
+    home(listMode);
+  };
+  render(false);
+</script>
+</body>
+</html>

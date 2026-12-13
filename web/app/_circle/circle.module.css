@@ -1,0 +1,196 @@
+.root * { box-sizing: border-box }
+.root {
+  margin: 0; min-height: calc(100svh - 4.5rem); background: var(--night); color: var(--paper);
+  font: var(--text-md)/1.48 var(--sans); position: relative; isolation: isolate;
+  background-image: radial-gradient(ellipse at 68% 42%, var(--sky),transparent 58%),linear-gradient(165deg,var(--night) 53%,var(--deep));
+}
+.root [hidden] { display: none !important }
+:where(.root) button, :where(.root) input, :where(.root) select { color: inherit; font: inherit; border: 0; padding: 0; background: none; min-height: var(--size-touch) }
+.root button { cursor: pointer; touch-action: manipulation; text-align: inherit }
+.root button:focus-visible, .root select:focus-visible, .root input:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px }
+:where(.root) button:hover { color: var(--fire) }
+.root h1, .root h2, .root h3, .root p, .root blockquote { margin: 0 }
+.root h1, .root h2, .root h3 { font-family: var(--serif); font-weight: 400; line-height: 1; text-wrap: balance }
+.root h1 { font-size: var(--circle-title); letter-spacing: -.05em; line-height: .96 }
+.root em { color: var(--fire); font-family: var(--circle-accent-font); font-weight: 400 }
+.root h2, .root .sub { font-size: var(--circle-subtitle); letter-spacing: -.035em }
+.root h3 { font-size: 1.65rem; margin-block: 1.3rem .6rem }
+.page { width: min(94%,var(--circle-width)); margin: auto }
+.sky, .coast { position: absolute; pointer-events: none; z-index: -1; width: 100%; left: 0 }
+.sky { height: 100%; inset: 0; opacity: .63 }
+.coast { bottom: 0; max-height: 28rem }
+.icon { width: 1.3em; height: 1.3em; flex: none; vertical-align: middle }
+.meta { font: 700 var(--circle-caption)/1.4 var(--mono); letter-spacing: var(--circle-spacing); text-transform: uppercase }
+.meta { color: var(--fire) }
+.controls { min-height: 3.9rem; justify-content: space-between; font-size: .93rem }
+.controls button { min-width: var(--size-touch); font-weight: 600 }
+.switch { gap: var(--space-4) }
+.switch [aria-pressed=true] { color: var(--fire); box-shadow: inset 0 -2px var(--fire) }
+.reset { text-decoration: underline; text-underline-offset: .22em; padding-inline: .5rem }
+.scene { display: grid; grid-template-columns: minmax(0,39fr) minmax(0,61fr); align-items: center; gap: 1.4rem; min-height: min(70svh,51rem) }
+.story { padding: 1rem 0 2rem 5%; overflow-wrap: anywhere }
+.story p { margin: 1.25rem 0; max-width: 36ch; color: var(--muted); font-size: var(--circle-intro) }
+.story .meta { display: block; margin-bottom: 1.25rem }
+.story h1 em { letter-spacing: -.04em }
+.back { text-decoration: underline; text-underline-offset: .25em; font-weight: 600; margin-bottom: .6rem }
+.wheel { width: var(--circle-dial); justify-self: center; position: relative; aspect-ratio: 1; container-type: inline-size; isolation: isolate }
+.plate { position: absolute; width: 100%; height: 100%; color: var(--brass); inset: 0; pointer-events: none }
+.wheel button { position: absolute; left: var(--x,50%); top: var(--y,50%); transform: translate(-50%,-50%); display: grid; justify-items: center; align-content: center; text-align: center; min-height: 0 }
+.hub { --fire: var(--sun); --paper: var(--parchment); width: 36%; aspect-ratio: 1; color: var(--ink); border-radius: 50%; background: var(--fire); box-shadow: 0 0 3rem var(--circle-glow) }
+.hub:hover { color: var(--ink); background: var(--paper) }
+.hub .raven { width: 100%; height: 100%; position: absolute; inset: 0 }
+.hub .homeLabel { position: absolute; background: var(--ink); padding: 0 .25em; bottom: 12%; color: var(--parchment); font-size: clamp(.85rem,2.7cqw,1.2rem); font-weight: 650; letter-spacing: .02em }
+.pupil { transform-origin: 120px 85px; animation: blink 8s ease-in-out infinite }
+.hub:hover .pupil { fill: var(--paper) }
+.hub .icon { width: 26%; height: auto }
+.hub .name { font: 700 clamp(1rem,3.65cqw,1.65rem)/1.04 var(--serif); max-width: 86%; margin: .25rem auto }
+.hub .return { font: 600 clamp(.82rem,2.4cqw,1rem)/1.3 var(--sans); text-decoration: underline; text-underline-offset: .15em }
+.node { width: 30%; gap: .3rem; padding: .12rem 0; color: var(--paper); font: 600 var(--circle-label)/1.14 var(--sans); text-wrap: balance }
+.node .seal { display: grid; place-items: center; width: 11cqw; min-width: 3rem; aspect-ratio: 1; border-radius: 50%; color: var(--paper); background: var(--sky); border: 1px solid var(--paper); outline: 1px solid var(--brass); outline-offset: 3px; margin-bottom: .25rem; transition: background .2s, transform .2s }
+.node .seal svg { width: 70%; height: auto }
+.node .caption { min-width: 0; overflow-wrap: anywhere; background: var(--night); padding: .12rem .18rem; box-shadow: 0 0 .38rem .18rem var(--night) }
+.node .caption { max-width: min(100%,10.4rem) }
+.node.pole { width: 34% }
+.hub .name { overflow-wrap: anywhere }
+.applied { font-size: .94rem; overflow-wrap: anywhere; color: var(--muted) }
+.applied:not(:empty) { text-align: right; margin-bottom: .6rem }
+.node:hover .seal, .node:focus-visible .seal, .node[aria-current=true] .seal { transform: scale(1.09); background: var(--paper); color: var(--ink) }
+.glyphs { transform-origin: center; transition: transform .6s cubic-bezier(.15,.7,.25,1) }
+@keyframes blink { 0%,94%,98%,100% { transform: scaleY(1) } 96% { transform: scaleY(.1) } }
+@media(prefers-reduced-motion: reduce) {  .root *, .root *::before, .root *::after { animation: none !important; transition: none !important } }
+.proof .sub { font-size: clamp(1.9rem,3.05vw,3rem) }
+.proof p { font-size: 1rem; margin: .8rem 0; max-width: none; color: var(--paper) }
+.excerpt { margin-top: 1rem; padding: 1rem 1.1rem; background: var(--parchment); color: var(--ink); border-left: .35rem solid var(--fire) }
+.jump { font-weight: 600; margin-right: .9rem; text-decoration: underline; text-underline-offset: .2em; color: var(--ice) }
+.list { width: min(50rem,100%); margin: 2rem auto; padding-bottom: 6rem }
+.list h1 { margin-bottom: 1.4rem }
+.list button { display: flex; align-items: center; width: 100%; gap: 1rem; padding: 1.15rem 0; border-top: 1px solid var(--line) }
+.list b { display: block; font: 1.65rem/1.1 var(--serif) }
+.list small { color: var(--muted); display: block; margin-top: .3rem }
+.root dialog { width: min(94%,var(--circle-dialog)); padding: clamp(1.2rem,4vw,2rem); color: var(--paper); background: var(--night); border: 1px solid var(--brass); max-height: 90svh; overflow-y: auto }
+.root dialog::backdrop { background: var(--circle-backdrop) }
+.root dialog h2 { font-size: 2.1rem }
+.root dialog p { color: var(--muted); margin: .75rem 0 }
+.root dialog button { padding: .4rem .6rem; text-decoration: underline; text-underline-offset: .2rem }
+.root dialog .close { font-size: 1.7rem; padding: 0; text-decoration: none; width: var(--size-touch); text-align: center }
+.root label { display: grid; margin: .9rem 0; gap: .25rem; font-weight: 600; font-size: .95rem }
+.root input, .root select { width: 100%; font-size: 1rem; padding: .6rem; font-weight: 400; background: var(--sky); border: 1px solid var(--muted) }
+.root input::placeholder { color: var(--muted) }
+.root dialog button.primary { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none; padding: .55rem 1rem }
+@media (max-width: 58rem) {
+  .scene { grid-template-columns: minmax(0,1fr); gap: .6rem; min-height: 0 }
+  .wheel { width: min(100%,34rem); margin: 0 auto }
+  .story { text-align: center; padding: .5rem 0 0 }
+  .story p { margin: .7rem auto; font-size: 1rem }
+  .story h1 { font-size: clamp(2rem,6.8vw,3rem); line-height: 1.05 }
+  .story .meta { margin-bottom: .4rem }
+  .proof { text-align: left; width: min(100%,34rem); margin: auto }
+  .proof .back { margin: 0 0 .5rem }
+  .reading .wheel { display: none }
+  .coast { width: 100%; height: 10rem }
+}
+@media (max-width: 39rem) {
+  .page { width: calc(100% - 1.55rem) }
+  .controls { min-height: 3.25rem; gap: .4rem; font-size: .9rem }
+  .switch { gap: .8rem }
+  .node { font-size: .9rem }
+  .hub .homeLabel { bottom: 10% }
+  .hub { width: 34% }
+  .node .caption { padding: 0 }
+  .story .meta { font-size: .74rem }
+  .story .sub { font-size: 2rem }
+  .proof .sub { font-size: 1.85rem }
+  .hub .name { font-size: .95rem; max-width: 93% }
+  .hub .icon { width: 22% }
+  .back { margin: 0 }
+}
+@media(max-width: 23rem) {
+  .node { font-size: .85rem }
+  .node:not(.pole) { width: 32% }
+  .hub { width: 32% }
+  .hub .homeLabel { font-size: .76rem; bottom: 10% }
+  .hub .name { font-size: .89rem }
+  .hub .return { font-size: .75rem }
+  .hub .icon { display: none }
+}
+.row, .controls, .switch { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap }
+.row { justify-content: space-between }
+.root a { color: var(--ice); text-underline-offset: .2em }
+.root a:focus-visible { outline-color: var(--ice) }
+.root .excerpt { --color-text-muted: var(--ink); --ice: var(--ink); }
+.root .excerpt a { font-weight: var(--weight-bold) }
+.root .excerpt p { color: var(--ink); margin: var(--space-2) 0 }
+.story .notice, .notice { color: var(--muted); font-size: var(--text-sm); max-width: var(--width-text) }
+.root .notice { margin-block: var(--space-3); max-width: 47ch }
+.notice button { color: var(--ice); text-decoration: underline }
+.page { padding-bottom: var(--space-8) }
+.end { margin-top: var(--space-6); padding: var(--space-2) 0; color: var(--muted); font-size: var(--text-sm) }
+.end a { display: inline-block; margin: var(--space-2) var(--space-4) var(--space-2) 0 }
+.story .meta { font-family: var(--mono) }
+.story h1 { overflow-wrap: anywhere }
+.node .caption { max-height: 3.55em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.node[aria-current=true] .caption { text-decoration: underline; text-underline-offset: .15em }
+.root .hub .name { max-width: 90%; font-size: clamp(.92rem,3.3cqw,1.55rem); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.root .hub .return { margin-top: var(--space-1) }
+.list { overflow-wrap: anywhere }
+.root .list button { text-align: left }
+.root .list button .icon { color: var(--fire) }
+.pager { display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin-top: var(--space-5) }
+.pager button { text-decoration: underline; min-width: var(--size-touch) }
+.pager button:disabled { visibility: hidden }
+.loading { padding: var(--space-7) var(--gutter); min-height: 55svh }
+.loading h1 { font-size: var(--text-2xl) }
+@media (prefers-color-scheme: light) {
+  .coast { --deep: var(--ink); --fire: var(--sun) }
+  .sky { opacity: .3 }
+  .node:hover .seal, .node:focus-visible .seal, .node[aria-current=true] .seal { color: var(--parchment) }
+}
+@media (max-width: 58rem) {
+  .controls, .switch { gap: var(--space-2); justify-content: space-between }
+  .page { padding-bottom: var(--space-8) }
+}
+@media (max-width: 39rem) {
+  .root .controls .icon { display: none }
+  .root .controls button { min-width: auto }
+  .root .hub .name { font-size: var(--text-sm) }
+  .story .meta { margin-bottom: var(--space-2) }
+}
+@media (forced-colors: active) { .node .seal, .hub { border: 2px solid CanvasText } }
+
+.content:focus { outline: none }
+.root .back { text-decoration: underline; text-underline-offset: .2em }
+.root .primary:hover { color: var(--ink); background: var(--parchment) }
+.root .end summary { cursor: pointer; min-height: var(--size-touch); color: var(--paper); text-decoration: underline; text-underline-offset: .2em }
+.root .end details[open] { background: var(--night); padding: var(--space-3) }
+.root .end { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); padding-bottom: var(--space-3) }
+.root .end details[open] { flex-basis: 100% }
+.root .end summary { width: fit-content; padding: 0 var(--space-1) }
+@media (min-width: 58.01rem) {
+  .root .end { padding-left: 1.9%; position: relative; bottom: var(--space-7) }
+  .root .end:has(details[open]), .content:not(:has(.scene)) + .end, .content:has(.pager, .proof) + .end { bottom: 0; background: var(--night) }
+}
+@media (max-width: 58rem) {
+  .root .end { padding-bottom: var(--space-8); gap: var(--space-2) }
+  .root .end summary { font-size: var(--text-sm) }
+  .root .story .notice { margin-block: var(--space-1); max-width: 44ch }
+  .scene { gap: var(--space-1) }
+}
+@media (max-width: 39rem) {
+  .wheel { aspect-ratio: .9 }
+  .plate { height: 90%; top: 5% }
+  .root .end { margin-top: var(--space-5) }
+}
+@media (max-width: 22rem) {
+  .wheel { aspect-ratio: .82 }
+  .plate { height: 82%; top: 9% }
+}
+.root .hub { animation: settle .4s ease-out }
+.root .end details { align-self: flex-start }
+@keyframes settle { from { scale: .85 } }
+@container (width < 18rem) {
+  .plate { display: none }
+  .wheel .node, .wheel .hub { position: static; transform: none; width: 100%; padding: var(--space-2); border-top: 1px solid var(--line) }
+  .wheel .hub { max-width: 9rem; margin: auto; position: relative; left: auto !important; top: auto !important }
+  .hub .icon { display: none }
+  .node .caption { max-width: 100%; max-height: none; display: block }
+}

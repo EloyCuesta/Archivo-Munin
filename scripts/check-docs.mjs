@@ -4,11 +4,12 @@
 //   3. Los CSS de la web no escriben colores a mano: solo web/app/tokens.css los define.
 //   4. Cada skill está igual en .claude/skills/ (Claude Code) y .agents/skills/ (Codex)
 //      y enlaza su procedimiento común en docs/procedimientos/.
-//
-// Uso, desde la raíz: node scripts/check-docs.mjs
+//   5. Los cinco agentes tienen el mismo nombre, descripción y cuerpo en ambos formatos.
+// Uso: node scripts/check-docs.mjs [--sync] (solo --sync escribe las copias).
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { checkTeam } from "./sync-agents.mjs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,18 +24,25 @@ const CSS_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/;
 // Solo cuenta lo que Git sigue o seguiría (sin lo ignorado: dependencias, compilados,
 // .env, copias de otras sesiones). Así el resultado es el mismo en local y en GitHub,
 // y las mayúsculas se comparan como en Linux.
-const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
-  cwd: root,
-  encoding: "utf8",
-})
-  .split("\n")
-  .filter(Boolean);
+function listFiles() {
+  return execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter((file) => file && existsSync(join(root, file)));
+}
+
+const errors = [];
+const write = process.argv[2] === "--sync";
+let files = listFiles();
+checkTeam(root, files, errors, write);
+if (write && !errors.length) files = listFiles();
 const known = new Set(files);
 for (const file of files) {
   for (let dir = posix.dirname(file); dir !== "."; dir = posix.dirname(dir)) known.add(dir);
 }
 
-const errors = [];
 let checkedReferences = 0;
 
 function exists(fromFile, target) {
@@ -88,24 +96,7 @@ for (const file of files.filter((f) => f.endsWith(".css"))) {
   });
 }
 
-// 4. Skills compartidas: un SKILL.md breve e igual para cada agente y un procedimiento común.
-const SKILL_FOLDERS = [".claude/skills", ".agents/skills"];
-const skills = new Set(
-  files.map((f) => f.match(/^\.(?:claude|agents)\/skills\/([^/]+)\/SKILL\.md$/)?.[1]).filter(Boolean),
-);
-for (const name of skills) {
-  const [claude, codex] = SKILL_FOLDERS.map((folder) => `${folder}/${name}/SKILL.md`);
-  const procedure = `docs/procedimientos/${name}.md`;
-  const missing = [claude, codex].filter((f) => !known.has(f));
-  for (const f of missing) errors.push(`${f}: falta (cada skill va en .claude/skills/ y en .agents/skills/, igual en las dos)`);
-  if (missing.length > 0) continue;
-
-  const text = readFileSync(join(root, claude), "utf8");
-  if (text !== readFileSync(join(root, codex), "utf8")) errors.push(`${codex}: debe ser igual que ${claude}`);
-  if (text.match(/^name:\s*(.+)$/m)?.[1].trim() !== name) errors.push(`${claude}: su name debe ser «${name}», como su carpeta`);
-  if (!known.has(procedure)) errors.push(`${procedure}: falta el procedimiento común de la skill ${name}`);
-  else if (!text.includes(procedure)) errors.push(`${claude}: debe enlazar su procedimiento, ${procedure}`);
-}
+const skills = files.filter((file) => /^\.agents\/skills\/[^/]+\/SKILL\.md$/.test(file));
 
 if (errors.length > 0) {
   console.error(`La documentación tiene ${errors.length} problema(s):`);
@@ -113,6 +104,6 @@ if (errors.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Documentación correcta: ${checkedReferences} rutas y enlaces comprobados, AGENTS.md con su CLAUDE.md, colores solo en los tokens y ${skills.size} skills iguales para Claude Code y Codex.`,
+    `Documentación correcta: ${checkedReferences} rutas y enlaces comprobados, AGENTS.md con su CLAUDE.md, colores solo en los tokens, cinco agentes y ${skills.length} skills iguales para Claude Code y Codex.`,
   );
 }

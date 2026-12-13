@@ -112,7 +112,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Los pasos de cada skill van en un procedimiento común de `docs/procedimientos/`.
   - Cada skill tiene dos SKILL.md breves e iguales que lo enlazan: uno en `.claude/skills/` y otro en `.agents/skills/`.
   - Las reglas permanentes y las órdenes («Planifica ID», «Implementa ID», «Continúa ID») están en `AGENTS.md`.
-  - Los revisores siguen en `.claude/agents/`; en Codex se aplican sus listas.
+  - La configuración inicial de revisiones queda sustituida por D-36.
   - `scripts/check-docs.mjs` comprueba que cada skill tenga sus dos SKILL.md, iguales, y que enlacen su procedimiento.
 - **Consecuencias.** Un cambio de pasos se hace en un solo archivo. Un SKILL.md no puede tener nada propio de un agente; si algún día hace falta, habrá que relajar esa comprobación.
 
@@ -180,7 +180,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 
 ## D-21 · Pruebas de accesibilidad automáticas con Playwright y axe
 *4 dic 2026*
-- **Contexto.** La accesibilidad solo la revisaba a mano el agente `revisor-ui`, y la integración continua no probaba nada de lo que se ve: un cambio de un token podía dejar texto sin contraste suficiente sin que nada fallara.
+- **Contexto.** La accesibilidad solo la revisaba a mano el equipo, y la integración continua no probaba nada de lo que se ve: un cambio de un token podía dejar texto sin contraste suficiente sin que nada fallara.
 - **Decisión.**
   - Dos dependencias de desarrollo con versión exacta: `@playwright/test` (navegador y ejecutor de pruebas) y `@axe-core/playwright` (las reglas de axe-core).
   - `web/e2e/accesibilidad.spec.ts` abre cada página pública contra la web compilada (`next start` en el puerto 3100) y exige:
@@ -192,7 +192,7 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
   - Se ejecuta con `npm run test:a11y`, después de `npm run build`. La variable opcional `CHROMIUM_PATH` usa un Chromium ya instalado, de otra versión que la de Playwright.
 - **Consecuencias.**
   - La CI tarda uno o dos minutos más: instala Chromium y abre cada página de la lista en 4 casos.
-  - axe encuentra solo una parte de los problemas (contraste, nombres, etiquetas, estructura). El teclado, el orden del foco, los textos y la fuente junto al dato los sigue revisando `revisor-ui`.
+  - axe encuentra solo una parte de los problemas (contraste, nombres, etiquetas, estructura). El teclado, el orden del foco, los textos y la fuente junto al dato requieren revisión manual.
   - Sin API, la búsqueda no carga sus desplegables y muestra «La API no responde» en lugar del formulario: en la CI no se prueban el formulario, los resultados, el error de fechas ni las fichas con citas («Pendiente»).
   - Una página nueva se añade a la lista de la prueba.
 
@@ -473,6 +473,16 @@ Formato: **Contexto** (qué pasaba), **Decisión** (qué se eligió), **Consecue
 ## D-35 · Síntesis por evidencia (T14)
 
 Cada síntesis utiliza un programa, una cita o un voto. Se deriva el titular de la evidencia y se comprueba de nuevo en cada lectura pública. La revisión de una cita invalida el enlace editorial hasta documentar otra síntesis. Los criterios de autoría y temas están en [fuentes y evidencias](fuentes-y-evidencias.md#posiciones-y-selección-de-temas).
+
+## D-36 · Un equipo de proyecto para Claude Code y Codex
+*13 dic 2026*
+
+Se sustituye el catálogo anterior por [cinco responsabilidades y cuatro procedimientos](equipo.md) centrados en el propósito de Munin. Claude Code usa Markdown y Codex TOML. La sincronización genera el segundo a partir del primero y copia las entradas de skills desde `.agents/skills/`. La verificación de documentación detecta diferencias sin instalar dependencias. Se mantiene la decisión de no generalizar formatos de importación sin evidencia.
+
+## D-37 · El círculo como entrada al archivo
+*13 dic 2026*
+
+La portada usa componentes React del frontend actual y comparte estado con una lista accesible. Para que las fuentes institucionales se puedan consultar incluso sin datos personales publicados, se seleccionan [referencias institucionales](fuentes-y-evidencias.md#referencias-del-círculo) en el servidor desde los lotes existentes. La raíz de Turbopack incluye el repositorio para resolver esos ficheros al compilar. El navegador solo recibe las entradas seleccionadas. La API sigue siendo el origen de fichas y votos personales. Las maquetas ficticias permanecen separadas. No se crea una nueva dependencia ni un canal de escritura.
 
 ## Pendiente
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).

@@ -4,6 +4,9 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 
 | Término | Qué es en Archivo Munin | En el código |
 | --- | --- | --- |
+| Flujo económico | Entrada o transferencia documentada con origen y receptor según la fuente. La naturaleza distingue lo declarado, concedido y pagado. | Alcance previsto |
+| Vínculo público | Cargo, encuentro u otra relación documentada y pertinente a la actividad pública. Por sí solo no acredita una operación económica. | Alcance previsto |
+| Cobertura | Qué sujetos, periodos y tipos de información están publicados en un ámbito y qué límites tienen. | Distinta del avance del roadmap |
 | Partido | Organización política que concurre a elecciones con sus siglas | `Party`, tabla `parties` |
 | Coalición | Unión de partidos para concurrir juntos; no es un partido ni un grupo | No se modela: si es la formación electoral de un cargo, se guarda tal cual en él (D-26) |
 | Formación electoral | La candidatura por la que una persona obtuvo el cargo, tal como figura en la fuente: un partido, una federación o una coalición. No es una pertenencia a un partido | `Position.ElectoralList` |
