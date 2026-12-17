@@ -1,0 +1,150 @@
+{
+  "institution": "Congreso de los Diputados",
+  "legislature": 15,
+  "note": "Muestra de T18 (D-40): baremos del régimen económico de los diputados, con la regla, la comprobación y lo que no está publicado en LEEME.md.",
+  "sources": [
+    {
+      "key": "regecodip",
+      "url": "https://www.congreso.es/es/cem/regecodip",
+      "title": "Régimen económico y ayudas de los miembros de la Cámara",
+      "publisher": "Congreso de los Diputados",
+      "publishedOn": "2026-12-01",
+      "accessedOn": "2026-12-17",
+      "note": "La página dice «Información actualizada el 1 de diciembre de 2026». Esa es la fecha de publicación que se registra."
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Asignación constitucional",
+      "nature": "scale",
+      "role": "Diputado",
+      "amount": "3366.99",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": "2026-01-01",
+      "endsOn": "2026-12-31",
+      "source": "regecodip",
+      "reference": "II. Retribuciones: «retribuciones para el año 2026». Idéntica para todos los Diputados; sujeta a retención y tributación."
+    },
+    {
+      "name": "Gastos de representación",
+      "nature": "scale",
+      "role": "Portavoz",
+      "amount": "2087.08",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": "2026-01-01",
+      "endsOn": "2026-12-31",
+      "source": "regecodip",
+      "reference": "II. Retribuciones, complementos por razón del cargo (2026), fila «Portavoces». Los de cada grupo no son acumulables."
+    },
+    {
+      "name": "Gastos de libre disposición",
+      "nature": "scale",
+      "role": "Portavoz",
+      "amount": "1110.33",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": "2026-01-01",
+      "endsOn": "2026-12-31",
+      "source": "regecodip",
+      "reference": "II. Retribuciones, complementos por razón del cargo (2026), fila «Portavoces». Los de cada grupo no son acumulables."
+    },
+    {
+      "name": "Gastos de representación",
+      "nature": "scale",
+      "role": "Portavoz adjunto",
+      "amount": "1704.48",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": "2026-01-01",
+      "endsOn": "2026-12-31",
+      "source": "regecodip",
+      "reference": "II. Retribuciones, complementos por razón del cargo (2026), fila «Portavoces adjuntos». Los de cada grupo no son acumulables."
+    },
+    {
+      "name": "Gastos de libre disposición",
+      "nature": "scale",
+      "role": "Portavoz adjunto",
+      "amount": "792.57",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": "2026-01-01",
+      "endsOn": "2026-12-31",
+      "source": "regecodip",
+      "reference": "II. Retribuciones, complementos por razón del cargo (2026), fila «Portavoces adjuntos». Los de cada grupo no son acumulables."
+    },
+    {
+      "name": "Indemnización",
+      "nature": "scale",
+      "role": "Diputado elegido por una circunscripción distinta de Madrid",
+      "amount": "2162.85",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": null,
+      "endsOn": null,
+      "source": "regecodip",
+      "reference": "III. Indemnizaciones y ayudas, A. Indemnización. Exenta de tributación (art. 17.2 b de la Ley 35/2006). La página no da el año de vigencia."
+    },
+    {
+      "name": "Indemnización",
+      "nature": "scale",
+      "role": "Diputado elegido por Madrid",
+      "amount": "1032.38",
+      "currency": "EUR",
+      "unit": "monthly",
+      "startsOn": null,
+      "endsOn": null,
+      "source": "regecodip",
+      "reference": "III. Indemnizaciones y ayudas, A. Indemnización. Exenta de tributación (art. 17.2 b de la Ley 35/2006). La página no da el año de vigencia."
+    },
+    {
+      "name": "Dieta por viaje oficial al extranjero",
+      "nature": "scale",
+      "role": "Diputado",
+      "amount": "150.00",
+      "currency": "EUR",
+      "unit": "daily",
+      "startsOn": "2006-01-01",
+      "endsOn": null,
+      "source": "regecodip",
+      "reference": "III. Indemnizaciones y ayudas, C. Dietas: solo en viajes oficiales autorizados por la Mesa, «a partir del 1 de enero de 2006»."
+    },
+    {
+      "name": "Dieta por viaje oficial en territorio nacional",
+      "nature": "scale",
+      "role": "Diputado",
+      "amount": "120.00",
+      "currency": "EUR",
+      "unit": "daily",
+      "startsOn": "2006-01-01",
+      "endsOn": null,
+      "source": "regecodip",
+      "reference": "III. Indemnizaciones y ayudas, C. Dietas: solo en viajes oficiales autorizados por la Mesa, «a partir del 1 de enero de 2006»."
+    },
+    {
+      "name": "Uso del automóvil propio para acudir a la Cámara",
+      "nature": "scale",
+      "role": "Diputado",
+      "amount": "0.26",
+      "currency": "EUR",
+      "unit": "perKilometre",
+      "startsOn": null,
+      "endsOn": null,
+      "source": "regecodip",
+      "reference": "III. Indemnizaciones y ayudas, B. Transporte: por kilómetro, más peajes si procede, previa justificación. La página no da el año de vigencia."
+    },
+    {
+      "name": "Transporte público (billete abonado a la empresa transportista)",
+      "nature": "scale",
+      "role": "Diputado",
+      "amount": null,
+      "currency": null,
+      "unit": null,
+      "startsOn": null,
+      "endsOn": null,
+      "source": "regecodip",
+      "reference": "III. Indemnizaciones y ayudas, B. Transporte: avión, tren, automóvil o barco y aparcamiento; el Congreso paga el billete a la empresa. Sin cuantía publicada."
+    }
+  ]
+}

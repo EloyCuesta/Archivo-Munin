@@ -122,6 +122,8 @@ En todos los casos conserva URL, fecha de consulta y localizador. Si falta respa
 - Si falta un importe, se conserva la ausencia: «Sin dato publicado», nunca 0.
 - Un baremo se presenta como «lo que corresponde al cargo según la norma» y nunca como cobrado. Se muestra en la ficha de retribuciones de su institución (`/instituciones/{slug}/retribuciones`). Las cifras declaradas y los pagos documentados se muestran en la ficha de la persona, por el cargo al que se refieren, y la ficha enlaza a los baremos de sus instituciones (T17, D-39).
 - Las dos fichas explican las tres categorías con el texto del [glosario](glosario.md). Solo se ve lo publicado; lo de una persona en borrador, no.
+- Un tope de gasto, como el límite anual de una tarjeta de taxi, no es un baremo: no se registra como importe del cargo. Lo que recibe un grupo parlamentario tampoco se atribuye a sus miembros.
+- La muestra del piloto (T18, D-40) contiene solo baremos del Congreso, porque el Congreso no publica pagos por persona. Su regla, su comprobación y lo que no está publicado figuran en [datos/congreso/xv/retribuciones-piloto](../datos/congreso/xv/retribuciones-piloto/LEEME.md).
 
 ## Datos personales
 - Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros, tampoco en los motivos del historial del panel, que no se editan.

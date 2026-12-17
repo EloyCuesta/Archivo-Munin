@@ -514,8 +514,26 @@ La portada usa componentes React del frontend actual y comparte estado con una l
   - Un concepto de la demo corregido en el panel sigue publicado; uno en borrador no se puede publicar hasta que tenga una fuente real, que el panel no le deja poner sin crear otra fuente. La siguiente carga de la demo lo deja como estaba y borra su historial.
   - Bajar la migración `PublicacionDeConceptosEconomicos` borra el historial de los conceptos.
 
+## D-40 · Muestra económica del piloto: baremos del Congreso y lo que no publica
+*17 dic 2026 · T18*
+- **Contexto.** T18 pide una muestra revisada de asignaciones, dietas o indemnizaciones del piloto, contrastada con su periodo, su unidad y el documento oficial, y que registre lo que no está publicado. No se pueden estimar pagos ni completar fichas con fuentes sin verificar.
+- **Decisión.**
+  - **Fuente.** La página [Régimen económico y ayudas de los miembros de la Cámara](https://www.congreso.es/es/cem/regecodip), «actualizada el 1 de diciembre de 2026», con las retribuciones del año 2026. Ante la discrepancia con la página de consultas frecuentes, que no tiene fecha, prevalece esa página, porque está fechada y la propia FAQ remite a ella.
+  - **Solo baremos.** El Congreso no publica cifras declaradas ni pagos por persona, así que la muestra no tiene ninguno. Las fichas de los perfiles siguen sin importes y enlazan a la ficha de baremos del Congreso.
+  - **Regla.** Se cargan los conceptos de cualquier diputado y los complementos de Portavoz y Portavoz adjunto, que son los cargos de los 13 perfiles (D-28). Hay una fila por concepto y cargo, con el nombre que usa la página. Cuando el importe cambia según el lugar de elección, el cargo lo distingue. La unidad y la vigencia se toman de la página, y una vigencia que no consta queda vacía. Un concepto sin cifra se registra sin importe.
+  - **Fuera.** La tarjeta de taxi es un tope anual, no un importe que corresponda al cargo. La subvención a los grupos va al grupo y no a la persona, y sigue pendiente cómo registrar un importe sin desglose por persona. También quedan fuera los complementos de cargos que no tiene ningún perfil.
+  - **Carga.** El lote y su comprobación están en `datos/congreso/xv/retribuciones-piloto/`. Los conceptos entran por el panel como borradores, uno por fila, igual que las citas de T12, y una persona los publica después de comprobarlos en la página.
+- **Alternativas.**
+  - Incluir la tarjeta de taxi como baremo anual: en la ficha parecería una cantidad cobrada cada año.
+  - Dar a la indemnización el año 2026 de las retribuciones: la página no lo dice, porque esa fecha solo acompaña al apartado de retribuciones.
+  - Cargar la tabla completa de complementos: no sirve a ningún perfil del piloto y alarga la revisión. Se puede añadir después con la misma regla.
+- **Consecuencias.**
+  - La ficha de retribuciones del Congreso muestra importes mensuales, diarios y por kilómetro, y un concepto sin cuantía, cada uno con su unidad y sin sumarlos.
+  - La copia del HTML no se conserva, porque congreso.es rechaza la descarga desde la terminal con un 403. La comprobación depende de volver a abrir la página, que puede cambiar.
+  - Cuando el Congreso publique las retribuciones de 2027, se crearán conceptos nuevos con su vigencia. Los de 2026 no se corrigen, porque siguen siendo lo que regía ese año.
+
 ## Pendiente
-- Cómo se registra un total económico de una institución sin desglose por persona (D-38): hoy un pago exige el cargo de una persona. Antes de registrar uno en T18.
+- Cómo se registra un total económico de una institución sin desglose por persona (D-38): hoy un pago exige el cargo de una persona. T18 no registra ninguno; la subvención a los grupos del Congreso queda fuera de su muestra (D-40). Antes de registrarla.
 - Si un concepto económico admite importes negativos, como un reintegro (D-38). Hoy `ck_economic_concepts_amount` los rechaza.
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).
 - Si las pruebas del script de comarcas entran en la integración continua (D-30). Con MUN03.
