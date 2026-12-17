@@ -15,11 +15,14 @@ var dotEnv = DotEnv.LoadNearest(Directory.GetCurrentDirectory(), AppContext.Base
 // municipios del INE (MUN01, D-29). «registrar-institucion orden carpeta» comprueba o registra
 // una institución y su legislatura con la fuente de sus fechas (CAN01, D-31), y «registrar-grupos
 // orden carpeta», sus grupos con su periodo y los partidos que los vincula la fuente (CAN02, D-32).
+// «cargar-bienes orden carpeta» comprueba o carga como borradores las declaraciones de bienes de
+// un lote revisado (T20, D-42).
 // Cada uno se queda con sus argumentos y pasa el resto al host: los de los importadores llegan
 // hasta el primero que empieza por «--».
 const string LoadDemoCommand = "cargar-demo";
 var command = args.Length > 0 && args[0] is VotingSample.Command or LoadDemoCommand or CreateAccountCommand.Name or ImportDeputiesCommand.Name
         or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name or RegisterGroupsCommand.Name
+        or LoadAssetDeclarationsCommand.Name
     ? args[0]
     : null;
 string[] importArguments = command switch
@@ -28,13 +31,15 @@ string[] importArguments = command switch
     ImportMunicipalitiesCommand.Name => ImportMunicipalitiesCommand.OwnArguments(args),
     RegisterInstitutionCommand.Name => RegisterInstitutionCommand.OwnArguments(args),
     RegisterGroupsCommand.Name => RegisterGroupsCommand.OwnArguments(args),
+    LoadAssetDeclarationsCommand.Name => LoadAssetDeclarationsCommand.OwnArguments(args),
     _ => [],
 };
 if ((command == CreateAccountCommand.Name && args.Length < 2)
     || (command == ImportDeputiesCommand.Name && !ImportDeputiesCommand.IsValid(importArguments))
     || (command == ImportMunicipalitiesCommand.Name && !ImportMunicipalitiesCommand.IsValid(importArguments))
     || (command == RegisterInstitutionCommand.Name && !RegisterInstitutionCommand.IsValid(importArguments))
-    || (command == RegisterGroupsCommand.Name && !RegisterGroupsCommand.IsValid(importArguments)))
+    || (command == RegisterGroupsCommand.Name && !RegisterGroupsCommand.IsValid(importArguments))
+    || (command == LoadAssetDeclarationsCommand.Name && !LoadAssetDeclarationsCommand.IsValid(importArguments)))
 {
     Console.Error.WriteLine(command switch
     {
@@ -42,6 +47,7 @@ if ((command == CreateAccountCommand.Name && args.Length < 2)
         ImportDeputiesCommand.Name => ImportDeputiesCommand.Usage,
         RegisterInstitutionCommand.Name => RegisterInstitutionCommand.Usage,
         RegisterGroupsCommand.Name => RegisterGroupsCommand.Usage,
+        LoadAssetDeclarationsCommand.Name => LoadAssetDeclarationsCommand.Usage,
         _ => ImportMunicipalitiesCommand.Usage,
     });
     Environment.ExitCode = 1;
@@ -53,7 +59,7 @@ var builder = WebApplication.CreateBuilder(command switch
     VotingSample.Command or LoadDemoCommand => args[1..],
     CreateAccountCommand.Name => args[2..],
     ImportDeputiesCommand.Name or ImportMunicipalitiesCommand.Name or RegisterInstitutionCommand.Name
-        or RegisterGroupsCommand.Name =>
+        or RegisterGroupsCommand.Name or LoadAssetDeclarationsCommand.Name =>
         args[(1 + importArguments.Length)..],
     _ => args,
 });
@@ -154,6 +160,16 @@ if (command == RegisterGroupsCommand.Name)
     return;
 }
 
+if (command == LoadAssetDeclarationsCommand.Name)
+{
+    using var scope = app.Services.CreateScope();
+    var db = LoadAssetDeclarationsCommand.NeedsDatabase(importArguments)
+        ? scope.ServiceProvider.GetRequiredService<MuninDbContext>()
+        : null;
+    Environment.ExitCode = await LoadAssetDeclarationsCommand.RunAsync(db, importArguments);
+    return;
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -193,6 +209,7 @@ publicRoutes.MapPublicTopics();
 publicRoutes.MapPublicStatements();
 publicRoutes.MapPublicInstitutions();
 publicRoutes.MapPublicEconomicConcepts();
+publicRoutes.MapPublicAssetDeclarations();
 
 // Las del panel: entrar, la sesión y salir, y editar partidos, personas y citas. Exigen
 // sesión por la política por defecto, salvo entrar (D-23).
@@ -201,6 +218,7 @@ app.MapPanelParties();
 app.MapPanelPeople();
 app.MapPanelStatements();
 app.MapPanelEconomicConcepts();
+app.MapPanelAssetDeclarations();
 app.MapPolicies(publicRoutes);
 
 // Si una ruta que escribe ha quedado abierta sin sesión, la API no arranca.

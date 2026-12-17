@@ -163,8 +163,8 @@
         {
           "id": "T20",
           "title": "Revisar los primeros documentos oficiales",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-17"
         },
         {
           "id": "T21",

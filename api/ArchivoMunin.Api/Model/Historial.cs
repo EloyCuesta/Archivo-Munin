@@ -33,8 +33,8 @@ public sealed class Revision : ITimestamped
     public int Id { get; set; }
 
     /// <summary>
-    /// El registro que cambia: una cita, una persona, un partido o un concepto económico,
-    /// exactamente uno (la base lo comprueba).
+    /// El registro que cambia: una cita, una persona, un partido, un concepto económico o una
+    /// declaración de bienes, exactamente uno (la base lo comprueba).
     /// </summary>
     public int? StatementId { get; set; }
     public Statement? Statement { get; set; }
@@ -48,6 +48,10 @@ public sealed class Revision : ITimestamped
     /// <summary>Un concepto económico (T17).</summary>
     public int? EconomicConceptId { get; set; }
     public EconomicConcept? EconomicConcept { get; set; }
+
+    /// <summary>Una declaración de bienes (T20): su publicación y su retirada.</summary>
+    public int? AssetDeclarationId { get; set; }
+    public AssetDeclaration? AssetDeclaration { get; set; }
 
     /// <summary>La cuenta del panel que hizo el cambio.</summary>
     public int AccountId { get; set; }

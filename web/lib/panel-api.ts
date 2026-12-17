@@ -347,3 +347,39 @@ export const publishPanelConcept = (id: number, version: number) =>
 /** Retira el concepto con un motivo: deja de verse en la web y no tiene vuelta atrás. */
 export const retirePanelConcept = (id: number, input: { reason: string; version: number }) =>
   request<PanelEconomicConcept>(`/panel/economic-concepts/${id}/retire`, "POST", input);
+
+/** La persona de una declaración de bienes (T20), con su estado: en borrador no se ve en la web. */
+export type PanelAssetPerson = { id: number; slug: string; fullName: string; status: "draft" | "published" };
+
+/** Una declaración de bienes en la lista del panel (T20). Llegan con `cargar-bienes`, en borrador. */
+export type PanelAssetDeclarationSummary = {
+  id: number;
+  person: PanelAssetPerson;
+  declaredOn: string;
+  reason: import("./asset-declarations").AssetDeclarationReason | null;
+  sourceUrl: string;
+  itemCount: number;
+  status: PanelStatementStatus;
+  isDemo: boolean;
+  /** El control de concurrencia: un entero que sube con cada cambio (D-39). */
+  version: number;
+};
+
+/** Una declaración de bienes en el panel, con sus partidas, su fuente y su historial. */
+export type PanelAssetDeclaration = Omit<PanelAssetDeclarationSummary, "sourceUrl" | "itemCount"> & {
+  source: PanelSource;
+  reference: string | null;
+  items: import("./asset-declarations").PublicAssetItem[];
+  revisions: PanelRevision[];
+};
+
+export const listPanelAssetDeclarations = () =>
+  request<PanelAssetDeclarationSummary[]>("/panel/asset-declarations");
+export const getPanelAssetDeclaration = (id: number) =>
+  request<PanelAssetDeclaration>(`/panel/asset-declarations/${id}`);
+/** Publica la declaración: 400 si su fuente es de demostración, 409 si la versión no es la actual o está retirada. */
+export const publishPanelAssetDeclaration = (id: number, version: number) =>
+  request<PanelAssetDeclaration>(`/panel/asset-declarations/${id}/publish`, "POST", { version });
+/** Retira la declaración con un motivo: deja de verse en la web y no tiene vuelta atrás. */
+export const retirePanelAssetDeclaration = (id: number, input: { reason: string; version: number }) =>
+  request<PanelAssetDeclaration>(`/panel/asset-declarations/${id}/retire`, "POST", input);

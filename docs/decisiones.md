@@ -551,9 +551,36 @@ La portada usa componentes React del frontend actual y comparte estado con una l
   - Bajar la migración `DeclaracionesDeBienes` borra las dos tablas y sus filas.
   - Los apartados del formulario oficial del Congreso se contrastan en T20 con los documentos reales. Si alguno no cabe en las categorías, se añade con una migración nueva.
 
+## D-42 · Primeras declaraciones de bienes oficiales: lote revisado, publicación en el panel y ficha mínima
+*17 dic 2026 · T20*
+- **Contexto.** T20 pide cargar a mano de 3 a 5 declaraciones oficiales del piloto, siempre como borrador, con lo pertinente y sin identificadores, y mostrar en la ficha la fecha, el alcance y la fuente. Antes había que comprobar si el Congreso permite reutilizarlas. D-41 dejó pendiente cómo se cargan, qué lectura pública tienen y qué pasa con las rentas.
+- **Decisión.**
+  - **Reutilización.** El aviso legal del Congreso permite reutilizar sin alterar ni desnaturalizar, citando la fuente y la fecha. Se enlaza al PDF oficial y no se copia (`docs/fuentes-y-evidencias.md`).
+  - **Carga con un lote.** `cargar-bienes comprobar|aplicar carpeta` lee `lote.json`, crea en borrador las declaraciones que faltan y nunca cambia las que ya están: una diferencia es un conflicto y no se guarda nada. Encuentra a la persona por su código del Congreso en la legislatura y exige que el nombre coincida. Es la vía de D-28 para las citas llevada a un comando: el lote se revisa en Git antes de cargarlo.
+  - **Publicar y retirar en el panel.** `/panel/bienes` lista las declaraciones y, en cada una, muestra lo que se verá en la web, «Publicar» y «Retirar» con motivo. Las partidas no se editan en el panel: un error se corrige retirando la declaración y cargando el lote corregido. Para el historial, `revisions` tiene la columna `AssetDeclarationId` (migración `HistorialDeBienes`). Publicar exige una fuente que no sea de demostración, como en D-39.
+  - **Lectura pública.** `GET /asset-declarations?person=slug` da las publicadas de una persona publicada, con sus partidas. La ficha de la persona las muestra en «Bienes declarados»: fecha, motivo, fuente, y por partida la categoría, el alcance y el valor o «Sin dato publicado», sin sumas.
+  - **Criterios de transcripción**, sin migración:
+    - En una deuda se guarda solo el saldo pendiente, que es lo que se debe en la fecha. El importe concedido no se recoge.
+    - Las rentas y la cuota del IRPF no se cargan.
+    - «Otra causa» se guarda sin motivo; la web dice «otra causa o sin indicar en el documento».
+    - Los bienes gananciales o una «propiedad por compraventa» sin más se guardan como «otro derecho».
+    - Inmuebles y vehículos no tienen valor en el formulario: «no consta».
+    - Un apartado vacío no se registra.
+- **Alternativas.**
+  - Crear y editar las partidas en el panel: un formulario por partida para cuatro documentos, sin la revisión que da un lote en Git.
+  - Guardar también el importe concedido como otra partida: se leería como una segunda deuda.
+  - Una migración para las rentas o para «otra causa»: amplía T20 más allá de lo que pide.
+- **Consecuencias.**
+  - La ficha no distingue «no declara nada» de «no se ha cargado». Lo avisa su entradilla, que también dice que un documento puede remitir a uno anterior (lo hace la declaración de Ester Muñoz de la Iglesia).
+  - Bajar `HistorialDeBienes` borra el historial de las declaraciones antes de quitar la columna.
+  - El enlace de una página del panel a la ficha de la persona va sin precarga: la precarga generaba la ficha antes de publicar y podía guardarla en caché después de invalidarla, y la ficha seguía sin la declaración unos minutos.
+
 ## Pendiente
-- Si las declaraciones de bienes se editan en el panel, con historial en `revisions`, o se cargan con un comando, y qué lectura pública tienen (D-41). Con T20.
-- Si una declaración de bienes guarda también las rentas, cuando el documento oficial las incluya, y con qué naturaleza (D-41). Con T20.
+- Si una declaración de bienes guarda también las rentas y la cuota del IRPF, que trae la página 1 del formulario del Congreso, y con qué naturaleza (D-41, D-42). T20 no las carga.
+- Si se registra el importe concedido de un préstamo junto al saldo pendiente, y cómo, para que no se lea como otra deuda (D-42).
+- Cómo se registra que una declaración dice «no tiene» en un apartado, o que remite a una declaración anterior (D-42). Hoy la ficha solo lo avisa en su entradilla.
+- Qué se hace con las declaraciones enlazadas cuando el Congreso las quite de su web tras unas elecciones generales: buscar la versión del BOCG o marcar el enlace como roto (D-42).
+- Una revisión de protección de datos de las declaraciones de bienes antes de publicar más que las cuatro del piloto (D-42).
 - Cómo se registra un total económico de una institución sin desglose por persona (D-38): hoy un pago exige el cargo de una persona. T18 no registra ninguno; la subvención a los grupos del Congreso queda fuera de su muestra (D-40). Antes de registrarla.
 - Si un concepto económico admite importes negativos, como un reintegro (D-38). Hoy `ck_economic_concepts_amount` los rechaza.
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).

@@ -1080,6 +1080,9 @@ namespace ArchivoMunin.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<int?>("AssetDeclarationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Changes")
                         .IsRequired()
                         .HasColumnType("json");
@@ -1110,6 +1113,8 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.HasIndex("AccountId");
 
+                    b.HasIndex("AssetDeclarationId");
+
                     b.HasIndex("EconomicConceptId");
 
                     b.HasIndex("PartyId");
@@ -1120,7 +1125,7 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.ToTable("revisions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_revisions_one_record", "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) = 1");
+                            t.HasCheckConstraint("ck_revisions_one_record", "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) + (`AssetDeclarationId` IS NOT NULL) = 1");
 
                             t.HasCheckConstraint("ck_revisions_reason", "`Action` NOT IN ('Corrected', 'Retired') OR `Reason` IS NOT NULL");
                         });
@@ -1700,6 +1705,11 @@ namespace ArchivoMunin.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ArchivoMunin.Api.Model.AssetDeclaration", "AssetDeclaration")
+                        .WithMany()
+                        .HasForeignKey("AssetDeclarationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ArchivoMunin.Api.Model.EconomicConcept", "EconomicConcept")
                         .WithMany()
                         .HasForeignKey("EconomicConceptId")
@@ -1721,6 +1731,8 @@ namespace ArchivoMunin.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Account");
+
+                    b.Navigation("AssetDeclaration");
 
                     b.Navigation("EconomicConcept");
 

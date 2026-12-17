@@ -1,0 +1,251 @@
+{
+  "institution": "congreso-de-los-diputados",
+  "legislature": "XV legislatura",
+  "note": "Revisado a mano documento por documento el 17 dic 2026. Qué se registró y qué se omitió de cada uno, en LEEME.md.",
+  "declarations": [
+    {
+      "codParlamentario": "28",
+      "person": "Ester Muñoz de la Iglesia",
+      "declaredOn": "2025-12-03",
+      "reason": null,
+      "reference": "Registro de Intereses, libro II, bienes n.º 525",
+      "source": {
+        "url": "https://www.congreso.es/docbienes/leg15/000333/000333_001_e_0091694_20251203.pdf",
+        "title": "Declaración de bienes y rentas de Ester Muñoz de la Iglesia, XV legislatura (Registro de Intereses, libro II)",
+        "publisher": "Congreso de los Diputados",
+        "publishedOn": "2025-12-03",
+        "accessedOn": "2026-12-17"
+      },
+      "items": [
+        {
+          "category": "realEstate",
+          "ownershipRight": "fullOwnership",
+          "sharePercent": 100,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 2 · Bienes inmuebles de naturaleza urbana, fila 1"
+        },
+        {
+          "category": "deposits",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 29747.0,
+          "currency": "EUR",
+          "reference": "Página 2 · Depósitos, fila 1"
+        },
+        {
+          "category": "debts",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 44273.0,
+          "currency": "EUR",
+          "reference": "Página 4 · Deudas: préstamos, fila 1, saldo pendiente"
+        }
+      ]
+    },
+    {
+      "codParlamentario": "120",
+      "person": "Patxi López Álvarez",
+      "declaredOn": "2026-07-24",
+      "reason": null,
+      "reference": "Registro de Intereses, libro II, bienes n.º 548",
+      "source": {
+        "url": "https://www.congreso.es/docbienes/leg15/000344/000344_001_e_0123135_20260724.pdf",
+        "title": "Declaración de bienes y rentas de Patxi López Álvarez, XV legislatura (Registro de Intereses, libro II)",
+        "publisher": "Congreso de los Diputados",
+        "publishedOn": "2026-07-24",
+        "accessedOn": "2026-12-17"
+      },
+      "items": [
+        {
+          "category": "realEstate",
+          "ownershipRight": "other",
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 2 · Bienes inmuebles de naturaleza urbana, fila 1"
+        },
+        {
+          "category": "realEstate",
+          "ownershipRight": "other",
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 2 · Bienes inmuebles de naturaleza urbana, fila 2"
+        },
+        {
+          "category": "realEstate",
+          "ownershipRight": "fullOwnership",
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 2 · Bienes inmuebles de naturaleza urbana, fila 3"
+        },
+        {
+          "category": "deposits",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 116816.0,
+          "currency": "EUR",
+          "reference": "Página 2 · Depósitos, fila 1"
+        },
+        {
+          "category": "deposits",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 68274.0,
+          "currency": "EUR",
+          "reference": "Página 2 · Depósitos, fila 2"
+        },
+        {
+          "category": "deposits",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 87676.0,
+          "currency": "EUR",
+          "reference": "Página 2 · Depósitos, fila 3"
+        },
+        {
+          "category": "securities",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 100967.0,
+          "currency": "EUR",
+          "reference": "Página 3 · Otros bienes o derechos: acciones y participaciones, fila 1"
+        },
+        {
+          "category": "securities",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 5247.0,
+          "currency": "EUR",
+          "reference": "Página 3 · Otros bienes o derechos: acciones y participaciones, fila 2"
+        },
+        {
+          "category": "securities",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 1060.0,
+          "currency": "EUR",
+          "reference": "Página 3 · Otros bienes o derechos: acciones y participaciones, fila 3"
+        },
+        {
+          "category": "vehicles",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 3 · Vehículos, embarcaciones y aeronaves, fila 1"
+        },
+        {
+          "category": "vehicles",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 3 · Vehículos, embarcaciones y aeronaves, fila 2"
+        },
+        {
+          "category": "debts",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 61912.0,
+          "currency": "EUR",
+          "reference": "Página 4 · Deudas: préstamos, fila 1, saldo pendiente"
+        }
+      ]
+    },
+    {
+      "codParlamentario": "344",
+      "person": "María José Rodríguez de Millán Parro",
+      "declaredOn": "2023-08-16",
+      "reason": "start",
+      "reference": "Registro de Intereses, libro II, bienes n.º 341",
+      "source": {
+        "url": "https://www.congreso.es/docbienes/leg15/000337/000337_000_e_0001408_20230816.pdf",
+        "title": "Declaración de bienes y rentas de María José Rodríguez de Millán Parro, XV legislatura (Registro de Intereses, libro II)",
+        "publisher": "Congreso de los Diputados",
+        "publishedOn": "2023-08-16",
+        "accessedOn": "2026-12-17"
+      },
+      "items": [
+        {
+          "category": "deposits",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 462.07,
+          "currency": "EUR",
+          "reference": "Página 2 · Depósitos, fila 1"
+        }
+      ]
+    },
+    {
+      "codParlamentario": "310",
+      "person": "Verónica Martínez Barbero",
+      "declaredOn": "2023-08-16",
+      "reason": "start",
+      "reference": "Registro de Intereses, libro II, bienes n.º 305",
+      "source": {
+        "url": "https://www.congreso.es/docbienes/leg15/000303/000303_000_e_0001269_20230816.pdf",
+        "title": "Declaración de bienes y rentas de Verónica Martínez Barbero, XV legislatura (Registro de Intereses, libro II)",
+        "publisher": "Congreso de los Diputados",
+        "publishedOn": "2023-08-16",
+        "accessedOn": "2026-12-17"
+      },
+      "items": [
+        {
+          "category": "realEstate",
+          "ownershipRight": "other",
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 2 · Bienes inmuebles de naturaleza urbana, fila 1"
+        },
+        {
+          "category": "deposits",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 8300.0,
+          "currency": "EUR",
+          "reference": "Página 2 · Depósitos, fila 1"
+        },
+        {
+          "category": "vehicles",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "notStated",
+          "value": null,
+          "currency": null,
+          "reference": "Página 3 · Vehículos, embarcaciones y aeronaves, fila 1"
+        },
+        {
+          "category": "debts",
+          "ownershipRight": null,
+          "sharePercent": null,
+          "valueStatus": "reported",
+          "value": 214194.98,
+          "currency": "EUR",
+          "reference": "Página 4 · Deudas: préstamos, fila 1, saldo pendiente"
+        }
+      ]
+    }
+  ]
+}

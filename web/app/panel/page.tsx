@@ -71,6 +71,15 @@ function PanelBody({ check }: { check: SessionCheck }) {
               </li>
               <li>
                 <span className={shell.recordTitle}>
+                  <Link href="/panel/bienes">Bienes declarados</Link>
+                </span>
+                <span className={shell.recordLine}>
+                  Comparar con el documento oficial, publicar y retirar las declaraciones de bienes cargadas desde un
+                  lote revisado, con el historial de cada cambio.
+                </span>
+              </li>
+              <li>
+                <span className={shell.recordTitle}>
                   <Link href="/panel/posiciones">Posiciones por tema</Link> ·
                   <Link href="/panel/citas">Citas</Link>
                 </span>

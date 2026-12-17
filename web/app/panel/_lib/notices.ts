@@ -606,3 +606,62 @@ export function readNotices(
     saved: found.length === 0 ? texts.saved.get(first(params.guardado)) : undefined,
   };
 }
+
+/**
+ * Los avisos de la página de una declaración de bienes (T20). El panel no edita sus partidas, que
+ * llegan con `cargar-bienes`: solo la publica o la retira.
+ */
+export const assetDeclarationNotices: NoticeTexts = {
+  errors: new Map<string, ErrorNotice>([
+    [
+      "publicar-sin-fuente",
+      {
+        text: "No se ha publicado: la fuente es de demostración. Una declaración de la demo no se publica desde el panel.",
+      },
+    ],
+    [
+      "publicar-conflicto",
+      {
+        text: "No se ha publicado: alguien ha cambiado esta declaración desde que abriste la página, o está retirada. Mira cómo ha quedado.",
+      },
+    ],
+    [
+      "publicar-api",
+      {
+        text: "La API no responde o ha devuelto un error, así que puede que la declaración se haya publicado o no. Mira su estado antes de volver a intentarlo.",
+      },
+    ],
+    [
+      revisionFieldNames.retireReason,
+      {
+        text: `Explica el motivo de la retirada: hace falta, en un párrafo de hasta ${limits.reason} caracteres y sin caracteres invisibles.`,
+        field: revisionFieldNames.retireReason,
+        rejected: true,
+        lead: retireLead,
+      },
+    ],
+    [
+      "retirar-conflicto",
+      {
+        text: "Alguien ha cambiado esta declaración desde que abriste la página. Mira cómo ha quedado antes de retirarla.",
+        rejected: true,
+        lead: retireLead,
+      },
+    ],
+    [
+      "retirar-api",
+      {
+        text: "La API no responde o ha devuelto un error, así que puede que la declaración se haya retirado o no. Mira su estado antes de volver a intentarlo.",
+      },
+    ],
+    ["datos", { text: "La API ha rechazado la petición sin decir por qué. Vuelve a cargar la página e inténtalo de nuevo.", rejected: true, lead: "No se ha hecho nada." }],
+  ]),
+  saved: new Map([
+    ["publicado", { text: "Declaración publicada: ya se ve en la ficha de la persona." }],
+    [
+      "publicado-sin-persona",
+      { text: "Declaración publicada, pero aún no se ve en la web: la persona está en borrador." },
+    ],
+    ["retirado", { text: "Declaración retirada: no se ve en la web y se conserva aquí con su historial." }],
+  ]),
+};

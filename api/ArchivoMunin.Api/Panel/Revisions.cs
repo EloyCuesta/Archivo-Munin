@@ -23,7 +23,8 @@ public sealed record PanelRevision(
 
 /// <summary>
 /// El historial de cambios del panel (D-25): cada alta, guardado con cambios, publicación,
-/// corrección y retirada de una cita, una persona, un partido o un concepto económico (T17), con la cuenta, la fecha, los
+/// corrección y retirada de una cita, una persona, un partido, un concepto económico (T17) o una
+/// declaración de bienes (T20), con la cuenta, la fecha, los
 /// campos que cambian y, al corregir o retirar, el motivo. Las rutas lo escriben solo con esta
 /// clase y en el mismo guardado que el cambio: entran los dos o ninguno.
 /// </summary>
@@ -97,6 +98,15 @@ internal static class Revisions
     };
 
     /// <summary>
+    /// Lo que se compara de una declaración de bienes (T20): el panel solo la publica o la retira,
+    /// así que basta con el estado. Las partidas llegan con <c>cargar-bienes</c> y no cambian aquí.
+    /// </summary>
+    public static Dictionary<string, JsonNode?> Of(AssetDeclaration declaration) => new()
+    {
+        ["status"] = Node(DirectoryEditing.StatusName(declaration.Status)),
+    };
+
+    /// <summary>
     /// Los campos que difieren entre dos estados del registro, en el JSON que guarda el historial:
     /// <c>{"campo": {"before": …, "after": …}}</c>. Sin <paramref name="before"/> (un alta), los
     /// que tienen valor. Null si no cambia ninguno.
@@ -143,6 +153,13 @@ internal static class Revisions
     {
         var revision = New(user, action, changes, reason);
         revision.EconomicConcept = concept;
+        db.Revisions.Add(revision);
+    }
+
+    public static void Add(MuninDbContext db, ClaimsPrincipal user, AssetDeclaration declaration, RevisionAction action, string changes, string? reason)
+    {
+        var revision = New(user, action, changes, reason);
+        revision.AssetDeclaration = declaration;
         db.Revisions.Add(revision);
     }
 

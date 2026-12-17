@@ -1,0 +1,51 @@
+/* Las declaraciones de bienes publicadas (T20). Solo tokens de tokens.css (docs/diseno.md). */
+
+/* Un documento: su fecha como título, el motivo, la fuente y sus partidas debajo. */
+.declaration + .declaration {
+  margin-top: var(--space-6);
+}
+
+.declaration h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.declaration > p {
+  margin: 0 0 var(--space-1);
+}
+
+/* Alcance y valor de una partida, etiqueta y dato lado a lado; uno debajo de otro si no caben. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: var(--space-1) 0 0;
+}
+
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dt::after {
+  content: ":";
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.figure {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

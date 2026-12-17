@@ -125,9 +125,17 @@ En todos los casos conserva URL, fecha de consulta y localizador. Si falta respa
 - Un tope de gasto, como el límite anual de una tarjeta de taxi, no es un baremo: no se registra como importe del cargo. Lo que recibe un grupo parlamentario tampoco se atribuye a sus miembros.
 - La muestra del piloto (T18, D-40) contiene solo baremos del Congreso, porque el Congreso no publica pagos por persona. Su regla, su comprobación y lo que no está publicado figuran en [datos/congreso/xv/retribuciones-piloto](../datos/congreso/xv/retribuciones-piloto/LEEME.md).
 
+### Declaraciones de bienes del Congreso
+Revisado el 17 dic 2026, antes de cargar las primeras (T20, D-42):
+- **Aviso legal** ([congreso.es/es/cem/aviso-legal](https://www.congreso.es/es/cem/aviso-legal), sin fecha). La información del sitio «es susceptible de reutilización» si no se altera su contenido, no se desnaturaliza su sentido, se cita la fuente y se menciona la fecha de la última actualización. No excluye los datos personales.
+- **Por qué se publican.** El Acuerdo de las Mesas del Congreso y del Senado de 21 de diciembre de 2009 ([acucys21122009](https://www.congreso.es/es/cem/acucys21122009)), con la modificación de 19 de julio de 2011 ([290711resol19072011](https://www.congreso.es/es/cem/290711resol19072011)), ordena publicar las declaraciones de bienes y rentas en la sede electrónica, «en un formato que no sea susceptible de manipulación por terceros», y en el BOCG cuando la Mesa las califica. El propio formulario dice que la web y el Boletín las reproducen «sin corrección alguna».
+- **Cuánto tiempo.** Según [Ética parlamentaria](https://www.congreso.es/es/cem/etica-parlamentaria), siguen en la web hasta el día de las elecciones generales; el BOCG conserva solo las definitivas. Los enlaces pueden romperse tras unas elecciones (pendiente en D-42).
+- **Cómo se reutilizan.** Cada partida enlaza al PDF oficial, con la página y la fila, y no se copia el PDF al repositorio. Ninguna página da fecha de actualización: se muestran la fecha del registro y la de consulta. Se recogen solo los datos pertinentes para el cargo y se omite lo demás (ver «Datos personales»); omitir no cambia el sentido de lo que se muestra, y la web avisa de que el documento completo está en la fuente.
+- **Muestra.** Cuatro declaraciones, en [datos/congreso/xv/bienes-piloto](../datos/congreso/xv/bienes-piloto/LEEME.md), con lo recogido y lo omitido de cada una.
+
 ## Datos personales
 - Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros, tampoco en los motivos del historial del panel, que no se editan.
-- Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica. El esquema no guarda direcciones, situación, referencias catastrales, matrículas, números de cuenta ni identificadores personales (D-41).
+- Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica. El esquema no guarda direcciones, situación, referencias catastrales, matrículas, números de cuenta ni identificadores personales (D-41). Tampoco se cargan las rentas, el estado civil, el régimen matrimonial, las entidades, los acreedores ni la marca de un vehículo, aunque el documento los traiga (D-42).
 - Antes de cargar documentos institucionales se revisan sus condiciones de reutilización. Lo que no se pueda redistribuir no entra en Git.
 - La biografía de los ficheros de diputados del Congreso no se importa ni entra en la muestra del repositorio (D-26).
 

@@ -215,20 +215,20 @@ No son datos publicables: sin fuente ni `IsDemo`, y ninguna ruta pública las de
 El partido y el grupo de una fecha no se guardan en cada acto: se calculan con estos periodos, según la regla de D-18 (`docs/decisiones.md`).
 
 ### `revisions` — historial de cambios del panel
-Cada cambio que el panel guarda en una cita, una persona, un partido (D-25) o un concepto económico (T17, D-39). No es un dato publicable: sin fuente ni `IsDemo`, y de él las rutas públicas solo dan la fecha de la última corrección de una cita.
+Cada cambio que el panel guarda en una cita, una persona, un partido (D-25), un concepto económico (T17, D-39) o una declaración de bienes (T20, D-42). No es un dato publicable: sin fuente ni `IsDemo`, y de él las rutas públicas solo dan la fecha de la última corrección de una cita.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `Id` | int, autoincremental | Clave primaria. Ordena los cambios |
-| `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId` | int, nulo | El registro que cambia: uno y solo uno. Foráneas, `RESTRICT` |
+| `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId`, `AssetDeclarationId` | int, nulo | El registro que cambia: uno y solo uno. Foráneas, `RESTRICT` |
 | `AccountId` | int | La cuenta que hizo el cambio. Foránea a `accounts`, `RESTRICT` |
 | `Action` | varchar(20) | `Created`, `Edited`, `Published`, `Corrected` o `Retired` (como texto) |
 | `Reason` | varchar(500), nulo | El motivo. Obligatorio en `Corrected` y `Retired` |
 | `Changes` | json | Cada campo que cambió, con su valor antes y después: `{"text": {"before": …, "after": …}}` (`docs/api.md`) |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Cuándo se hizo el cambio. Una entrada no se modifica |
 
-Índices: `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId` y `AccountId`. Restricciones:
-- `ck_revisions_one_record`: exactamente uno de `StatementId`, `PersonId`, `PartyId` y `EconomicConceptId`.
+Índices: `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId`, `AssetDeclarationId` y `AccountId`. Restricciones:
+- `ck_revisions_one_record`: exactamente uno de `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId` y `AssetDeclarationId`.
 - `ck_revisions_reason`: `Action NOT IN ('Corrected', 'Retired') OR Reason IS NOT NULL`.
 
 `cargar-demo` borra las entradas de los registros de la demo al volver a cargarlos.
@@ -379,7 +379,7 @@ parliamentary_groups >──< parties              (por parliamentary_group_part
 parliamentary_groups >── 0..1 sources          (el nombre y el periodo)
 positions, memberships >── 1 sources
 accounts 1 ──< account_sessions
-statements, people, parties, economic_concepts 1 ──< revisions >── 1 accounts
+statements, people, parties, economic_concepts, asset_declarations 1 ──< revisions >── 1 accounts
 import_runs 1 ──< import_run_items >── 0..1 people   (la persona y la elegida)
 import_runs >── 0..1 import_runs                    (la vista previa que aplica)
 municipalities >── 1 sources                        (la relación del INE)

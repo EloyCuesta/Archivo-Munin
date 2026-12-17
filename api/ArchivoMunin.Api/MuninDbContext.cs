@@ -400,7 +400,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 // Cada cambio es de un solo registro, como una pertenencia es a un partido o a un grupo.
                 table.HasCheckConstraint(
                     "ck_revisions_one_record",
-                    "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) = 1");
+                    "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) + (`AssetDeclarationId` IS NOT NULL) = 1");
 
                 // Corregir o retirar algo publicado exige decir por qué.
                 table.HasCheckConstraint(
@@ -431,6 +431,11 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             revision.HasOne(r => r.EconomicConcept)
                 .WithMany()
                 .HasForeignKey(r => r.EconomicConceptId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            revision.HasOne(r => r.AssetDeclaration)
+                .WithMany()
+                .HasForeignKey(r => r.AssetDeclarationId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             revision.HasOne(r => r.Account)

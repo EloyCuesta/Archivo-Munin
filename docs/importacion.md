@@ -176,6 +176,8 @@ El lote completo se prepara igual que la muestra, con los ficheros tal como se d
 
 El [aviso legal del Congreso](https://www.congreso.es/es/cem/aviso-legal) permite reutilizar la información de su web con cinco condiciones: no alterar su contenido, no desnaturalizar su sentido, citar la fuente, mencionar la fecha de la última actualización y hacer un uso diligente. El importador copia los valores tal cual, salvo el orden del nombre, que pasa a «Nombre Apellidos» como en la ficha. La muestra declara qué filas toma y qué columna quita, y cada dato importado cita la ficha oficial. La última actualización de cada fichero va en `lote.json` (`lastModified`), y el importador la guarda en la fuente de cada fila como su fecha de actualización. La web la muestra tras la fecha de consulta del nombre, el cargo y el grupo: «consultada el 8 dic 2026 · datos actualizados el 8 dic 2026» (D-28).
 
+Las declaraciones de bienes del Congreso tienen su propia revisión y su propio comando, `cargar-bienes`, que necesita los cargos importados aquí: [su lote](../datos/congreso/xv/bienes-piloto/LEEME.md) y [sus condiciones](fuentes-y-evidencias.md#declaraciones-de-bienes-del-congreso) (D-42).
+
 ## Lotes del Parlamento de Cantabria
 
 El Parlamento de Cantabria no publica datos abiertos de sus diputados: el directorio de cada legislatura y las fichas son HTML. El lote es una relación revisable de ese directorio, sacada a mano con el método de su `LEEME.md` (D-34). El de la XI está en `datos/cantabria/parlamento/xi/diputados/`.

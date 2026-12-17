@@ -11,6 +11,8 @@ import { ConceptItem, NatureGlossary } from "@/app/_components/economic-concept"
 import groups from "@/app/_components/economic-concept.module.css";
 import { listPersonAmounts, type PublicEconomicConcept } from "@/lib/economic-concepts";
 import { getPerson, type PublicMembership, type PublicPosition } from "@/lib/people";
+import { AssetDeclarationItem } from "@/app/_components/asset-declaration";
+import { listPersonAssetDeclarations } from "@/lib/asset-declarations";
 
 // La ficha completa es estática: la primera visita a un slug espera a que se genere,
 // en lugar de enviar antes una estructura vacía. Así un slug que no existe devuelve un
@@ -68,7 +70,10 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
   if (!person) {
     notFound();
   }
-  const amounts = await listPersonAmounts(person.slug);
+  const [amounts, assetDeclarations] = await Promise.all([
+    listPersonAmounts(person.slug),
+    listPersonAssetDeclarations(person.slug),
+  ]);
   const institutions = institutionsOf(person.positions);
 
   return (
@@ -148,6 +153,24 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
             ))}
             .
           </p>
+        )}
+      </section>
+
+      <section aria-labelledby="bienes">
+        <h2 id="bienes">Bienes declarados</h2>
+        <p className={shell.sectionIntro}>
+          Las declaraciones de bienes que presenta esta persona ante su institución, de la más reciente a la más
+          antigua. De cada documento se recogen solo las líneas que figuran en él, en su orden, con el alcance y la
+          cifra que declara: no se suman ni se estima con ellas un patrimonio. Lo que el documento no dice figura
+          como «Sin dato publicado», y no se recogen ingresos, direcciones, matrículas ni entidades. Un documento
+          puede remitir a una declaración anterior: abre la fuente para leerlo entero.
+        </p>
+        {assetDeclarations.length === 0 ? (
+          <p className={shell.empty}>Aún no hay declaraciones de bienes publicadas de esta persona.</p>
+        ) : (
+          assetDeclarations.map((declaration) => (
+            <AssetDeclarationItem key={declaration.id} declaration={declaration} />
+          ))
         )}
       </section>
 

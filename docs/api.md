@@ -392,6 +392,40 @@ Los conceptos económicos publicados (T17, D-38 y D-39): con `institution`, los 
 | 200 | Siempre que llegue a la base. Una institución o una persona sin conceptos publicados, o que no existe, da `[]` |
 | 400 | Falta el filtro, llegan los dos o el enlace no tiene un formato válido |
 
+### `GET /asset-declarations`
+Las declaraciones de bienes publicadas de una persona publicada (T20, D-41 y D-42), de la más reciente a la más antigua, con sus partidas en el orden del documento. Un borrador o una declaración retirada nunca sale. No suma ni calcula totales: cada valor es el que da el documento.
+
+```json
+[
+  {
+    "id": 3,
+    "declaredOn": "2025-12-03",
+    "reason": null,
+    "source": { "url": "https://www.congreso.es/docbienes/…pdf", "title": "Declaración de bienes y rentas de …", "publisher": "Congreso de los Diputados", "publishedOn": "2025-12-03", "accessedOn": "2026-12-17", "lastUpdatedOn": null, "isDemo": false },
+    "reference": "Registro de Intereses, libro II, bienes n.º 525",
+    "isDemo": false,
+    "items": [
+      { "position": 1, "category": "realEstate", "ownershipRight": "fullOwnership", "sharePercent": 100, "valueStatus": "notStated", "value": null, "currency": null, "reference": "Página 2 · Bienes inmuebles de naturaleza urbana, fila 1" },
+      { "position": 2, "category": "deposits", "ownershipRight": null, "sharePercent": null, "valueStatus": "reported", "value": 29747.00, "currency": "EUR", "reference": "Página 2 · Depósitos, fila 1" }
+    ]
+  }
+]
+```
+
+| Campo | Notas |
+| --- | --- |
+| `reason` | `start` (toma de posesión), `change` (modificación), `end` (cese) o `null` si el documento marca «Otra causa» o no lo indica |
+| `category` | `realEstate`, `deposits`, `securities`, `vehicles`, `debts` u `other` |
+| `ownershipRight` | `fullOwnership`, `bareOwnership`, `usufruct`, `other` o `null` si no consta |
+| `sharePercent` | Porcentaje de titularidad, mayor que 0 y hasta 100, o `null` |
+| `valueStatus` | `reported` si el documento da la cifra; `notStated` si no, y entonces `value` y `currency` son `null`: nunca 0. En una deuda, la cifra es el saldo pendiente |
+| `reference` | Dónde está la partida en el documento. Nunca lleva direcciones, matrículas, cuentas ni entidades |
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | Siempre que llegue a la base. Una persona sin declaraciones publicadas, en borrador o que no existe da `[]` |
+| 400 | Falta `person` o el enlace no tiene un formato válido |
+
 ### `GET /statements`
 La búsqueda de declaraciones publicadas (D-20). Todos los filtros son opcionales y se combinan: una declaración sale si cumple todos. Sin filtros, salen todas las publicadas. Un filtro vacío (`?topic=`) no filtra.
 
@@ -610,8 +644,20 @@ El cuerpo de `POST` y `PUT`:
 
 En el historial, `changes` de un concepto lleva `name`, `nature`, `institutionId`, `role`, `positionId`, `amount` (texto con dos decimales), `currency`, `unit`, `startsOn`, `endsOn`, `source`, `reference` y `status`.
 
+### Panel: declaraciones de bienes
+Las rutas de `/panel/asset-declarations` (T20, D-42) exigen sesión. Las declaraciones llegan en borrador con `cargar-bienes`; el panel no las crea ni cambia sus partidas, solo las publica o las retira. `version` es el control de concurrencia y cada cambio deja su entrada en `revisions`.
+
+| Ruta | Respuesta |
+| --- | --- |
+| `GET /panel/asset-declarations` | Todas, por nombre de la persona y de la más reciente a la más antigua: `id`, `person` (`id`, `slug`, `fullName`, `status`), `declaredOn`, `reason`, `sourceUrl`, `itemCount`, `status` (`draft`, `published` o `retired`), `isDemo` y `version` |
+| `GET /panel/asset-declarations/{id}` | Una, con `source` (también `isDemo`), `reference`, `items` como en la ruta pública y su historial en `revisions`. 404 si no existe |
+| `POST /panel/asset-declarations/{id}/publish` | Con `{ "version": 0 }`. Publica: 200, 400 (`source`) si la fuente es de demostración, 400 (`version`) sin versión y 409 si no es la actual o si está retirada. Sobre una publicada no cambia nada |
+| `POST /panel/asset-declarations/{id}/retire` | Con `{ "version": 1, "reason": "…" }`. Retira: 200, 400 (`reason`) sin motivo o 409. No tiene vuelta atrás |
+
+En el historial, `changes` de una declaración lleva solo `status`.
+
 ### Panel: historial de cambios
-Cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona, un partido o un concepto económico deja una entrada en `revisions`, en el mismo guardado que el cambio (D-25). Llegan de la más reciente a la más antigua:
+Cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona, un partido, un concepto económico o una declaración de bienes deja una entrada en `revisions`, en el mismo guardado que el cambio (D-25). Llegan de la más reciente a la más antigua:
 
 ```json
 {
@@ -636,7 +682,7 @@ El historial solo se lee en el panel: las rutas públicas dan de él la fecha de
 ## Cómo se usa desde la web
 `web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Los de personas y partidos llevan además `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-24). Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar.
 
-`web/lib/institutions.ts` pide las instituciones y la ficha de una cámara igual, con la etiqueta `instituciones` y `directorio` (CAN03). `web/lib/economic-concepts.ts` pide `GET /economic-concepts` igual, con `conceptos-economicos` y `directorio` (T17). El filtro del listado de políticos (`filterPeople` en `web/lib/people.ts`) llama a `GET /people` con `institution` y `on`, sin caché: los traduce de `camara` y `fecha` en la URL de la web. Un 400, que solo puede deberse a la fecha, se muestra junto al formulario; una cámara que no está en `GET /institutions` no se pregunta a la API.
+`web/lib/institutions.ts` pide las instituciones y la ficha de una cámara igual, con la etiqueta `instituciones` y `directorio` (CAN03). `web/lib/economic-concepts.ts` pide `GET /economic-concepts` igual, con `conceptos-economicos` y `directorio` (T17), y `web/lib/asset-declarations.ts` pide `GET /asset-declarations` con `declaraciones-de-bienes` y `directorio` (T20). El filtro del listado de políticos (`filterPeople` en `web/lib/people.ts`) llama a `GET /people` con `institution` y `on`, sin caché: los traduce de `camara` y `fecha` en la URL de la web. Un 400, que solo puede deberse a la fecha, se muestra junto al formulario; una cámara que no está en `GET /institutions` no se pregunta a la API.
 
 La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación de filtros se pide en la visita (D-20). Traduce los nombres de la URL de la web (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`) a los de la API. Antes revisa las fechas, para avisar con el nombre del campo («Desde», «Hasta») sin preguntar a la API. Un 400 de la API, que entonces solo puede deberse al texto, se muestra con su `detail` junto al formulario, con el campo «Texto» marcado.
 

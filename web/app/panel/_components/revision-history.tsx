@@ -10,7 +10,7 @@ import styles from "../panel.module.css";
 // Solo se ve en el panel: la web marca la fecha de la corrección de una cita, no su historial.
 
 /** De qué es el historial: cambian los nombres de los campos y el género de los estados. */
-export type RevisionRecord = "party" | "person" | "statement" | "concept";
+export type RevisionRecord = "party" | "person" | "statement" | "concept" | "assetDeclaration";
 
 const actionLabels: Record<RevisionAction, string> = {
   created: "Alta del borrador",
@@ -63,6 +63,9 @@ const fieldLabels: Record<RevisionRecord, Record<string, string>> = {
     reference: "Referencia",
     status: "Estado",
   },
+  assetDeclaration: {
+    status: "Estado",
+  },
 };
 
 const statusLabels: Record<RevisionRecord, Record<string, string>> = {
@@ -70,6 +73,7 @@ const statusLabels: Record<RevisionRecord, Record<string, string>> = {
   person: { draft: "Borrador", published: "Publicada" },
   statement: { draft: "Borrador", published: "Publicada", retired: "Retirada" },
   concept: { draft: "Borrador", published: "Publicado", retired: "Retirado" },
+  assetDeclaration: { draft: "Borrador", published: "Publicada", retired: "Retirada" },
 };
 
 /**

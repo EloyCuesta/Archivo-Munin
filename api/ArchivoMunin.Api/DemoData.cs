@@ -368,9 +368,10 @@ internal static class DemoData
         var personIds = new[] { person, otherPerson }.Where(p => p.Id != 0).Select(p => (int?)p.Id).ToList();
         var partyIds = new[] { party, otherParty }.Where(p => p.Id != 0).Select(p => (int?)p.Id).ToList();
         var conceptIds = await db.EconomicConcepts.Where(c => c.IsDemo).Select(c => (int?)c.Id).ToListAsync(cancellationToken);
+        var declarationIds = await db.AssetDeclarations.Where(d => d.IsDemo).Select(d => (int?)d.Id).ToListAsync(cancellationToken);
         db.Revisions.RemoveRange(await db.Revisions
             .Where(r => statementIds.Contains(r.StatementId) || personIds.Contains(r.PersonId) || partyIds.Contains(r.PartyId)
-                || conceptIds.Contains(r.EconomicConceptId))
+                || conceptIds.Contains(r.EconomicConceptId) || declarationIds.Contains(r.AssetDeclarationId))
             .ToListAsync(cancellationToken));
 
         // Un solo SaveChanges: la carga entra entera o no entra.

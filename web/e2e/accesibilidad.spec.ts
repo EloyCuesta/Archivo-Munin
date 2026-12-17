@@ -28,7 +28,7 @@ const pages = [
   { path: "/autonomicos", name: "parlamentos autonómicos" },
   { path: "/autonomicos/parlamento-de-cantabria", name: "Parlamento de Cantabria (o cámara que no carga)" },
   { path: "/autonomicos/parlamento-autonomico-demo", name: "cámara autonómica de demostración" },
-  { path: "/politicos/persona-demo", name: "ficha de demostración con retribuciones (o que no carga)" },
+  { path: "/politicos/persona-demo", name: "ficha de demostración con retribuciones y bienes (o que no carga)" },
   { path: "/instituciones/asamblea-demo/retribuciones", name: "baremos de demostración (o ficha que no carga)" },
   { path: "/instituciones/no-existe/retribuciones", name: "baremos de una institución que no existe" },
   { path: "/politicos/no-existe", name: "ficha que no existe o no carga" },
