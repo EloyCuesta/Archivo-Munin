@@ -120,6 +120,8 @@ En todos los casos conserva URL, fecha de consulta y localizador. Si falta respa
 - Cada importe muestra concepto, periodo y naturaleza de la cifra: **baremo** (lo que corresponde al cargo), **cifra declarada** (lo que declara la persona) o **pago documentado** (lo que consta pagado).
 - Importes de distinto periodo (mensual, anual) o tipo no se suman ni se comparan como si fueran iguales.
 - Si falta un importe, se conserva la ausencia: «Sin dato publicado», nunca 0.
+- Un baremo se presenta como «lo que corresponde al cargo según la norma» y nunca como cobrado. Se muestra en la ficha de retribuciones de su institución (`/instituciones/{slug}/retribuciones`). Las cifras declaradas y los pagos documentados se muestran en la ficha de la persona, por el cargo al que se refieren, y la ficha enlaza a los baremos de sus instituciones (T17, D-39).
+- Las dos fichas explican las tres categorías con el texto del [glosario](glosario.md). Solo se ve lo publicado; lo de una persona en borrador, no.
 
 ## Datos personales
 - Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros, tampoco en los motivos del historial del panel, que no se editan.
@@ -130,7 +132,7 @@ En todos los casos conserva URL, fecha de consulta y localizador. Si falta respa
 ## Datos de demostración
 - Son ficticios y se nota: `IsDemo`, la palabra «demo» o «ficticio» en el propio texto y URL bajo `example.org`.
 - Nunca imitan a una persona, un partido o un documento reales.
-- Solo los carga `cargar-demo` (`api/AGENTS.md`). El panel puede corregir o retirar las citas de la demo, pero no crea otras ni les cambia la persona, y la siguiente carga las deja como estaban, también las retiradas, y borra su historial (D-25).
+- Solo los carga `cargar-demo` (`api/AGENTS.md`). El panel puede corregir o retirar las citas de la demo, pero no crea otras ni les cambia la persona, y la siguiente carga las deja como estaban, también las retiradas, y borra su historial (D-25). Lo mismo con los conceptos económicos de la demo; el panel no puede publicar uno con fuente de demostración, así que el baremo en borrador de la demo se queda en borrador (D-39).
 
 ## Pendiente de decidir
 Cuestiones que el calendario no fija y que decide la persona responsable antes de la tarea indicada:

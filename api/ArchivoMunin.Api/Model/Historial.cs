@@ -32,7 +32,10 @@ public sealed class Revision : ITimestamped
 {
     public int Id { get; set; }
 
-    /// <summary>El registro que cambia: una cita, una persona o un partido, exactamente uno (la base lo comprueba).</summary>
+    /// <summary>
+    /// El registro que cambia: una cita, una persona, un partido o un concepto económico,
+    /// exactamente uno (la base lo comprueba).
+    /// </summary>
     public int? StatementId { get; set; }
     public Statement? Statement { get; set; }
 
@@ -41,6 +44,10 @@ public sealed class Revision : ITimestamped
 
     public int? PartyId { get; set; }
     public Party? Party { get; set; }
+
+    /// <summary>Un concepto económico (T17).</summary>
+    public int? EconomicConceptId { get; set; }
+    public EconomicConcept? EconomicConcept { get; set; }
 
     /// <summary>La cuenta del panel que hizo el cambio.</summary>
     public int AccountId { get; set; }

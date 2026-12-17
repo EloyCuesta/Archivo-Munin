@@ -192,6 +192,7 @@ publicRoutes.MapPublicParties();
 publicRoutes.MapPublicTopics();
 publicRoutes.MapPublicStatements();
 publicRoutes.MapPublicInstitutions();
+publicRoutes.MapPublicEconomicConcepts();
 
 // Las del panel: entrar, la sesión y salir, y editar partidos, personas y citas. Exigen
 // sesión por la política por defecto, salvo entrar (D-23).
@@ -199,6 +200,7 @@ app.MapAuth();
 app.MapPanelParties();
 app.MapPanelPeople();
 app.MapPanelStatements();
+app.MapPanelEconomicConcepts();
 app.MapPolicies(publicRoutes);
 
 // Si una ruta que escribe ha quedado abierta sin sesión, la API no arranca.

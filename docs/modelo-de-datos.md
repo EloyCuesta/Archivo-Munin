@@ -215,20 +215,20 @@ No son datos publicables: sin fuente ni `IsDemo`, y ninguna ruta pública las de
 El partido y el grupo de una fecha no se guardan en cada acto: se calculan con estos periodos, según la regla de D-18 (`docs/decisiones.md`).
 
 ### `revisions` — historial de cambios del panel
-Cada cambio que el panel guarda en una cita, una persona o un partido (D-25). No es un dato publicable: sin fuente ni `IsDemo`, y de él las rutas públicas solo dan la fecha de la última corrección de una cita.
+Cada cambio que el panel guarda en una cita, una persona, un partido (D-25) o un concepto económico (T17, D-39). No es un dato publicable: sin fuente ni `IsDemo`, y de él las rutas públicas solo dan la fecha de la última corrección de una cita.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `Id` | int, autoincremental | Clave primaria. Ordena los cambios |
-| `StatementId`, `PersonId`, `PartyId` | int, nulo | El registro que cambia: uno y solo uno. Foráneas, `RESTRICT` |
+| `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId` | int, nulo | El registro que cambia: uno y solo uno. Foráneas, `RESTRICT` |
 | `AccountId` | int | La cuenta que hizo el cambio. Foránea a `accounts`, `RESTRICT` |
 | `Action` | varchar(20) | `Created`, `Edited`, `Published`, `Corrected` o `Retired` (como texto) |
 | `Reason` | varchar(500), nulo | El motivo. Obligatorio en `Corrected` y `Retired` |
 | `Changes` | json | Cada campo que cambió, con su valor antes y después: `{"text": {"before": …, "after": …}}` (`docs/api.md`) |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Cuándo se hizo el cambio. Una entrada no se modifica |
 
-Índices: `StatementId`, `PersonId`, `PartyId` y `AccountId`. Restricciones:
-- `ck_revisions_one_record`: exactamente uno de `StatementId`, `PersonId` y `PartyId`.
+Índices: `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId` y `AccountId`. Restricciones:
+- `ck_revisions_one_record`: exactamente uno de `StatementId`, `PersonId`, `PartyId` y `EconomicConceptId`.
 - `ck_revisions_reason`: `Action NOT IN ('Corrected', 'Retired') OR Reason IS NOT NULL`.
 
 `cargar-demo` borra las entradas de los registros de la demo al volver a cargarlos.
@@ -289,7 +289,7 @@ El catálogo de municipios de la relación oficial del INE (MUN01, D-29; `docs/m
 - `ck_municipalities_reference_year`: `ReferenceYear BETWEEN 1900 AND 2999`.
 
 ### `economic_concepts` — conceptos económicos
-Retribuciones, dietas e indemnizaciones tal como las da su fuente (T16, D-38). La entidad está en `api/ArchivoMunin.Api/Model/Economia.cs`. Ninguna ruta las devuelve todavía: la edición y la publicación llegan con T17.
+Retribuciones, dietas e indemnizaciones tal como las da su fuente (T16, D-38). La entidad está en `api/ArchivoMunin.Api/Model/Economia.cs`. Desde T17 (D-39) tienen estado y versión: el panel las edita y `GET /economic-concepts` da solo las publicadas.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
@@ -307,6 +307,8 @@ Retribuciones, dietas e indemnizaciones tal como las da su fuente (T16, D-38). L
 | `SourceId` | int | Foránea a `sources`, `RESTRICT`. Obligatoria |
 | `Reference` | varchar(200), nulo | Artículo, tabla o fila dentro de la fuente |
 | `IsDemo` | tinyint(1) | |
+| `Status` | varchar(16) | `Draft`, `Published` o `Retired` (T17). La migración `PublicacionDeConceptosEconomicos` deja en `Draft` lo que ya había |
+| `Version` | int | Sube con cada cambio del panel. Control de concurrencia, como en `policies` |
 | `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
 
 Índices: `InstitutionId`, `PositionId` y `SourceId`. Restricciones:
@@ -315,6 +317,9 @@ Retribuciones, dietas e indemnizaciones tal como las da su fuente (T16, D-38). L
 - `ck_economic_concepts_amount`: un importe no es negativo y lleva su unidad.
 - `ck_economic_concepts_currency`: hay moneda si y solo si hay importe, con tres letras mayúsculas.
 - `ck_economic_concepts_dates`: el fin no es anterior al inicio.
+- `ck_economic_concepts_status`: solo los tres estados.
+
+Publicar exige una fuente que no sea de demostración; lo comprueba la API, porque MySQL no admite restricciones entre tablas. Lo mismo el periodo de lo declarado o pagado dentro del cargo (D-39).
 
 ## Relaciones
 ```
@@ -329,7 +334,7 @@ parliamentary_groups >──< parties              (por parliamentary_group_part
 parliamentary_groups >── 0..1 sources          (el nombre y el periodo)
 positions, memberships >── 1 sources
 accounts 1 ──< account_sessions
-statements, people, parties 1 ──< revisions >── 1 accounts
+statements, people, parties, economic_concepts 1 ──< revisions >── 1 accounts
 import_runs 1 ──< import_run_items >── 0..1 people   (la persona y la elegida)
 import_runs >── 0..1 import_runs                    (la vista previa que aplica)
 municipalities >── 1 sources                        (la relación del INE)
@@ -353,7 +358,7 @@ economic_concepts >── 1 sources
 | CAN01 | Cada acto vinculado a su institución, para elegir el grupo de esa cámara cuando una persona tiene grupo en dos (D-18) |
 | T13 | Votaciones y votos |
 | T14 y T15 | Programas y posiciones por tema, sobre el catálogo de `topics` |
-| T17 y T18 | Estado de borrador y publicación de los conceptos económicos (T16 creó `economic_concepts`) |
+| T18 | Retribuciones y dietas del Congreso sobre `economic_concepts` (T17 añadió estado, versión e historial) |
 | T19 y T20 | Declaraciones de bienes fechadas, por categorías |
 | T21 | Rectificaciones |
 

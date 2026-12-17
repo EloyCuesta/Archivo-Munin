@@ -398,7 +398,7 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 // Cada cambio es de un solo registro, como una pertenencia es a un partido o a un grupo.
                 table.HasCheckConstraint(
                     "ck_revisions_one_record",
-                    "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) = 1");
+                    "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) = 1");
 
                 // Corregir o retirar algo publicado exige decir por qué.
                 table.HasCheckConstraint(
@@ -424,6 +424,11 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             revision.HasOne(r => r.Party)
                 .WithMany()
                 .HasForeignKey(r => r.PartyId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            revision.HasOne(r => r.EconomicConcept)
+                .WithMany()
+                .HasForeignKey(r => r.EconomicConceptId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             revision.HasOne(r => r.Account)
@@ -529,7 +534,10 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 table.HasCheckConstraint("ck_economic_concepts_currency",
                     "(`Amount` IS NULL) = (`Currency` IS NULL) AND (`Currency` IS NULL OR REGEXP_LIKE(`Currency`, '^[A-Z]{3}$', 'c'))");
                 table.HasCheckConstraint("ck_economic_concepts_dates", DatesInOrder);
+                table.HasCheckConstraint("ck_economic_concepts_status", "`Status` IN ('Draft','Published','Retired')");
             });
+            concept.Property(c => c.Status).HasConversion<string>().HasMaxLength(16);
+            concept.Property(c => c.Version).IsConcurrencyToken();
             concept.Property(c => c.Name).HasMaxLength(200);
             concept.Property(c => c.Nature).HasConversion<string>().HasMaxLength(12);
             concept.Property(c => c.Role).HasMaxLength(120);

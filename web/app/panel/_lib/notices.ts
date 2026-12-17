@@ -1,4 +1,11 @@
-import { fieldOrder, limits, revisionFieldNames, sourceFieldNames, statementFieldNames } from "./fields";
+import {
+  conceptFieldNames,
+  fieldOrder,
+  limits,
+  revisionFieldNames,
+  sourceFieldNames,
+  statementFieldNames,
+} from "./fields";
 
 /**
  * Los avisos de los formularios del panel: partidos y personas (D-24) y citas (D-25). Las acciones
@@ -393,6 +400,152 @@ export const retiredStatementNotices: NoticeTexts = {
     ],
   ]),
   saved: statementNotices.saved,
+};
+
+const conceptWording: Wording = {
+  another: "otro concepto",
+  aPublished: "Un concepto publicado",
+  one: "un concepto",
+  sourceOf: "del importe",
+  published: "Concepto publicado: ya se ve en la ficha de la institución o de la persona.",
+  this: "este concepto",
+  it: "lo",
+  othersDid: "lo ha publicado, corregido o retirado",
+};
+
+const conceptFieldErrors: [string, ErrorNotice][] = [
+  [
+    conceptFieldNames.name,
+    {
+      text: `Revisa el concepto: hace falta, como lo nombra la fuente, en una línea de hasta ${limits.conceptName} caracteres.`,
+      field: conceptFieldNames.name,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.nature,
+    {
+      text: "Elige la naturaleza de la cifra: baremo, cifra declarada o pago documentado. En un concepto publicado no cambia: crea otro y retira este.",
+      field: conceptFieldNames.nature,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.institution,
+    {
+      text: "Un baremo necesita la institución donde rige, que no sea de la demo. En un concepto publicado o de la demo no cambia.",
+      field: conceptFieldNames.institution,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.role,
+    {
+      text: `Un baremo necesita el cargo como lo nombra la norma, en una línea de hasta ${limits.conceptRole} caracteres.`,
+      field: conceptFieldNames.role,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.position,
+    {
+      text: "Una cifra declarada o un pago necesitan el cargo de la persona, que no sea de la demo. En un concepto publicado o de la demo no cambia.",
+      field: conceptFieldNames.position,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.amount,
+    {
+      text: "Revisa el importe: una cifra sin separador de miles y con hasta dos decimales (1234,56). Si la fuente no da la cuantía, déjalo vacío: nunca 0.",
+      field: conceptFieldNames.amount,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.currency,
+    {
+      text: "Revisa la moneda: con importe, un código ISO 4217 de tres letras (EUR); sin importe, vacía.",
+      field: conceptFieldNames.currency,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.unit,
+    {
+      text: "Revisa la unidad: con importe hace falta saber a qué se refiere (mes, año, día, sesión, kilómetro o pago puntual).",
+      field: conceptFieldNames.unit,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.startsOn,
+    {
+      text: "Revisa el inicio: una fecha válida y, en lo declarado o pagado, no anterior al inicio del cargo.",
+      field: conceptFieldNames.startsOn,
+      rejected: true,
+    },
+  ],
+  [
+    conceptFieldNames.endsOn,
+    {
+      text: "Revisa el fin: una fecha válida, no anterior al inicio y, en lo declarado o pagado, no posterior al fin del cargo.",
+      field: conceptFieldNames.endsOn,
+      rejected: true,
+    },
+  ],
+];
+
+/** Los avisos de la página de un concepto económico (T17). */
+export const conceptNotices: NoticeTexts = {
+  errors: new Map([
+    ...conceptFieldErrors,
+    ...withoutSlug(sharedErrors(conceptWording)),
+    [
+      "publicar-sin-fuente",
+      {
+        text: "Se ha guardado el borrador, pero no se ha publicado: hace falta una fuente que no sea de demostración.",
+        field: sourceFieldNames.url,
+      },
+    ],
+    [
+      revisionFieldNames.retireReason,
+      {
+        text: `Explica el motivo de la retirada: hace falta, en un párrafo de hasta ${limits.reason} caracteres y sin caracteres invisibles.`,
+        field: revisionFieldNames.retireReason,
+        rejected: true,
+        lead: retireLead,
+      },
+    ],
+    [
+      "retirar-conflicto",
+      {
+        text: "Alguien ha cambiado este concepto desde que abriste la página. Mira cómo ha quedado antes de retirarlo.",
+        rejected: true,
+        lead: retireLead,
+      },
+    ],
+    [
+      "retirar-api",
+      {
+        text: "La API no responde o ha devuelto un error, así que puede que el concepto se haya retirado o no. Mira su estado antes de volver a intentarlo.",
+      },
+    ],
+  ]),
+  saved: new Map([
+    ...sharedSaved(conceptWording),
+    ["creado", { text: "Concepto creado como borrador. No se ve en la web hasta que se publique." }],
+    [
+      "publicado-sin-persona",
+      { text: "Concepto publicado, pero aún no se ve en la web: la persona de su cargo está en borrador." },
+    ],
+    ["retirado", { text: "Concepto retirado: no se ve en la web y se conserva aquí con su historial." }],
+  ]),
+};
+
+export const newConceptNotices: NoticeTexts = {
+  errors: new Map([...conceptNotices.errors, ...withoutSlug(creationErrors(conceptWording))]),
+  saved: conceptNotices.saved,
 };
 
 /** Los avisos que corresponden a la URL de una página, ya resueltos, y el prefijo de sus id. */

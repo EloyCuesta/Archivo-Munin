@@ -37,6 +37,9 @@ internal sealed class FormErrors
 
     public bool HasAny => errors.Count > 0;
 
+    /// <summary>Si ya hay un problema anotado en ese campo.</summary>
+    public bool HasField(string field) => errors.ContainsKey(field);
+
     /// <summary>Anota el primer problema de cada campo; los siguientes del mismo campo no se añaden.</summary>
     public void Add(string field, string message) => errors.TryAdd(field, [message]);
 

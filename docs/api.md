@@ -352,6 +352,46 @@ El catálogo de temas con que se etiquetan las declaraciones, por nombre, en el 
 | --- | --- |
 | 200 | Siempre que llegue a la base |
 
+### `GET /economic-concepts`
+Los conceptos económicos publicados (T17, D-38 y D-39): con `institution`, los baremos de esa institución; con `person`, las cifras declaradas y los pagos documentados de esa persona por sus cargos, si la persona está publicada. Hace falta uno de los dos, no ambos. Un borrador o un concepto retirado nunca sale. No suma ni calcula totales: cada fila es la cifra que da su fuente. Llegan por cargo, por naturaleza y de la vigencia más reciente a la más antigua.
+
+```json
+[
+  {
+    "id": 2,
+    "name": "Dieta por asistencia a sesión (demo)",
+    "nature": "scale",
+    "institution": { "slug": "asamblea-demo", "name": "Asamblea Demo (ficticia)", "shortName": "Asamblea Demo", "isDemo": true },
+    "role": "Diputado o diputada (demo)",
+    "position": null,
+    "amount": null,
+    "currency": null,
+    "unit": "perSession",
+    "startsOn": "2026-01-10",
+    "endsOn": null,
+    "source": { "url": "https://example.org/demo/baremo-de-retribuciones-ficticio", "title": "…", "publisher": "…", "publishedOn": null, "accessedOn": "2026-12-13", "lastUpdatedOn": null, "isDemo": true },
+    "reference": "Artículo 5, sin cuantía (referencia de ejemplo)",
+    "isDemo": true
+  }
+]
+```
+
+| Campo | Notas |
+| --- | --- |
+| `nature` | `scale` (baremo: lo que corresponde al cargo según la norma), `declared` (cifra declarada por la persona) o `paid` (pago documentado) |
+| `institution` | La institución donde rige el baremo o, en lo declarado o pagado, la del cargo de la persona |
+| `role` | Solo en un baremo: el cargo como lo nombra la norma. `null` en lo demás |
+| `position` | Solo en lo declarado o pagado: `title`, `legislature`, `startsOn`, `endsOn` y `person` (`slug`, `fullName`, `isDemo`). `null` en un baremo |
+| `amount` | Número con dos decimales, o `null` si la fuente no da la cuantía: nunca 0 |
+| `currency` | ISO 4217 (`EUR`). Llega si y solo si hay importe |
+| `unit` | `monthly`, `yearly`, `daily`, `perSession`, `perKilometre`, `oneOff` o `null` si no hay importe y la fuente no la da |
+| `startsOn`, `endsOn` | Vigencia de un baremo, o periodo al que se refiere lo declarado o pagado. `null` si no consta |
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | Siempre que llegue a la base. Una institución o una persona sin conceptos publicados, o que no existe, da `[]` |
+| 400 | Falta el filtro, llegan los dos o el enlace no tiene un formato válido |
+
 ### `GET /statements`
 La búsqueda de declaraciones publicadas (D-20). Todos los filtros son opcionales y se combinan: una declaración sale si cumple todos. Sin filtros, salen todas las publicadas. Un filtro vacío (`?topic=`) no filtra.
 
@@ -528,8 +568,50 @@ En la lista, cada cita lleva `id`, `person` (`id`, `slug`, `fullName`, `status` 
 
 El panel no crea citas de demostración: las de la demo son las que carga `cargar-demo` (D-25). Los códigos son los de partidos y personas, con las claves `personId`, `text`, `statedOn` y `reason` en `errors`, y un 409 más: cualquier cambio en una cita retirada (`title` «La cita está retirada»), que ya no se edita ni se vuelve a publicar.
 
+### Panel: conceptos económicos
+Las rutas de `/panel/economic-concepts` (T17, D-39) exigen sesión, como todo el panel. Cada cambio sube `version`, que es el control de concurrencia, y deja su entrada en el historial (`revisions`), en el mismo guardado.
+
+| Método y ruta | Respuesta |
+| --- | --- |
+| `GET /panel/economic-concepts` | Todos, en cualquier estado, del último cambio al más antiguo: `id`, `name`, `nature`, `scope`, `amount`, `currency`, `unit`, `startsOn`, `endsOn`, `status` (`draft`, `published` o `retired`), `isDemo` y `version` |
+| `GET /panel/economic-concepts/options` | Lo que se puede elegir: `institutions` (`id`, `name`, `isDemo`) y `positions` (`id`, `person`, `title`, `legislature`, `institution`, `startsOn`, `endsOn`, `isDemo`) |
+| `GET /panel/economic-concepts/{id}` | Uno, con `source`, `reference` y su historial en `revisions`. 404 si no existe |
+| `POST /panel/economic-concepts` | Crea un borrador: 201, o 400 por campo |
+| `PUT /panel/economic-concepts/{id}` | Guarda: 200, o 400 por campo. En uno publicado es una corrección, exige `reason`, y la naturaleza, la institución y el cargo no cambian. 409 si `version` no es la actual o si está retirado |
+| `POST /panel/economic-concepts/{id}/publish` | Con `{ "version": 3 }`. Publica: 200, 400 (`source`) si la fuente es de demostración, 409 como el anterior. Sobre uno publicado no cambia nada |
+| `POST /panel/economic-concepts/{id}/retire` | Con `{ "version": 3, "reason": "…" }`. Retira: 200, 400 sin motivo o 409. No tiene vuelta atrás |
+
+El cuerpo de `POST` y `PUT`:
+
+```json
+{
+  "name": "Asignación mensual",
+  "nature": "scale",
+  "institutionId": 4,
+  "role": "Diputado o diputada",
+  "positionId": null,
+  "amount": "1000,00",
+  "currency": "EUR",
+  "unit": "monthly",
+  "startsOn": "2026-01-10",
+  "endsOn": "",
+  "source": { "url": "https://…", "title": "…", "publisher": "", "publishedOn": "", "accessedOn": "2026-12-17" },
+  "reference": "Artículo 2",
+  "reason": "",
+  "version": 3
+}
+```
+
+- `nature`: un baremo (`scale`) necesita `institutionId` y `role`; lo declarado (`declared`) y lo pagado (`paid`), `positionId`. Lo que no corresponde se ignora. Un concepto nuevo no usa una institución ni un cargo de la demo, y uno de la demo no los cambia.
+- `amount`: texto con hasta diez cifras y dos decimales, con coma o punto y sin separador de miles. Vacío si la fuente no da la cuantía; entonces `currency` va vacío. Con importe, `currency` (ISO 4217, se pasa a mayúsculas) y `unit` son obligatorios.
+- `startsOn` y `endsOn`: AAAA-MM-DD u omitidos; pueden ser futuros (una norma que rige más adelante). En lo declarado o pagado, dentro del periodo del cargo.
+- `source`: obligatoria. Como en partidos y personas, una fuente que ya existe no se edita: si cambia algún dato, se crea otra.
+- `version`: obligatoria al guardar, publicar y retirar (400 sin ella). Las claves de error son las de los campos (`name`, `nature`, `institutionId`, `role`, `positionId`, `amount`, `currency`, `unit`, `startsOn`, `endsOn`, `source.*`, `reference`, `reason`, `version`).
+
+En el historial, `changes` de un concepto lleva `name`, `nature`, `institutionId`, `role`, `positionId`, `amount` (texto con dos decimales), `currency`, `unit`, `startsOn`, `endsOn`, `source`, `reference` y `status`.
+
 ### Panel: historial de cambios
-Cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona o un partido deja una entrada en `revisions`, en el mismo guardado que el cambio (D-25). Llegan de la más reciente a la más antigua:
+Cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona, un partido o un concepto económico deja una entrada en `revisions`, en el mismo guardado que el cambio (D-25). Llegan de la más reciente a la más antigua:
 
 ```json
 {
@@ -554,7 +636,7 @@ El historial solo se lee en el panel: las rutas públicas dan de él la fecha de
 ## Cómo se usa desde la web
 `web/lib/people.ts`, `web/lib/parties.ts` y `web/lib/topics.ts` piden los datos con `"use cache"` y los guardan unos minutos con una etiqueta: `personas`, `partidos` y `temas` para los listados, `persona:{slug}` y `partido:{slug}` para las fichas. Los de personas y partidos llevan además `directorio`, que el panel invalida al guardar o publicar algo que se ve en la web (D-24). Las fichas convierten el 404 en `null`. Cualquier otro error se lanza: la ficha muestra su pantalla de error y el listado, un aviso en su lugar.
 
-`web/lib/institutions.ts` pide las instituciones y la ficha de una cámara igual, con la etiqueta `instituciones` y `directorio` (CAN03). El filtro del listado de políticos (`filterPeople` en `web/lib/people.ts`) llama a `GET /people` con `institution` y `on`, sin caché: los traduce de `camara` y `fecha` en la URL de la web. Un 400, que solo puede deberse a la fecha, se muestra junto al formulario; una cámara que no está en `GET /institutions` no se pregunta a la API.
+`web/lib/institutions.ts` pide las instituciones y la ficha de una cámara igual, con la etiqueta `instituciones` y `directorio` (CAN03). `web/lib/economic-concepts.ts` pide `GET /economic-concepts` igual, con `conceptos-economicos` y `directorio` (T17). El filtro del listado de políticos (`filterPeople` en `web/lib/people.ts`) llama a `GET /people` con `institution` y `on`, sin caché: los traduce de `camara` y `fecha` en la URL de la web. Un 400, que solo puede deberse a la fecha, se muestra junto al formulario; una cámara que no está en `GET /institutions` no se pregunta a la API.
 
 La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación de filtros se pide en la visita (D-20). Traduce los nombres de la URL de la web (`q`, `persona`, `partido`, `tema`, `desde`, `hasta`) a los de la API. Antes revisa las fechas, para avisar con el nombre del campo («Desde», «Hasta») sin preguntar a la API. Un 400 de la API, que entonces solo puede deberse al texto, se muestra con su `detail` junto al formulario, con el campo «Texto» marcado.
 

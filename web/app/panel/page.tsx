@@ -62,6 +62,15 @@ function PanelBody({ check }: { check: SessionCheck }) {
               </li>
               <li>
                 <span className={shell.recordTitle}>
+                  <Link href="/panel/conceptos">Retribuciones y pagos</Link>
+                </span>
+                <span className={shell.recordLine}>
+                  Crear, publicar, corregir y retirar baremos, cifras declaradas y pagos documentados, con su periodo, su
+                  fuente y el historial de cada cambio.
+                </span>
+              </li>
+              <li>
+                <span className={shell.recordTitle}>
                   <Link href="/panel/posiciones">Posiciones por tema</Link> ·
                   <Link href="/panel/citas">Citas</Link>
                 </span>

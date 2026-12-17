@@ -59,6 +59,10 @@ export default async function RegionalInstitutionPage({ params }: PageProps<"/au
         <p className={`${shell.lead} ${shell.small}`}>
           <NameOrigin label="Fuente del nombre" source={institution.source} reference={institution.reference} />
         </p>
+        <p className={shell.small}>
+          <Link href={`/instituciones/${institution.slug}/retribuciones`}>Retribuciones según la norma</Link>: lo que
+          corresponde a cada cargo de esta cámara.
+        </p>
         {institution.isDemo && (
           <p className={shell.notice} role="note">
             Cámara de demostración: la institución y todos sus datos (legislaturas, grupos, personas y fuentes) son

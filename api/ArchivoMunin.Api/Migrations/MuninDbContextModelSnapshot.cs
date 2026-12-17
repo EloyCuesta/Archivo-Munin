@@ -150,12 +150,21 @@ namespace ArchivoMunin.Api.Migrations
                     b.Property<DateTime?>("StartsOn")
                         .HasColumnType("date");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
                     b.Property<string>("Unit")
                         .HasMaxLength(16)
                         .HasColumnType("varchar(16)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -176,6 +185,8 @@ namespace ArchivoMunin.Api.Migrations
                             t.HasCheckConstraint("ck_economic_concepts_nature", "`Nature` IN ('Scale','Declared','Paid')");
 
                             t.HasCheckConstraint("ck_economic_concepts_scope", "(`Nature` = 'Scale' AND `InstitutionId` IS NOT NULL AND `Role` IS NOT NULL AND `PositionId` IS NULL)\nOR (`Nature` <> 'Scale' AND `PositionId` IS NOT NULL AND `InstitutionId` IS NULL AND `Role` IS NULL)");
+
+                            t.HasCheckConstraint("ck_economic_concepts_status", "`Status` IN ('Draft','Published','Retired')");
 
                             t.HasCheckConstraint("ck_economic_concepts_unit", "`Unit` IS NULL OR `Unit` IN ('Monthly','Yearly','Daily','PerSession','PerKilometre','OneOff')");
                         });
@@ -952,6 +963,9 @@ namespace ArchivoMunin.Api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("EconomicConceptId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("PartyId")
                         .HasColumnType("int");
 
@@ -972,6 +986,8 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.HasIndex("AccountId");
 
+                    b.HasIndex("EconomicConceptId");
+
                     b.HasIndex("PartyId");
 
                     b.HasIndex("PersonId");
@@ -980,7 +996,7 @@ namespace ArchivoMunin.Api.Migrations
 
                     b.ToTable("revisions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_revisions_one_record", "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) = 1");
+                            t.HasCheckConstraint("ck_revisions_one_record", "(`StatementId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) = 1");
 
                             t.HasCheckConstraint("ck_revisions_reason", "`Action` NOT IN ('Corrected', 'Retired') OR `Reason` IS NOT NULL");
                         });
@@ -1530,6 +1546,11 @@ namespace ArchivoMunin.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ArchivoMunin.Api.Model.EconomicConcept", "EconomicConcept")
+                        .WithMany()
+                        .HasForeignKey("EconomicConceptId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("ArchivoMunin.Api.Model.Party", "Party")
                         .WithMany()
                         .HasForeignKey("PartyId")
@@ -1546,6 +1567,8 @@ namespace ArchivoMunin.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Account");
+
+                    b.Navigation("EconomicConcept");
 
                     b.Navigation("Party");
 

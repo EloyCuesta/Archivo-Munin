@@ -499,6 +499,21 @@ La portada usa componentes React del frontend actual y comparte estado con una l
   - La base no comprueba que el periodo de lo pagado caiga dentro del cargo: MySQL no admite restricciones entre tablas. Lo comprobará quien edite (T17).
   - Un total pagado por una institución sin desglose por persona no cabe hoy en la tabla. Queda «Pendiente».
 
+## D-39 · Publicar importes: versión, fuente real y una ficha de baremos por institución
+*17 dic 2026 · T17*
+- **Contexto.** T17 pide editar y publicar los conceptos de T16 sin perder periodo, alcance ni fuente, y mostrarlos con su naturaleza. Los baremos del Congreso y de la demo son de instituciones estatales, que no tenían ficha pública: solo existía la de las cámaras autonómicas.
+- **Decisión.**
+  - **Estado y versión.** `economic_concepts` gana `Status` (borrador, publicado o retirado) y `Version`, un entero que sube con cada cambio y es el control de concurrencia, como en las posiciones (T14). El formulario envía la versión que leyó; sin ella, 400, y distinta, 409.
+  - **Historial.** Los cambios van a `revisions`, con una columna `EconomicConceptId`, y se escriben con `Revisions.Add` en el mismo guardado (D-25): alta, cambios en el borrador, publicación, corrección con motivo y retirada con motivo y sin vuelta atrás.
+  - **Publicar exige una fuente real.** El panel no publica un concepto cuya fuente sea de demostración. La demo publica sus conceptos con `cargar-demo`, como los partidos y personas de D-24, y deja uno en borrador («… (demo, borrador)») que no puede salir.
+  - **Lo publicado no cambia de naturaleza ni de alcance.** En un concepto publicado, la naturaleza, la institución y el cargo de la persona no se corrigen: se crea otro y se retira este. El periodo de lo declarado o pagado tiene que caer dentro del cargo; la API lo comprueba, porque la base no puede (D-38).
+  - **Lectura pública.** `GET /economic-concepts` con `institution` (baremos) o `person` (lo declarado y lo pagado, si la persona está publicada). Solo lo publicado, sin sumar.
+  - **Ficha de baremos.** `/instituciones/{slug}/retribuciones` muestra los baremos de cualquier institución, estatal o autonómica, como «lo que corresponde al cargo según la norma». La ficha de la persona muestra lo declarado y lo pagado por su cargo y enlaza a ella; la ficha autonómica también. No es una ficha general de la institución.
+- **Consecuencias.**
+  - Las instituciones estatales tienen una página pública solo para sus baremos. Una ficha general (diputados y legislaturas) del Congreso queda fuera de T17.
+  - Un concepto de la demo corregido en el panel sigue publicado; uno en borrador no se puede publicar hasta que tenga una fuente real, que el panel no le deja poner sin crear otra fuente. La siguiente carga de la demo lo deja como estaba y borra su historial.
+  - Bajar la migración `PublicacionDeConceptosEconomicos` borra el historial de los conceptos.
+
 ## Pendiente
 - Cómo se registra un total económico de una institución sin desglose por persona (D-38): hoy un pago exige el cargo de una persona. Antes de registrar uno en T18.
 - Si un concepto económico admite importes negativos, como un reintegro (D-38). Hoy `ck_economic_concepts_amount` los rechaza.

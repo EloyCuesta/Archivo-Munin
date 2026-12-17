@@ -10,7 +10,7 @@ import styles from "../panel.module.css";
 // Solo se ve en el panel: la web marca la fecha de la corrección de una cita, no su historial.
 
 /** De qué es el historial: cambian los nombres de los campos y el género de los estados. */
-export type RevisionRecord = "party" | "person" | "statement";
+export type RevisionRecord = "party" | "person" | "statement" | "concept";
 
 const actionLabels: Record<RevisionAction, string> = {
   created: "Alta del borrador",
@@ -48,12 +48,28 @@ const fieldLabels: Record<RevisionRecord, Record<string, string>> = {
     reference: "Referencia",
     status: "Estado",
   },
+  concept: {
+    name: "Concepto",
+    nature: "Naturaleza de la cifra",
+    institutionId: "Institución (número)",
+    role: "Cargo según la norma",
+    positionId: "Cargo de la persona (número)",
+    amount: "Importe",
+    currency: "Moneda",
+    unit: "Unidad",
+    startsOn: "Desde",
+    endsOn: "Hasta",
+    source: "Fuente del importe",
+    reference: "Referencia",
+    status: "Estado",
+  },
 };
 
 const statusLabels: Record<RevisionRecord, Record<string, string>> = {
   party: { draft: "Borrador", published: "Publicado" },
   person: { draft: "Borrador", published: "Publicada" },
   statement: { draft: "Borrador", published: "Publicada", retired: "Retirada" },
+  concept: { draft: "Borrador", published: "Publicado", retired: "Retirado" },
 };
 
 /**
@@ -116,6 +132,8 @@ function RevisionValue({ field, value, record }: { field: string; value: unknown
     case "status":
       return statusLabels[record][asText(value)] ?? asText(value);
     case "statedOn":
+    case "startsOn":
+    case "endsOn":
       return typeof value === "string" ? <DateText date={value} /> : asText(value);
     case "text":
       return `«${asText(value)}»`;

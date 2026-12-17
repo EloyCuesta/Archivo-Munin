@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ArchivoMunin.Api.Model;
+using ArchivoMunin.Api.Public;
 using Microsoft.EntityFrameworkCore;
 
 namespace ArchivoMunin.Api.Panel;
@@ -22,7 +23,7 @@ public sealed record PanelRevision(
 
 /// <summary>
 /// El historial de cambios del panel (D-25): cada alta, guardado con cambios, publicación,
-/// corrección y retirada de una cita, una persona o un partido, con la cuenta, la fecha, los
+/// corrección y retirada de una cita, una persona, un partido o un concepto económico (T17), con la cuenta, la fecha, los
 /// campos que cambian y, al corregir o retirar, el motivo. Las rutas lo escriben solo con esta
 /// clase y en el mismo guardado que el cambio: entran los dos o ninguno.
 /// </summary>
@@ -74,6 +75,28 @@ internal static class Revisions
     };
 
     /// <summary>
+    /// Lo que se compara de un concepto económico (T17): el nombre, la naturaleza, a qué se
+    /// refiere, el importe con su moneda y su unidad, la vigencia, la fuente, la referencia y el
+    /// estado. El importe va como texto con dos decimales, para que 1000 y 1000.00 sean lo mismo.
+    /// </summary>
+    public static Dictionary<string, JsonNode?> Of(EconomicConcept concept) => new()
+    {
+        ["name"] = Node(concept.Name),
+        ["nature"] = Node(EconomicConceptText.NatureName(concept.Nature)),
+        ["institutionId"] = Node(concept.InstitutionId ?? concept.Institution?.Id),
+        ["role"] = Node(concept.Role),
+        ["positionId"] = Node(concept.PositionId ?? concept.Position?.Id),
+        ["amount"] = Node(concept.Amount?.ToString("0.00", CultureInfo.InvariantCulture)),
+        ["currency"] = Node(concept.Currency),
+        ["unit"] = Node(EconomicConceptText.UnitName(concept.Unit)),
+        ["startsOn"] = Node(concept.StartsOn),
+        ["endsOn"] = Node(concept.EndsOn),
+        ["source"] = Node(SourceOf(concept.Source)),
+        ["reference"] = Node(concept.Reference),
+        ["status"] = Node(DirectoryEditing.StatusName(concept.Status)),
+    };
+
+    /// <summary>
     /// Los campos que difieren entre dos estados del registro, en el JSON que guarda el historial:
     /// <c>{"campo": {"before": …, "after": …}}</c>. Sin <paramref name="before"/> (un alta), los
     /// que tienen valor. Null si no cambia ninguno.
@@ -113,6 +136,13 @@ internal static class Revisions
     {
         var revision = New(user, action, changes, reason);
         revision.Party = party;
+        db.Revisions.Add(revision);
+    }
+
+    public static void Add(MuninDbContext db, ClaimsPrincipal user, EconomicConcept concept, RevisionAction action, string changes, string? reason)
+    {
+        var revision = New(user, action, changes, reason);
+        revision.EconomicConcept = concept;
         db.Revisions.Add(revision);
     }
 

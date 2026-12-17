@@ -259,3 +259,91 @@ export type PanelPolicy = {
 export const listPanelPolicies = () => request<PanelPolicy[]>("/panel/policies");
 export const savePolicy = (id: number | null, input: object) =>
   request<{ id: number; version: number }>(id === null ? "/panel/policies" : "/panel/policies/" + id, "POST", input);
+
+/** A qué se refiere un concepto económico (T17): la institución y el cargo de la norma, o el cargo de una persona. */
+export type PanelConceptScope = {
+  institutionId: number | null;
+  institution: string;
+  role: string | null;
+  positionId: number | null;
+  /** «Diputada · XV legislatura». */
+  position: string | null;
+  personSlug: string | null;
+  person: string | null;
+  /** Lo declarado o pagado a una persona en borrador no se ve en la web aunque esté publicado. */
+  personStatus: PanelStatus | null;
+};
+
+export type PanelEconomicConceptSummary = {
+  id: number;
+  name: string;
+  nature: import("./economic-concepts").AmountNature;
+  scope: PanelConceptScope;
+  /** Null si la fuente no da la cuantía: nunca 0. */
+  amount: number | null;
+  currency: string | null;
+  unit: import("./economic-concepts").AmountUnit | null;
+  startsOn: string | null;
+  endsOn: string | null;
+  status: PanelStatementStatus;
+  isDemo: boolean;
+  /** Sube con cada cambio: es la versión que envía el formulario. */
+  version: number;
+};
+
+export type PanelEconomicConcept = PanelEconomicConceptSummary & {
+  source: PanelSource;
+  reference: string | null;
+  /** Del cambio más reciente al más antiguo. */
+  revisions: PanelRevision[];
+};
+
+export type PanelConceptOptions = {
+  institutions: { id: number; name: string; isDemo: boolean }[];
+  positions: {
+    id: number;
+    person: string;
+    title: string;
+    legislature: string;
+    institution: string;
+    startsOn: string | null;
+    endsOn: string | null;
+    isDemo: boolean;
+  }[];
+};
+
+export type EconomicConceptInput = {
+  name: string;
+  nature: string;
+  institutionId: number | null;
+  role: string;
+  positionId: number | null;
+  /** Vacío si la fuente no da la cuantía. */
+  amount: string;
+  currency: string;
+  unit: string;
+  startsOn: string;
+  endsOn: string;
+  source: SourceInput;
+  reference: string;
+  reason?: string;
+  /** La versión que leyó el formulario; en un alta, ninguna. */
+  version?: number;
+};
+
+export const listPanelConcepts = () => request<PanelEconomicConceptSummary[]>("/panel/economic-concepts");
+export const getPanelConceptOptions = () => request<PanelConceptOptions>("/panel/economic-concepts/options");
+export const getPanelConcept = (id: number) => request<PanelEconomicConcept>(`/panel/economic-concepts/${id}`);
+/** Sin id, crea un borrador; con id, guarda los cambios, que en uno publicado son una corrección. */
+export const savePanelConcept = (id: number | null, input: EconomicConceptInput) =>
+  request<PanelEconomicConcept>(
+    id === null ? "/panel/economic-concepts" : `/panel/economic-concepts/${id}`,
+    id === null ? "POST" : "PUT",
+    input,
+  );
+/** Publica con la versión recién guardada: hace falta una fuente que no sea de demostración. */
+export const publishPanelConcept = (id: number, version: number) =>
+  request<PanelEconomicConcept>(`/panel/economic-concepts/${id}/publish`, "POST", { version });
+/** Retira el concepto con un motivo: deja de verse en la web y no tiene vuelta atrás. */
+export const retirePanelConcept = (id: number, input: { reason: string; version: number }) =>
+  request<PanelEconomicConcept>(`/panel/economic-concepts/${id}/retire`, "POST", input);

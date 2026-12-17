@@ -322,13 +322,21 @@ internal static class DemoData
             12000.00m, AmountUnit.Yearly, new DateOnly(2025, 1, 1), new DateOnly(2025, 12, 31),
             sources[DeclarationUrl], "Apartado 1 (referencia de ejemplo)", cancellationToken);
 
+        // Un baremo en borrador (T17): no debe salir en la API pública ni en la ficha. Su fuente es
+        // de demostración, así que el panel tampoco lo puede publicar.
+        await UpsertConceptAsync(db, "Indemnización por desplazamiento (demo, borrador)", AmountNature.Scale, institution, role, null,
+            0.26m, AmountUnit.PerKilometre, new DateOnly(2026, 1, 10), null,
+            sources[ScaleUrl], "Artículo 7 (referencia de ejemplo)", cancellationToken, StatementStatus.Draft);
+
         // Lo que se cambió desde el panel en estos registros se acaba de deshacer: su historial ya
         // no describe lo que tienen, y una cita no debe decir en la web que se corrigió (D-25).
         var statementIds = matches.OfType<Statement>().Select(s => (int?)s.Id).ToList();
         var personIds = new[] { person, otherPerson }.Where(p => p.Id != 0).Select(p => (int?)p.Id).ToList();
         var partyIds = new[] { party, otherParty }.Where(p => p.Id != 0).Select(p => (int?)p.Id).ToList();
+        var conceptIds = await db.EconomicConcepts.Where(c => c.IsDemo).Select(c => (int?)c.Id).ToListAsync(cancellationToken);
         db.Revisions.RemoveRange(await db.Revisions
-            .Where(r => statementIds.Contains(r.StatementId) || personIds.Contains(r.PersonId) || partyIds.Contains(r.PartyId))
+            .Where(r => statementIds.Contains(r.StatementId) || personIds.Contains(r.PersonId) || partyIds.Contains(r.PartyId)
+                || conceptIds.Contains(r.EconomicConceptId))
             .ToListAsync(cancellationToken));
 
         // Un solo SaveChanges: la carga entra entera o no entra.
@@ -482,10 +490,12 @@ internal static class DemoData
     /// <summary>
     /// Un concepto económico: un baremo lleva institución y cargo de la norma, y lo declarado o
     /// pagado, el cargo de la persona; lo que no toca va nulo. Sin importe, tampoco hay moneda.
+    /// Se publica salvo que se pida otro estado (T17).
     /// </summary>
     private static async Task UpsertConceptAsync(MuninDbContext db, string name, AmountNature nature,
         Institution? institution, string? role, Position? position, decimal? amount, AmountUnit unit,
-        DateOnly? startsOn, DateOnly? endsOn, Source source, string reference, CancellationToken cancellationToken)
+        DateOnly? startsOn, DateOnly? endsOn, Source source, string reference, CancellationToken cancellationToken,
+        StatementStatus status = StatementStatus.Published)
     {
         var institutionId = institution?.Id;
         var positionId = position?.Id;
@@ -509,6 +519,14 @@ internal static class DemoData
         concept.Source = source;
         concept.Reference = reference;
         concept.IsDemo = true;
+
+        // Como las citas de la demo, vuelve a su estado aunque el panel lo haya cambiado (D-25).
+        // La versión sube si algo cambia, para que un formulario abierto antes no lo pise.
+        concept.Status = status;
+        if (db.Entry(concept).State == EntityState.Modified)
+        {
+            concept.Version++;
+        }
     }
 
     private static async Task UpsertGroupPartyAsync(MuninDbContext db, ParliamentaryGroup group, Party party, Source source,

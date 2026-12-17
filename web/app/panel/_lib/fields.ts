@@ -22,6 +22,20 @@ export const statementFieldNames = {
   statedOn: "fecha",
 } as const;
 
+/** Los campos propios de un concepto económico (T17). */
+export const conceptFieldNames = {
+  name: "concepto",
+  nature: "naturaleza",
+  institution: "institucion",
+  role: "cargo-norma",
+  position: "cargo-persona",
+  amount: "importe",
+  currency: "moneda",
+  unit: "unidad",
+  startsOn: "desde",
+  endsOn: "hasta",
+} as const;
+
 /** Los campos de la fuente y su referencia, comunes a partidos y personas. */
 export const sourceFieldNames = {
   url: "fuente-url",
@@ -78,6 +92,22 @@ export const statementApiFields: ReadonlyMap<string, string> = new Map([
   ["reason", revisionFieldNames.reason],
 ]);
 
+export const conceptApiFields: ReadonlyMap<string, string> = new Map([
+  ["name", conceptFieldNames.name],
+  ["nature", conceptFieldNames.nature],
+  ["institutionId", conceptFieldNames.institution],
+  ["role", conceptFieldNames.role],
+  ["positionId", conceptFieldNames.position],
+  ["amount", conceptFieldNames.amount],
+  ["currency", conceptFieldNames.currency],
+  ["unit", conceptFieldNames.unit],
+  ["startsOn", conceptFieldNames.startsOn],
+  ["endsOn", conceptFieldNames.endsOn],
+  ...commonApiFields,
+  ["reason", revisionFieldNames.reason],
+  ["version", "conflicto"],
+]);
+
 /** En «Retirar», el motivo es el del formulario de retirada. */
 export const retireApiFields: ReadonlyMap<string, string> = new Map([["reason", revisionFieldNames.retireReason]]);
 
@@ -93,6 +123,16 @@ export const fieldOrder = [
   statementFieldNames.person,
   statementFieldNames.text,
   statementFieldNames.statedOn,
+  conceptFieldNames.name,
+  conceptFieldNames.nature,
+  conceptFieldNames.institution,
+  conceptFieldNames.role,
+  conceptFieldNames.position,
+  conceptFieldNames.amount,
+  conceptFieldNames.currency,
+  conceptFieldNames.unit,
+  conceptFieldNames.startsOn,
+  conceptFieldNames.endsOn,
   sourceFieldNames.url,
   sourceFieldNames.title,
   sourceFieldNames.publisher,
@@ -118,6 +158,9 @@ export const limits = {
    * `maxLength`: cortaría en silencio una cita pegada (`statement-fields.tsx`).
    */
   statementText: 2000,
+  /** `EconomicConceptsPanelEndpoints.MaxNameLength` y `MaxRoleLength`. */
+  conceptName: 200,
+  conceptRole: 120,
   /** `Revisions.MaxReasonLength`. */
   reason: 500,
 } as const;

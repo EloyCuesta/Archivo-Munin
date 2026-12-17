@@ -6,6 +6,10 @@ import { notFound } from "next/navigation";
 import { NameOrigin, Origin, Period } from "@/app/_components/source";
 import { MembershipName, StatementItem, StatementList } from "@/app/_components/statement";
 import shell from "@/app/_components/public-page.module.css";
+import Link from "next/link";
+import { ConceptItem, NatureGlossary } from "@/app/_components/economic-concept";
+import groups from "@/app/_components/economic-concept.module.css";
+import { listPersonAmounts, type PublicEconomicConcept } from "@/lib/economic-concepts";
 import { getPerson, type PublicMembership, type PublicPosition } from "@/lib/people";
 
 // La ficha completa es estática: la primera visita a un slug espera a que se genere,
@@ -30,6 +34,27 @@ function loadPerson(slug: string) {
   return slug === BUILD_PLACEHOLDER ? Promise.resolve(null) : getPerson(slug);
 }
 
+/** Lo declarado y lo pagado, agrupado por el cargo al que se refiere, en el orden que da la API. */
+function byPosition(amounts: PublicEconomicConcept[]): [string, PublicEconomicConcept[]][] {
+  const positions = new Map<string, PublicEconomicConcept[]>();
+  for (const amount of amounts) {
+    const key = amount.position
+      ? `${amount.position.title} · ${amount.institution.name} · ${amount.position.legislature}`
+      : amount.institution.name;
+    positions.set(key, [...(positions.get(key) ?? []), amount]);
+  }
+  return [...positions];
+}
+
+/** Las instituciones de sus cargos, sin repetir, para enlazar a sus baremos. */
+function institutionsOf(positions: PublicPosition[]): { slug: string; name: string }[] {
+  const seen = new Map<string, string>();
+  for (const position of positions) {
+    seen.set(position.institutionSlug, position.institution);
+  }
+  return [...seen].map(([slug, name]) => ({ slug, name }));
+}
+
 export async function generateMetadata({ params }: PageProps<"/politicos/[slug]">): Promise<Metadata> {
   const person = await loadPerson((await params).slug);
   if (!person) {
@@ -43,6 +68,8 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
   if (!person) {
     notFound();
   }
+  const amounts = await listPersonAmounts(person.slug);
+  const institutions = institutionsOf(person.positions);
 
   return (
     <main className={shell.page}>
@@ -84,6 +111,43 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
               <MembershipItem key={index} membership={membership} />
             ))}
           </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="retribuciones">
+        <h2 id="retribuciones">Retribuciones y pagos</h2>
+        <NatureGlossary natures={["scale", "declared", "paid"]} />
+        <p className={shell.sectionIntro}>
+          Las cifras que declara esta persona y los pagos documentados, por el cargo al que se refieren, cada uno con su
+          periodo y su fuente. No se suman ni se convierten en totales.
+        </p>
+        {amounts.length === 0 ? (
+          <p className={shell.empty}>Aún no hay cifras declaradas ni pagos documentados publicados de esta persona.</p>
+        ) : (
+          byPosition(amounts).map(([position, items]) => (
+            <div key={position} className={groups.group}>
+              <h3>{position}</h3>
+              <ul className={shell.records}>
+                {items.map((amount) => (
+                  <ConceptItem key={amount.id} concept={amount} />
+                ))}
+              </ul>
+            </div>
+          ))
+        )}
+        {institutions.length > 0 && (
+          <p>
+            Lo que corresponde a cada cargo según la norma (los baremos) está en la ficha de la institución:{" "}
+            {institutions.map((institution, index) => (
+              <span key={institution.slug}>
+                {index > 0 && ", "}
+                <Link href={`/instituciones/${institution.slug}/retribuciones`}>
+                  retribuciones según la norma en {institution.name}
+                </Link>
+              </span>
+            ))}
+            .
+          </p>
         )}
       </section>
 

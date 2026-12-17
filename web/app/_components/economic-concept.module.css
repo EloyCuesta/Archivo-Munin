@@ -1,0 +1,55 @@
+/* Los importes publicados (T17). Solo tokens de tokens.css (docs/diseno.md). */
+
+/* Las tres categorías con el texto del glosario: término en negrita y su sentido al lado. */
+.glossary {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--width-text);
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.glossary div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.glossary dt {
+  font-weight: var(--weight-semibold);
+}
+
+.glossary dt::after {
+  content: ":";
+}
+
+.glossary dd {
+  margin: 0;
+}
+
+/* El importe, lo primero que se busca: un punto más grande que el resto de la línea. */
+.amount {
+  font-size: var(--text-lg);
+}
+
+.figure {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--color-text-muted);
+}
+
+/* Un cargo de la norma o de una persona, con sus conceptos debajo. */
+.group + .group {
+  margin-top: var(--space-6);
+}
+
+.group h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+}

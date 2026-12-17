@@ -37,6 +37,7 @@ public enum AmountUnit
 /// Una retribución, dieta o indemnización tal como la da su fuente (T16, D-38). Un baremo es de un
 /// cargo en una institución; una cifra declarada o un pago documentado es de una persona, por el
 /// cargo que ocupa (la base lo comprueba). Sin cuantía documentada, el importe queda vacío: nunca 0.
+/// Desde T17 tiene estado y se edita en el panel.
 /// </summary>
 public sealed class EconomicConcept : ITimestamped
 {
@@ -90,6 +91,18 @@ public sealed class EconomicConcept : ITimestamped
 
     /// <summary>Concepto ficticio de demostración.</summary>
     public bool IsDemo { get; set; }
+
+    /// <summary>
+    /// Borrador, publicado o retirado (T17). Solo lo publicado sale en la API pública; lo retirado
+    /// no se edita ni se vuelve a publicar, como una cita (D-25).
+    /// </summary>
+    public StatementStatus Status { get; set; }
+
+    /// <summary>
+    /// Sube con cada cambio del panel y es el control de concurrencia, como en las posiciones
+    /// (T14): un guardado que leyó una versión anterior no pisa el cambio de otro.
+    /// </summary>
+    public int Version { get; set; }
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
