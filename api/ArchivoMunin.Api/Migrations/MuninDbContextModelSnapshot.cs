@@ -1066,6 +1066,139 @@ namespace ArchivoMunin.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.RectificationEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int>("RectificationRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("RectificationRequestId");
+
+                    b.ToTable("rectification_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_rectification_events_status", "`Status` IN ('Received','InReview','Accepted','Rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.RectificationRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AppliedPolicyRevisionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AppliedRevisionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AssetDeclarationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Contact")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("EconomicConceptId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EditorialNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("EvidenceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("varchar(2048)");
+
+                    b.Property<int?>("PartyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PolicyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<int?>("StatementId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppliedPolicyRevisionId")
+                        .IsUnique();
+
+                    b.HasIndex("AppliedRevisionId")
+                        .IsUnique();
+
+                    b.HasIndex("AssetDeclarationId");
+
+                    b.HasIndex("EconomicConceptId");
+
+                    b.HasIndex("PartyId");
+
+                    b.HasIndex("PersonId");
+
+                    b.HasIndex("PolicyId");
+
+                    b.HasIndex("StatementId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("rectification_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_rectification_requests_one_record", "(`StatementId` IS NOT NULL) + (`PolicyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) + (`AssetDeclarationId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) = 1");
+
+                            t.HasCheckConstraint("ck_rectification_requests_resolution", "(`Status` IN ('Received','InReview') AND `EditorialNote` IS NULL AND `AppliedRevisionId` IS NULL AND `AppliedPolicyRevisionId` IS NULL)\nOR (`Status` = 'Accepted' AND `EditorialNote` IS NOT NULL AND `Contact` IS NULL\n    AND (`AppliedRevisionId` IS NOT NULL) + (`AppliedPolicyRevisionId` IS NOT NULL) = 1)\nOR (`Status` = 'Rejected' AND `EditorialNote` IS NOT NULL AND `Contact` IS NULL\n    AND `AppliedRevisionId` IS NULL AND `AppliedPolicyRevisionId` IS NULL)");
+
+                            t.HasCheckConstraint("ck_rectification_requests_status", "`Status` IN ('Received','InReview','Accepted','Rejected')");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Revision", b =>
                 {
                     b.Property<int>("Id")
@@ -1697,6 +1830,81 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Source");
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.RectificationEvent", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.RectificationRequest", null)
+                        .WithMany("Events")
+                        .HasForeignKey("RectificationRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.RectificationRequest", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.PolicyRevision", "AppliedPolicyRevision")
+                        .WithOne("RectificationRequest")
+                        .HasForeignKey("ArchivoMunin.Api.Model.RectificationRequest", "AppliedPolicyRevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Revision", "AppliedRevision")
+                        .WithOne("RectificationRequest")
+                        .HasForeignKey("ArchivoMunin.Api.Model.RectificationRequest", "AppliedRevisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.AssetDeclaration", "AssetDeclaration")
+                        .WithMany()
+                        .HasForeignKey("AssetDeclarationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.EconomicConcept", "EconomicConcept")
+                        .WithMany()
+                        .HasForeignKey("EconomicConceptId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Party", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Policy", "Policy")
+                        .WithMany()
+                        .HasForeignKey("PolicyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ArchivoMunin.Api.Model.Statement", "Statement")
+                        .WithMany()
+                        .HasForeignKey("StatementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AppliedPolicyRevision");
+
+                    b.Navigation("AppliedRevision");
+
+                    b.Navigation("AssetDeclaration");
+
+                    b.Navigation("EconomicConcept");
+
+                    b.Navigation("Party");
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Policy");
+
+                    b.Navigation("Statement");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.Revision", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Account", "Account")
@@ -1813,6 +2021,21 @@ namespace ArchivoMunin.Api.Migrations
             modelBuilder.Entity("ArchivoMunin.Api.Model.Policy", b =>
                 {
                     b.Navigation("History");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.PolicyRevision", b =>
+                {
+                    b.Navigation("RectificationRequest");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.RectificationRequest", b =>
+                {
+                    b.Navigation("Events");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.Revision", b =>
+                {
+                    b.Navigation("RectificationRequest");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.Statement", b =>

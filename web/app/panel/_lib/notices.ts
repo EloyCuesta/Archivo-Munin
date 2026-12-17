@@ -1,4 +1,5 @@
 import {
+  rectificationFieldNames,
   conceptFieldNames,
   fieldOrder,
   limits,
@@ -663,5 +664,61 @@ export const assetDeclarationNotices: NoticeTexts = {
       { text: "Declaración publicada, pero aún no se ve en la web: la persona está en borrador." },
     ],
     ["retirado", { text: "Declaración retirada: no se ve en la web y se conserva aquí con su historial." }],
+  ]),
+};
+
+/**
+ * Los avisos de la página de una solicitud de rectificación (T21, D-43): pasarla a revisión,
+ * aceptarla enlazando la corrección o la retirada ya hechas, y rechazarla con una nota.
+ */
+export const rectificationNotices: NoticeTexts = {
+  errors: new Map<string, ErrorNotice>([
+    [
+      rectificationFieldNames.change,
+      {
+        text: "Elige la corrección o la retirada que responde a la solicitud. Si no hay ninguna, corrige o retira antes el dato desde su página, con su motivo.",
+        field: rectificationFieldNames.change,
+        rejected: true,
+        lead: "No se ha aceptado. Vuelve a intentarlo teniendo en cuenta esto:",
+      },
+    ],
+    [
+      rectificationFieldNames.acceptNote,
+      {
+        text: `Escribe la nota editorial: qué se ha cambiado, en un párrafo de hasta ${limits.note} caracteres y sin caracteres invisibles.`,
+        field: rectificationFieldNames.acceptNote,
+        rejected: true,
+        lead: "No se ha aceptado. Vuelve a intentarlo teniendo en cuenta esto:",
+      },
+    ],
+    [
+      rectificationFieldNames.rejectNote,
+      {
+        text: `Escribe la nota editorial: por qué el dato no cambia, en un párrafo de hasta ${limits.note} caracteres y sin caracteres invisibles.`,
+        field: rectificationFieldNames.rejectNote,
+        rejected: true,
+        lead: "No se ha rechazado. Vuelve a intentarlo teniendo en cuenta esto:",
+      },
+    ],
+    [
+      "conflicto",
+      {
+        text: "Alguien ha cambiado esta solicitud desde que abriste la página, o ya está resuelta. Mira cómo ha quedado.",
+        rejected: true,
+        lead: "No se ha guardado nada.",
+      },
+    ],
+    [
+      "api",
+      {
+        text: "La API no responde o ha devuelto un error, así que puede que el cambio se haya guardado o no. Mira el estado de la solicitud antes de volver a intentarlo.",
+      },
+    ],
+    ["datos", { text: "La API ha rechazado los datos. Vuelve a intentarlo.", rejected: true, lead: "No se ha guardado nada." }],
+  ]),
+  saved: new Map<string, SavedNotice>([
+    ["revision", { text: "Solicitud en revisión. Queda en el rastro con tu cuenta." }],
+    ["aceptada", { text: "Solicitud aceptada y enlazada al cambio del historial. El contacto se ha borrado." }],
+    ["rechazada", { text: "Solicitud rechazada con la nota editorial. El dato no cambia y el contacto se ha borrado." }],
   ]),
 };

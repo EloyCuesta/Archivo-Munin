@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { RectifyLink } from "@/app/_components/rectify-link";
 import { DateText, FixedText, Origin, Period, SourceLink } from "@/app/_components/source";
+import { formatDate } from "@/lib/format";
 import type { PublicAffiliation, PublicMembership, PublicPersonSummary, PublicStatement } from "@/lib/people";
 import type { PublicTopic } from "@/lib/topics";
 import styles from "./statement.module.css";
@@ -99,6 +101,7 @@ export function StatementItem({ statement, person }: { statement: PublicStatemen
           </div>
         )}
       </dl>
+      <RectifyLink kind="statement" refValue={statement.id} about={`de la cita del ${formatDate(statement.statedOn)}`} />
     </li>
   );
 }

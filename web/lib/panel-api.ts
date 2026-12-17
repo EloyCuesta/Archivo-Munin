@@ -27,6 +27,8 @@ export type PanelRevision = {
   reason: string | null;
   changes: Record<string, { before: unknown; after: unknown }>;
   createdAt: string;
+  /** La solicitud de rectificación aceptada a la que responde este cambio, si hay una (T21, D-43). */
+  rectificationRequestId: number | null;
 };
 
 /** La fuente de un partido o una persona, como la devuelve la API. */
@@ -253,7 +255,16 @@ export type PanelPolicy = {
   status: "draft" | "published" | "retired";
   version: number;
   valid: boolean;
-  history: { version: number; reason: string; summary: string; accountId: number; changedAt: string; status: string }[];
+  history: {
+    version: number;
+    reason: string;
+    summary: string;
+    accountId: number;
+    changedAt: string;
+    status: string;
+    /** La solicitud de rectificación aceptada a la que responde, si hay una (T21, D-43). */
+    rectificationRequestId: number | null;
+  }[];
 };
 
 export const listPanelPolicies = () => request<PanelPolicy[]>("/panel/policies");
@@ -383,3 +394,61 @@ export const publishPanelAssetDeclaration = (id: number, version: number) =>
 /** Retira la declaración con un motivo: deja de verse en la web y no tiene vuelta atrás. */
 export const retirePanelAssetDeclaration = (id: number, input: { reason: string; version: number }) =>
   request<PanelAssetDeclaration>(`/panel/asset-declarations/${id}/retire`, "POST", input);
+
+/** En qué punto está una solicitud de rectificación (T21, D-43). */
+export type RectificationStatus = "received" | "in-review" | "accepted" | "rejected";
+
+/** El dato de una solicitud, con el id de su registro en el panel y su estado. */
+export type PanelRectificationTarget = import("./rectifications").RectificationTarget & {
+  recordId: number;
+  status: PanelStatementStatus;
+};
+
+export type PanelRectificationSummary = {
+  id: number;
+  status: RectificationStatus;
+  target: PanelRectificationTarget;
+  receivedAt: string;
+  updatedAt: string;
+};
+
+/**
+ * Un cambio del historial que corrige o retira el dato: de `revisions` («revision») o, en una
+ * posición, de `policy_revisions` («policy-revision»).
+ */
+export type RectificationChange = {
+  source: "revision" | "policy-revision";
+  id: number;
+  action: "corrected" | "retired";
+  account: string;
+  reason: string | null;
+  createdAt: string;
+};
+
+/** Una solicitud en su página: lo enviado, el contacto mientras esté abierta, el rastro y los cambios que se pueden enlazar. */
+export type PanelRectification = PanelRectificationSummary & {
+  reason: string;
+  evidenceUrl: string | null;
+  /** Null si no lo dejó o si la solicitud ya está resuelta: se borra al resolverla. */
+  contact: string | null;
+  editorialNote: string | null;
+  appliedChange: RectificationChange | null;
+  events: { status: RectificationStatus; account: string | null; note: string | null; createdAt: string }[];
+  /** Solo mientras está abierta. */
+  candidates: RectificationChange[];
+  version: number;
+};
+
+export const listPanelRectifications = () => request<PanelRectificationSummary[]>("/panel/rectifications");
+export const getPanelRectification = (id: number) => request<PanelRectification>(`/panel/rectifications/${id}`);
+/** De recibida a en revisión. */
+export const reviewPanelRectification = (id: number, version: number) =>
+  request<PanelRectification>(`/panel/rectifications/${id}/review`, "POST", { version });
+/** Acepta enlazando la corrección o la retirada ya hecha con el flujo de siempre. */
+export const acceptPanelRectification = (
+  id: number,
+  input: { version: number; note: string; change: { source: string; id: number } | null },
+) => request<PanelRectification>(`/panel/rectifications/${id}/accept`, "POST", input);
+/** Rechaza con una nota: el dato no cambia. */
+export const rejectPanelRectification = (id: number, input: { version: number; note: string }) =>
+  request<PanelRectification>(`/panel/rectifications/${id}/reject`, "POST", input);

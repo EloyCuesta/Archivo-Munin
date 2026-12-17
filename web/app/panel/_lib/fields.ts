@@ -112,6 +112,16 @@ export const conceptApiFields: ReadonlyMap<string, string> = new Map([
 export const retireApiFields: ReadonlyMap<string, string> = new Map([["reason", revisionFieldNames.retireReason]]);
 
 /**
+ * Los campos de una solicitud de rectificación (T21, D-43): la nota de cada resolución, en su
+ * propio formulario, y el cambio que se enlaza al aceptarla.
+ */
+export const rectificationFieldNames = {
+  change: "cambio",
+  acceptNote: "nota-aceptacion",
+  rejectNote: "nota-rechazo",
+} as const;
+
+/**
  * Los campos en el orden en que aparecen en los formularios: el foco va al primero que tiene un
  * problema. Ningún formulario tiene a la vez los de un partido o una persona y los de una cita, así
  * que una sola lista sirve para todos. El aviso de la fuente entera («fuente») lleva el foco a la URL.
@@ -141,6 +151,9 @@ export const fieldOrder = [
   sourceFieldNames.reference,
   revisionFieldNames.reason,
   revisionFieldNames.retireReason,
+  rectificationFieldNames.change,
+  rectificationFieldNames.acceptNote,
+  rectificationFieldNames.rejectNote,
 ] as const;
 
 /** Los límites de la API (`api/ArchivoMunin.Api/Panel/`), repetidos en los campos HTML. */
@@ -163,6 +176,8 @@ export const limits = {
   conceptRole: 120,
   /** `Revisions.MaxReasonLength`. */
   reason: 500,
+  /** `RectificationsPanelEndpoints.MaxNoteLength`. */
+  note: 500,
 } as const;
 
 /** El formato de un enlace (`Public/Slugs.cs`), para el atributo `pattern`. */

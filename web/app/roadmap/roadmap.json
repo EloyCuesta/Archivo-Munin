@@ -169,8 +169,8 @@
         {
           "id": "T21",
           "title": "Habilitar solicitudes de rectificación",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-17"
         }
       ]
     },

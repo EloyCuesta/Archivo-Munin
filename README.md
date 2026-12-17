@@ -111,6 +111,10 @@ En [/temas](web/app/temas/page.tsx) se distinguen los programas de las evidencia
 
 Abre [/comparador](web/app/comparador/page.tsx) desde la portada o desde un tema. Elige dos partidos, tema y periodo electoral. La URL conserva los cuatro filtros. La web cruza las síntesis de programas publicadas por la API para la misma convocatoria y excluye las atribuciones personales. Si falta información, se mantiene el partido elegido con «Sin posición documentada». Consulta la [preparación de la muestra](docs/verificacion.md#comprobación-del-comparador).
 
+### Pedir una rectificación
+
+Cada cita, posición, importe y declaración de bienes, y cada ficha de persona o de partido, lleva el enlace «Solicitar rectificación». Abre un formulario que identifica el dato y pide qué está mal, una URL de evidencia (opcional) y un contacto (opcional). Nada de lo que se escribe se publica: el contacto solo lo ve el equipo en el panel y se borra al resolver la solicitud. El equipo la revisa en «Solicitudes de rectificación» y, si la acepta, corrige o retira el dato desde su página, como cualquier otra corrección, y la solicitud queda enlazada al historial (D-43 en [decisiones](docs/decisiones.md)).
+
 ### El panel
 
 El panel es la parte privada de la web, donde se preparan, revisan, publican, corrigen y retiran los datos: partidos, personas y citas. No se enlaza desde la web pública.

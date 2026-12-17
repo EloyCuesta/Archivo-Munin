@@ -154,7 +154,12 @@ function StatementStatusLine({ statement }: { statement: PanelStatement }) {
       return person.status === "published" ? (
         <p className={shell.lead}>
           Estado: publicada. Se ve en la web:{" "}
-          <Link href={`/politicos/${person.slug}`}>ver la ficha de {person.fullName}</Link>.
+          {/* Sin precarga: generaría la ficha antes de corregir o retirar la cita y podría guardarla
+              después de que la acción invalide la caché (D-42). */}
+          <Link href={`/politicos/${person.slug}`} prefetch={false}>
+            ver la ficha de {person.fullName}
+          </Link>
+          .
         </p>
       ) : (
         <p className={shell.lead}>

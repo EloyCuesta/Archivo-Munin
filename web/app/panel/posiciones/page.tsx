@@ -98,7 +98,10 @@ export default async function Panel({ searchParams }: PageProps<"/panel/posicion
               </form>
             )}
             <details><summary>Historial de cambios</summary><ol>{history.map((h) =>
-              <li key={h.version}>{formatDateTime(h.changedAt)} · Cuenta {h.accountId} · {h.reason}<p>{h.summary}</p></li>)}</ol></details>
+              <li key={h.version}>{formatDateTime(h.changedAt)} · Cuenta {h.accountId} · {h.reason}<p>{h.summary}</p>
+                {h.rectificationRequestId !== null && (
+                  <p>Responde a la <Link href={`/panel/rectificaciones/${h.rectificationRequestId}`}>solicitud de rectificación n.º {h.rectificationRequestId}</Link>.</p>
+                )}</li>)}</ol></details>
           </li>
         ))}
       </ul>

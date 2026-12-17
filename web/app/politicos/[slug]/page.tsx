@@ -4,6 +4,7 @@ import { VotingList } from "@/app/votaciones/voting-list";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NameOrigin, Origin, Period } from "@/app/_components/source";
+import { RectifyLink } from "@/app/_components/rectify-link";
 import { MembershipName, StatementItem, StatementList } from "@/app/_components/statement";
 import shell from "@/app/_components/public-page.module.css";
 import Link from "next/link";
@@ -83,6 +84,7 @@ export default async function PersonPage({ params }: PageProps<"/politicos/[slug
         <p className={`${shell.lead} ${shell.small}`}>
           <NameOrigin label="Fuente del nombre" source={person.source} reference={person.reference} />
         </p>
+        <RectifyLink kind="person" refValue={person.slug} about={`de la ficha de ${person.fullName}`} />
         {person.isDemo && (
           <p className={shell.notice} role="note">
             Ficha de demostración: la persona y todos sus datos (cargos, grupos, partidos, citas y fuentes) son ficticios.

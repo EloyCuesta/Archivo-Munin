@@ -1,4 +1,5 @@
 import shell from "@/app/_components/public-page.module.css";
+import { RectifyLink } from "@/app/_components/rectify-link";
 import { FixedText, Origin, Period } from "@/app/_components/source";
 import {
   formatAmount,
@@ -99,6 +100,7 @@ export function ConceptItem({ concept }: { concept: PublicEconomicConcept }) {
       <div className={shell.small}>
         <Origin source={concept.source} reference={concept.reference} />
       </div>
+      <RectifyLink kind="economic-concept" refValue={concept.id} about={`del importe «${concept.name}»`} />
     </li>
   );
 }

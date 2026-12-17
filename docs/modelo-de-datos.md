@@ -231,6 +231,8 @@ Cada cambio que el panel guarda en una cita, una persona, un partido (D-25), un 
 - `ck_revisions_one_record`: exactamente uno de `StatementId`, `PersonId`, `PartyId`, `EconomicConceptId` y `AssetDeclarationId`.
 - `ck_revisions_reason`: `Action NOT IN ('Corrected', 'Retired') OR Reason IS NOT NULL`.
 
+Una corrección o una retirada puede responder a una solicitud de rectificación: la enlaza `rectification_requests.AppliedRevisionId` (T21).
+
 `cargar-demo` borra las entradas de los registros de la demo al volver a cargarlos.
 
 ### `import_runs` — ejecuciones de `importar-diputados`
@@ -366,6 +368,42 @@ Cada línea declarada, con su apartado, su alcance y su valor si consta (T19, D-
 
 **Columnas que serían públicas.** De la declaración: `DeclaredOn`, `Reason`, `Reference` y la fuente (URL, título y fechas), además de la persona publicada. De cada partida: `Position`, `Category`, `OwnershipRight`, `SharePercent`, `ValueStatus`, `Value`, `Currency` y `Reference`. Ninguna tabla tiene direcciones, situación, referencias catastrales, matrículas, marcas o modelos, números de cuenta, entidades ni identificadores personales, y no hay campo descriptivo libre donde escribirlos. Si la revisión interna los necesita, quedan fuera de este esquema (D-41). `Reference` solo localiza la línea en el documento. Aún no hay rutas públicas: las abre T20.
 
+### `rectification_requests` — solicitudes de rectificación
+Cada petición de corregir o retirar un dato publicado que llega desde la web (T21, D-43). No es un dato publicable: ninguna ruta pública devuelve sus columnas.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria. Es el «n.º» de la solicitud en el panel |
+| `StatementId`, `PolicyId`, `EconomicConceptId`, `AssetDeclarationId`, `PersonId`, `PartyId` | int, nulo | El dato al que se refiere: uno y solo uno. Foráneas, `RESTRICT` |
+| `Reason` | varchar(2000) | Qué está mal y por qué, tal como llegó. Privado |
+| `EvidenceUrl` | varchar(2048), nulo | La URL `http` o `https` que aporta quien la envía. Privada |
+| `Contact` | varchar(200), nulo | Correo o teléfono opcional. Privado y borrado al resolver la solicitud |
+| `Status` | varchar(12) | `Received` (recibida), `InReview` (en revisión), `Accepted` (aceptada) o `Rejected` (rechazada) |
+| `EditorialNote` | varchar(500), nulo | La nota del equipo al resolverla |
+| `AppliedRevisionId` | int, nulo | La corrección o retirada de `revisions` que responde a la solicitud. Foránea, `RESTRICT`, única |
+| `AppliedPolicyRevisionId` | int, nulo | Lo mismo en una posición, de `policy_revisions`. Foránea, `RESTRICT`, única |
+| `Version` | int | Control de concurrencia: sube con cada paso |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Recepción y último paso |
+
+Índices: cada foránea, `Status` y los dos únicos de los cambios aplicados (un cambio responde como mucho a una solicitud). Restricciones:
+- `ck_rectification_requests_one_record`: exactamente uno de los seis datos.
+- `ck_rectification_requests_status`: solo los cuatro estados.
+- `ck_rectification_requests_resolution`: abierta, sin nota ni cambio aplicado; aceptada, con nota, sin contacto y con un cambio aplicado y solo uno; rechazada, con nota, sin contacto y sin cambio aplicado.
+
+`cargar-demo` borra las solicitudes sobre datos de la demo, con su rastro.
+
+### `rectification_events` — rastro de cada solicitud
+Un paso de una solicitud: la recepción, el paso a revisión y la resolución (T21, D-43). Solo se ve en el panel.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria. Ordena el rastro |
+| `RectificationRequestId` | int | Foránea a `rectification_requests`, `RESTRICT` |
+| `Status` | varchar(12) | El estado al que pasa, como en la solicitud (`ck_rectification_events_status`) |
+| `AccountId` | int, nulo | La cuenta que dio el paso. Nulo en la recepción, que llega desde la web. Foránea, `RESTRICT` |
+| `Note` | varchar(500), nulo | La nota editorial de la resolución |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | Cuándo. Una entrada no se modifica |
+
 ## Relaciones
 ```
 people, parties >── 0..1 sources              (la fuente del nombre)
@@ -388,6 +426,9 @@ economic_concepts >── 0..1 positions                (lo declarado o pagado: 
 economic_concepts >── 1 sources
 people 1 ──< asset_declarations >── 1 sources   (una por persona y fecha)
 asset_declarations 1 ──< asset_declaration_items
+statements, policies, economic_concepts, asset_declarations, people, parties 1 ──< rectification_requests
+rectification_requests >── 0..1 revisions, 0..1 policy_revisions   (el cambio que la responde)
+rectification_requests 1 ──< rectification_events >── 0..1 accounts
 ```
 
 ## Reglas del esquema
@@ -407,7 +448,6 @@ asset_declarations 1 ──< asset_declaration_items
 | T14 y T15 | Programas y posiciones por tema, sobre el catálogo de `topics` |
 | T18 | Retribuciones y dietas del Congreso sobre `economic_concepts` (T17 añadió estado, versión e historial) |
 | T20 | Declaraciones de bienes oficiales del Congreso sobre `asset_declarations` (T19 creó el modelo), con su lectura pública |
-| T21 | Rectificaciones |
 
 ## Votaciones de la XV (T13)
 

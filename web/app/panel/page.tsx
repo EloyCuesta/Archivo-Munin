@@ -87,6 +87,15 @@ function PanelBody({ check }: { check: SessionCheck }) {
                   Crear, publicar, corregir y retirar citas, con su fuente y el historial de cada cambio.
                 </span>
               </li>
+              <li>
+                <span className={shell.recordTitle}>
+                  <Link href="/panel/rectificaciones">Solicitudes de rectificación</Link>
+                </span>
+                <span className={shell.recordLine}>
+                  Revisar lo que llega desde la web, aceptarlo enlazando la corrección o la retirada del dato, o
+                  rechazarlo con una nota.
+                </span>
+              </li>
             </ul>
           </nav>
           <LogOutButton />

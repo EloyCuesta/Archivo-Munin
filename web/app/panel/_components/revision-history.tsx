@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import shell from "@/app/_components/public-page.module.css";
 import { DateText } from "@/app/_components/source";
@@ -190,6 +191,15 @@ export function RevisionHistory({
                 {revision.reason && (
                   <p className={styles.revisionReason}>
                     <span className={styles.revisionLabel}>Motivo:</span> {revision.reason}
+                  </p>
+                )}
+                {revision.rectificationRequestId !== null && (
+                  <p className={styles.revisionMeta}>
+                    Responde a la{" "}
+                    <Link href={`/panel/rectificaciones/${revision.rectificationRequestId}`}>
+                      solicitud de rectificación n.º {revision.rectificationRequestId}
+                    </Link>
+                    .
                   </p>
                 )}
                 <dl className={styles.changes}>

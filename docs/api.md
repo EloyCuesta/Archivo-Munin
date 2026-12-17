@@ -9,7 +9,7 @@ El contrato de la API: rutas, cuerpos, errores y códigos. La implementación es
 - **Nulos.** Un dato que falta llega como `null`, nunca como cadena vacía ni como 0 (`docs/fuentes-y-evidencias.md`).
 - **Solo lo publicado.** Las rutas públicas no devuelven borradores, datos retirados ni campos internos. Una persona o un partido en borrador no existen para ellas, y tampoco lo que depende de ellos: las citas de esa persona o su pertenencia a ese partido (D-24).
 - **Demo.** Cada objeto con datos lleva `isDemo`; la web lo usa para avisar de que es ficticio.
-- **Sesión.** Las rutas públicas (`/health`, `/people`, `/parties`, `/topics` y `/statements`) se leen sin sesión. Las demás exigen la de una cuenta del panel, también las que aún no existen: la API está cerrada por defecto (D-23). Ver «Autenticación».
+- **Sesión.** Las rutas públicas (`/health`, `/people`, `/parties`, `/topics` y `/statements`) se leen sin sesión. Sin sesión solo escriben `POST /auth/login` y `POST /rectifications` (D-43). Las demás exigen la de una cuenta del panel, también las que aún no existen: la API está cerrada por defecto (D-23). Ver «Autenticación».
 
 ## Autenticación
 - **Entrar.** `POST /auth/login` con el usuario y la contraseña devuelve un token. Se crea una cuenta con `crear-cuenta` (`api/AGENTS.md`).
@@ -31,12 +31,13 @@ Siguen el estándar Problem Details (RFC 9457) con `Content-Type: application/pr
 
 | Código | Cuándo |
 | --- | --- |
-| 400 | Una búsqueda con un filtro mal escrito (`GET /statements`): el `detail` dice cuál y cómo escribirlo. Un formulario del panel con datos que no valen: el problema de cada campo va en `errors` (ver «Panel») |
+| 400 | Una búsqueda con un filtro mal escrito (`GET /statements`): el `detail` dice cuál y cómo escribirlo. Un formulario del panel, o una solicitud de rectificación, con datos que no valen: el problema de cada campo va en `errors` (ver «Panel») |
 | 401 | Falta la sesión o no vale (ver «Autenticación»), o `POST /auth/login` no ha podido abrirla. Sin sesión, también una ruta o un método que no existen: la API no dice qué existe a quien no ha entrado |
 | 404 | El recurso no existe o el identificador no tiene un formato válido |
 | 405 | Con sesión, un método que la ruta no admite |
 | 409 | Un guardado, una publicación o una retirada del panel sobre un registro que otra petición ha cambiado desde que el formulario lo leyó o mientras tanto, o un cambio en una cita retirada (ver «Panel») |
-| 413 | `POST /auth/login` con un cuerpo de más de 4 KB, o una ruta del panel con uno de más de 64 KB |
+| 413 | `POST /auth/login` con un cuerpo de más de 4 KB, `POST /rectifications` con uno de más de 8 KB, o una ruta del panel con uno de más de 64 KB |
+| 429 | Más de 20 solicitudes de rectificación en una hora desde la misma dirección (ver `POST /rectifications`) |
 | 503 | `/health` no llega a la base de datos |
 
 ## Rutas
@@ -459,6 +460,64 @@ En el ejemplo, `statement` está recortado: llega completo, como en `statements[
 | 200 | La búsqueda es válida, coincida algo o no. Un `slug` que no existe, o con un formato imposible, da `total` 0 |
 | 400 | `from` o `to` no son una fecha `AAAA-MM-DD`, `from` es posterior a `to`, `q` pasa de 200 caracteres o no le queda ninguna palabra que buscar. El `detail` nombra el parámetro (`«from» no es una fecha válida…`) |
 
+### `GET /rectifications/target`
+Sin sesión. Identifica el dato publicado sobre el que se quiere pedir una rectificación (T21, D-43), con `kind` y `ref`:
+
+| `kind` | `ref` |
+| --- | --- |
+| `statement` | El número de la cita |
+| `policy` | El número de la posición |
+| `economic-concept` | El número del concepto económico (un importe o un baremo) |
+| `asset-declaration` | El número de la declaración de bienes |
+| `person` | El enlace de la persona |
+| `party` | El enlace del partido |
+
+```json
+{
+  "kind": "statement",
+  "ref": "3",
+  "subject": { "kind": "person", "slug": "persona-demo", "name": "Persona Demo (ficticia)" },
+  "date": "2026-01-15",
+  "name": null,
+  "excerpt": "Cita de ejemplo (demo): …",
+  "isDemo": true
+}
+```
+
+`subject` es la persona, el partido o la institución de la que es el dato (`kind`: `person`, `party` o `institution`). `date` es la fecha del dato (la de la cita, el inicio de la posición, la vigencia del concepto o la fecha de la declaración), `name` su nombre si lo tiene (el tema de una posición, el concepto) y `excerpt`, el texto recortado a 280 caracteres. El dato tiene que verse en la web, con el mismo criterio que sus rutas públicas.
+
+| Código | Cuándo |
+| --- | --- |
+| 200 | El dato se ve en la web |
+| 400 | Falta `kind` o `ref`, o `kind` no es ninguno de la tabla |
+| 404 | «Ese dato no existe o no está publicado.»: no existe, está en borrador o retirado, o depende de una persona o un partido en borrador |
+
+### `POST /rectifications`
+Sin sesión. Recibe una solicitud de rectificación de un dato publicado (T21, D-43). Es la única escritura sin sesión, además de entrar al panel.
+
+```json
+{
+  "kind": "statement",
+  "ref": "3",
+  "reason": "La fuente dice «vivienda pública», no «vivienda».",
+  "evidenceUrl": "https://example.org/diario#pagina-7",
+  "contact": "persona@example.org",
+  "website": ""
+}
+```
+
+`kind` y `ref`, como en `GET /rectifications/target`. `reason` es obligatorio, hasta 2000 caracteres. `evidenceUrl` es opcional: una URL `http` o `https`, hasta 2048. `contact` es opcional, hasta 200: solo lo ve el panel y se borra al resolver la solicitud. `website` es un campo trampa que el formulario de la web oculta: debe llegar vacío o no llegar.
+
+| Código | Cuándo |
+| --- | --- |
+| 202 | `{"status":"received"}`, sin nada de lo enviado. También si `website` llega relleno, pero entonces no se guarda nada |
+| 400 | Por campo, en `errors`: `target` (`kind` o `ref` que no valen), `reason` (falta o es demasiado largo), `evidenceUrl` (no es una URL `http` o `https` válida) o `contact` (demasiado largo) |
+| 404 | El dato no se ve en la web, como en `GET /rectifications/target` |
+| 413 | El cuerpo pasa de 8 KB |
+| 429 | «Demasiadas solicitudes»: más de 20 en una hora desde la misma dirección. `Retry-After` da los segundos que faltan. El límite se guarda en memoria y vuelve a cero al reiniciar la API |
+
+Ninguna ruta pública devuelve el motivo, la evidencia ni el contacto de una solicitud, y el registro de la API solo anota su número y el dato.
+
 ### `POST /auth/login`
 Abre una sesión. Es la única ruta que escribe sin sesión. El nombre no distingue mayúsculas ni espacios a los lados.
 
@@ -656,6 +715,23 @@ Las rutas de `/panel/asset-declarations` (T20, D-42) exigen sesión. Las declara
 
 En el historial, `changes` de una declaración lleva solo `status`.
 
+### Panel: solicitudes de rectificación
+Las rutas de `/panel/rectifications` (T21, D-43) exigen sesión, con cuerpos de hasta 64 KB. Una solicitud está `received` o `in-review` mientras sigue abierta y queda `accepted` o `rejected` al resolverse. `version` es el control de concurrencia: sube con cada paso.
+
+| Ruta | Respuesta |
+| --- | --- |
+| `GET /panel/rectifications` | Todas, primero las abiertas y después por número: `id`, `status`, `target`, `receivedAt` y `updatedAt`. Sin el motivo ni el contacto |
+| `GET /panel/rectifications/{id}` | Una, con `reason`, `evidenceUrl`, `contact` (`null` si no lo dejó o tras resolverla), `editorialNote`, `appliedChange`, `events`, `candidates`, `version`, `receivedAt` y `updatedAt`. 404 si no existe |
+| `POST /panel/rectifications/{id}/review` | Con `{ "version": 0 }`. Pasa una recibida a revisión: 200. Sobre una que ya está en revisión no cambia nada |
+| `POST /panel/rectifications/{id}/accept` | Con `{ "version": 1, "note": "…", "change": { "source": "revision", "id": 12 } }`. Acepta: 200. Borra el contacto |
+| `POST /panel/rectifications/{id}/reject` | Con `{ "version": 1, "note": "…" }`. Rechaza: 200. El dato no cambia. Borra el contacto |
+
+Las tres escrituras devuelven la solicitud como `GET /panel/rectifications/{id}`. Responden 400 (`version`) sin versión, 409 si no es la actual o si la solicitud ya está resuelta, y 400 por campo: `note` (falta o pasa de 500 caracteres) y `change`.
+
+`target` es el dato, como en la ruta pública, con `recordId` (su número en el panel) y `status` (`draft`, `published` o `retired`), aunque ya no se vea en la web. `events` es el rastro, del más antiguo al más reciente: `status`, `account` (`null` en la recepción, que llega desde la web), `note` y `createdAt`.
+
+Aceptar no cambia el dato. Antes se corrige o se retira desde su ruta del panel, con su motivo. `candidates` son los cambios que pueden responder a la solicitud: de `revisions` (`source` `revision`), las correcciones y retiradas del mismo dato; de una posición, las ediciones y retiradas de `policy_revisions` (`source` `policy-revision`). Han de ser posteriores a la recepción y no responder ya a otra solicitud. Cada uno lleva `id`, `action` (`corrected` o `retired`), `account`, `reason` y `createdAt`. Al aceptar, `change` tiene que ser uno de ellos; si no, 400 (`change`). `appliedChange` es el elegido, con los mismos campos.
+
 ### Panel: historial de cambios
 Cada alta, guardado con cambios, publicación, corrección y retirada de una cita, una persona, un partido, un concepto económico o una declaración de bienes deja una entrada en `revisions`, en el mismo guardado que el cambio (D-25). Llegan de la más reciente a la más antigua:
 
@@ -666,7 +742,8 @@ Cada alta, guardado con cambios, publicación, corrección y retirada de una cit
   "account": "editora",
   "reason": "La fuente dice «vivienda pública».",
   "changes": { "text": { "before": "…", "after": "…" } },
-  "createdAt": "2026-12-04T17:48:36.123456Z"
+  "createdAt": "2026-12-04T17:48:36.123456Z",
+  "rectificationRequestId": 3
 }
 ```
 
@@ -674,6 +751,7 @@ Cada alta, guardado con cambios, publicación, corrección y retirada de una cit
 | --- | --- |
 | `action` | `created` (alta), `edited` (cambio en un borrador), `published`, `corrected` (cambio en algo publicado) o `retired` |
 | `account` | El nombre de la cuenta del panel que hizo el cambio |
+| `rectificationRequestId` | La solicitud de rectificación a la que responde el cambio, si se aceptó con él, o `null` (T21) |
 | `reason` | El motivo: siempre en `corrected` y `retired`. En un alta o un cambio en un borrador, el que se haya dado, o `null`; al publicar, `null` |
 | `changes` | Cada campo que cambió, con su valor antes (`before`) y después (`after`); en un alta, `before` es `null`. De una cita: `person` (`id` y `fullName`), `text`, `statedOn`, `source` (`url`, `title`, `publisher`, `publishedOn` y `accessedOn`), `reference` y `status`. De una persona: `fullName`, `slug`, `source`, `reference` y `status`. De un partido: `name`, `shortName`, `slug`, `source`, `reference` y `status`. Llegan en cualquier orden: MySQL guarda las claves ordenadas por longitud, y el panel las ordena como el formulario |
 
@@ -688,6 +766,8 @@ La búsqueda (`web/lib/statements.ts`) no se guarda en caché: cada combinación
 
 El panel (`web/lib/session.ts`) guarda el token en la cookie `munin_sesion` y llama a las rutas de `/auth` sin caché, con el token en `Authorization: Bearer` (D-23). Un 401 de `GET /auth/session` se muestra como sesión caducada o cerrada; cualquier otro error, como API que no responde.
 
+`web/lib/rectifications.ts` pide `GET /rectifications/target` y envía `POST /rectifications` sin caché y desde el servidor, también sin JavaScript: el navegador nunca llama a la API. Devuelve el dato o `not-found`, y el envío, `received`, `invalid` con las claves de `errors`, `not-found`, `too-large` (413), `too-many` (429) o `unavailable`. Todas las peticiones llegan a la API desde la web, así que el límite de 429 cuenta los envíos de toda la web (D-43).
+
 Las rutas de `/panel` se llaman con `web/lib/panel-api.ts`, igual: sin caché y con el token. Devuelve el resultado o el motivo: `invalid` con las claves de `errors`, `not-found`, `conflict` (409), `unauthorized` (sin sesión o un 401) o `unavailable` (la API no responde o da otro error). Los formularios traducen cada clave al campo y al aviso que la explica. Envían el `updatedAt` que leyó la página y, en «Guardar y publicar», publican con el que devuelve el guardado (D-25).
 
 ### GET /votings
@@ -699,4 +779,4 @@ Lista de puntos de la XV por fecha descendente con slug, file, proposal, referen
 - GET /policies devuelve las síntesis publicadas con evidencia vigente. Incluye tema, titular, slug, fechas, tipo (programme, statement o vote), resumen y enlace original. Para las personas muestra la cita o el resultado y el enlace a la votación.
 - GET /panel/policies devuelve también borradores, retiradas, versión, vigencia e historial. Todas las rutas de panel requieren sesión.
 - POST /panel/policies crea un borrador (201). Envía topic, startsOn, endsOn y summary junto con statementId, voteId o el conjunto partyId, programme (campos de fuente), electionOn y reference. Solo una opción, con fecha dentro del intervalo.
-- POST /panel/policies/{id} recibe version y action. Para publish exige borrador válido. Para edit exige summary y reason y devuelve a borrador. Para retire exige reason. Las versiones antiguas o retiradas devuelven 409, una evidencia inválida 400, una posición inexistente 404. Ambas escrituras devuelven id y version.
+- POST /panel/policies/{id} recibe version y action. Para publish exige borrador válido. Para edit exige summary y reason y devuelve a borrador. Cada entrada del historial lleva rectificationRequestId, la solicitud de rectificación que responde, o null (T21). Para retire exige reason. Las versiones antiguas o retiradas devuelven 409, una evidencia inválida 400, una posición inexistente 404. Ambas escrituras devuelven id y version.

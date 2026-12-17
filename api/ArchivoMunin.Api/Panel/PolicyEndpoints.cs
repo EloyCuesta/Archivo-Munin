@@ -21,17 +21,17 @@ internal static class PolicyEndpoints
         var panel = app.MapGroup("/panel/policies").WithMetadata(new RequestSizeLimitAttribute(DirectoryEditing.MaxBodyBytes));
         panel.MapGet("", async (MuninDbContext db, CancellationToken ct) =>
         {
-            var rows = await Query(db).Include(x => x.History).AsNoTracking().ToListAsync(ct);
+            var rows = await Query(db).Include(x => x.History).ThenInclude(r => r.RectificationRequest).AsNoTracking().ToListAsync(ct);
             return rows.Select(p => new { policy = Describe(p), p.Version, status = DirectoryEditing.StatusName(p.Status),
                 valid = Eligible(p), history = p.History.OrderByDescending(r => r.Version).Select(r =>
                     new { r.Version, r.Reason, r.Summary, r.AccountId, status = DirectoryEditing.StatusName(r.Status),
-                        changedAt = SessionAuthentication.AsUtc(r.ChangedAt) }) });
+                        changedAt = SessionAuthentication.AsUtc(r.ChangedAt), rectificationRequestId = r.RectificationRequest?.Id }) });
         });
         panel.MapPost("", Create);
         panel.MapPost("/{id:int}", Update);
     }
 
-    private static IQueryable<Policy> Query(MuninDbContext db) => db.Policies
+    internal static IQueryable<Policy> Query(MuninDbContext db) => db.Policies
         .Include(p => p.Topic).Include(p => p.Party).Include(p => p.Programme)
         .Include(p => p.Statement!).ThenInclude(s => s.Person)
         .Include(p => p.Statement!).ThenInclude(s => s.Source)
@@ -40,7 +40,7 @@ internal static class PolicyEndpoints
         .OrderByDescending(p => p.StartsOn).ThenBy(p => p.Id);
 
     // La atribución nunca la decide el cliente. Si se corrige la cita, se exige una revisión nueva.
-    private static bool Eligible(Policy p)
+    internal static bool Eligible(Policy p)
     {
         var date = p.ElectionOn ?? p.Statement?.StatedOn ?? p.Vote?.Voting.VotedOn;
         if (date is null || date < p.StartsOn || date > p.EndsOn)

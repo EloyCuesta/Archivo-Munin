@@ -38,6 +38,8 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<EconomicConcept> EconomicConcepts => Set<EconomicConcept>();
     public DbSet<AssetDeclaration> AssetDeclarations => Set<AssetDeclaration>();
     public DbSet<AssetDeclarationItem> AssetDeclarationItems => Set<AssetDeclarationItem>();
+    public DbSet<RectificationRequest> RectificationRequests => Set<RectificationRequest>();
+    public DbSet<RectificationEvent> RectificationEvents => Set<RectificationEvent>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -624,6 +626,66 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
                 .WithMany(d => d.Items)
                 .HasForeignKey(i => i.AssetDeclarationId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Solicitudes de rectificación (T21, D-43): privadas, con su rastro.
+        modelBuilder.Entity<RectificationRequest>(request =>
+        {
+            request.ToTable("rectification_requests", table =>
+            {
+                // Cada solicitud es de un solo dato, como una entrada del historial.
+                table.HasCheckConstraint("ck_rectification_requests_one_record",
+                    "(`StatementId` IS NOT NULL) + (`PolicyId` IS NOT NULL) + (`EconomicConceptId` IS NOT NULL) + (`AssetDeclarationId` IS NOT NULL) + (`PersonId` IS NOT NULL) + (`PartyId` IS NOT NULL) = 1");
+                table.HasCheckConstraint("ck_rectification_requests_status",
+                    "`Status` IN ('Received','InReview','Accepted','Rejected')");
+
+                // Abierta: sin nota ni cambio. Aceptada: con nota y un solo cambio aplicado.
+                // Rechazada: con nota y sin cambio. Resuelta, sin contacto (D-43).
+                table.HasCheckConstraint("ck_rectification_requests_resolution", """
+                    (`Status` IN ('Received','InReview') AND `EditorialNote` IS NULL AND `AppliedRevisionId` IS NULL AND `AppliedPolicyRevisionId` IS NULL)
+                    OR (`Status` = 'Accepted' AND `EditorialNote` IS NOT NULL AND `Contact` IS NULL
+                        AND (`AppliedRevisionId` IS NOT NULL) + (`AppliedPolicyRevisionId` IS NOT NULL) = 1)
+                    OR (`Status` = 'Rejected' AND `EditorialNote` IS NOT NULL AND `Contact` IS NULL
+                        AND `AppliedRevisionId` IS NULL AND `AppliedPolicyRevisionId` IS NULL)
+                    """);
+            });
+            request.Property(r => r.Reason).HasMaxLength(2000);
+            request.Property(r => r.EvidenceUrl).HasMaxLength(2048);
+            request.Property(r => r.Contact).HasMaxLength(200);
+            request.Property(r => r.Status).HasConversion<string>().HasMaxLength(12);
+            request.Property(r => r.EditorialNote).HasMaxLength(500);
+            request.Property(r => r.Version).IsConcurrencyToken();
+
+            // Un cambio del historial responde, como mucho, a una solicitud.
+            request.HasIndex(r => r.AppliedRevisionId).IsUnique();
+            request.HasIndex(r => r.AppliedPolicyRevisionId).IsUnique();
+            request.HasIndex(r => r.Status);
+
+            request.HasOne(r => r.Statement).WithMany().HasForeignKey(r => r.StatementId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.Policy).WithMany().HasForeignKey(r => r.PolicyId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.EconomicConcept).WithMany().HasForeignKey(r => r.EconomicConceptId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.AssetDeclaration).WithMany().HasForeignKey(r => r.AssetDeclarationId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.Person).WithMany().HasForeignKey(r => r.PersonId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.Party).WithMany().HasForeignKey(r => r.PartyId).OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.AppliedRevision)
+                .WithOne(r => r.RectificationRequest)
+                .HasForeignKey<RectificationRequest>(r => r.AppliedRevisionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            request.HasOne(r => r.AppliedPolicyRevision)
+                .WithOne(r => r.RectificationRequest)
+                .HasForeignKey<RectificationRequest>(r => r.AppliedPolicyRevisionId)
+                .OnDelete(DeleteBehavior.Restrict);
+            request.HasMany(r => r.Events).WithOne().HasForeignKey(e => e.RectificationRequestId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RectificationEvent>(step =>
+        {
+            step.ToTable("rectification_events", table =>
+                table.HasCheckConstraint("ck_rectification_events_status",
+                    "`Status` IN ('Received','InReview','Accepted','Rejected')"));
+            step.Property(e => e.Status).HasConversion<string>().HasMaxLength(12);
+            step.Property(e => e.Note).HasMaxLength(500);
+            step.HasOne(e => e.Account).WithMany().HasForeignKey(e => e.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 

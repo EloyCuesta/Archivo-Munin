@@ -10,8 +10,10 @@ namespace ArchivoMunin.Api.Panel;
 
 /// <summary>
 /// Un cambio del historial tal como lo ve el panel. <c>action</c> es «created», «edited»,
-/// «published», «corrected» o «retired»; <c>account</c>, el nombre de la cuenta que lo hizo; y
-/// <c>changes</c>, cada campo que cambió con su valor antes y después.
+/// «published», «corrected» o «retired»; <c>account</c>, el nombre de la cuenta que lo hizo;
+/// <c>changes</c>, cada campo que cambió con su valor antes y después; y
+/// <c>rectificationRequestId</c>, la solicitud de rectificación aceptada a la que responde, si
+/// hay una (T21, D-43).
 /// </summary>
 public sealed record PanelRevision(
     int Id,
@@ -19,7 +21,8 @@ public sealed record PanelRevision(
     string Account,
     string? Reason,
     JsonElement Changes,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    int? RectificationRequestId);
 
 /// <summary>
 /// El historial de cambios del panel (D-25): cada alta, guardado con cambios, publicación,
@@ -169,11 +172,20 @@ internal static class Revisions
         var rows = await revisions
             .AsNoTracking()
             .OrderByDescending(r => r.Id)
-            .Select(r => new { r.Id, r.Action, r.Account.Username, r.Reason, r.Changes, r.CreatedAt })
+            .Select(r => new
+            {
+                r.Id,
+                r.Action,
+                r.Account.Username,
+                r.Reason,
+                r.Changes,
+                r.CreatedAt,
+                RequestId = r.RectificationRequest == null ? (int?)null : r.RectificationRequest.Id,
+            })
             .ToListAsync(cancellationToken);
         return rows
             .Select(r => new PanelRevision(
-                r.Id, ActionName(r.Action), r.Username, r.Reason, Parse(r.Changes), SessionAuthentication.AsUtc(r.CreatedAt)))
+                r.Id, ActionName(r.Action), r.Username, r.Reason, Parse(r.Changes), SessionAuthentication.AsUtc(r.CreatedAt), r.RequestId))
             .ToList();
     }
 

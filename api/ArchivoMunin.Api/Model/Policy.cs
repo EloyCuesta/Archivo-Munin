@@ -34,4 +34,7 @@ public sealed class PolicyRevision
     public required string Reason { get; set; }
     public StatementStatus Status { get; set; }
     public DateTime ChangedAt { get; set; }
+
+    /// <summary>La solicitud de rectificación a la que responde, si una se aceptó enlazándola (T21, D-43).</summary>
+    public RectificationRequest? RectificationRequest { get; set; }
 }

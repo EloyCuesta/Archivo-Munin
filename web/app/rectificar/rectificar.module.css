@@ -1,0 +1,109 @@
+/* El formulario público de rectificación (T21). Solo tokens de tokens.css (docs/diseno.md). */
+
+/* El dato afectado, citado como en su ficha. */
+.target {
+  margin-bottom: var(--space-5);
+}
+
+.target p {
+  margin: 0 0 var(--space-2);
+}
+
+.excerpt {
+  margin: 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--color-progress);
+}
+
+.form {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--width-form);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.form h2 {
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field label {
+  font-weight: var(--weight-semibold);
+}
+
+/* El borde distingue el campo del fondo: necesita 3:1 de contraste (docs/diseno.md). */
+.field input,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+
+/* El aviso de un envío rechazado, sobre el formulario. */
+.status {
+  margin: 0 0 var(--space-4);
+}
+
+.status p,
+.status ul {
+  margin: 0;
+}
+
+.status p + ul {
+  margin-top: var(--space-2);
+}
+
+/* La confirmación: el texto lo dice, el color acompaña. */
+.received {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.received p {
+  margin: 0;
+}
+
+.received p + p {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}

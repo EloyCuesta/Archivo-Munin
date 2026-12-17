@@ -101,7 +101,10 @@ export default async function PanelAssetDeclarationPage({ params, searchParams }
           )}
           . Compara cada partida con el documento oficial antes de publicarla: la referencia dice dónde está.
         </p>
-        <AssetDeclarationItem declaration={{ ...declaration, source: { ...declaration.source, lastUpdatedOn: null } }} />
+        <AssetDeclarationItem
+          declaration={{ ...declaration, source: { ...declaration.source, lastUpdatedOn: null } }}
+          rectify={false}
+        />
       </section>
 
       {declaration.status === "draft" && <PublishSection declaration={declaration} notices={notices} />}

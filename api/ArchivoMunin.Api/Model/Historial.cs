@@ -69,6 +69,12 @@ public sealed class Revision : ITimestamped
     /// </summary>
     public required string Changes { get; set; }
 
+    /// <summary>
+    /// La solicitud de rectificación a la que responde este cambio, si una se aceptó enlazándolo
+    /// (T21, D-43). La clave está en la solicitud: el cambio no se edita.
+    /// </summary>
+    public RectificationRequest? RectificationRequest { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

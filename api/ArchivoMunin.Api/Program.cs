@@ -70,6 +70,9 @@ builder.Services.AddDbContext<MuninDbContext>(options =>
 // Cerrada por defecto: toda ruta exige una sesión del panel salvo las que se abren abajo (D-23).
 builder.Services.AddPanelSecurity();
 
+// El límite de frecuencia de la vía pública de rectificación (T21, D-43).
+builder.Services.AddRectificationRateLimit();
+
 var app = builder.Build();
 
 // Al arrancar, deja constancia de la configuración usada (nombres, nunca valores).
@@ -172,6 +175,7 @@ if (command == LoadAssetDeclarationsCommand.Name)
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 // Las rutas públicas, que se leen sin sesión. Solo de lectura: EndpointGuard lo comprueba.
 var publicRoutes = app.MapGroup("").AllowAnonymous();
@@ -211,6 +215,10 @@ publicRoutes.MapPublicInstitutions();
 publicRoutes.MapPublicEconomicConcepts();
 publicRoutes.MapPublicAssetDeclarations();
 
+// La vía pública de rectificación (T21, D-43): leer el dato afectado y enviar una solicitud. El
+// envío es la única escritura sin sesión además de entrar, y va marcado con AllowAnonymousWrite.
+publicRoutes.MapPublicRectifications();
+
 // Las del panel: entrar, la sesión y salir, y editar partidos, personas y citas. Exigen
 // sesión por la política por defecto, salvo entrar (D-23).
 app.MapAuth();
@@ -219,6 +227,7 @@ app.MapPanelPeople();
 app.MapPanelStatements();
 app.MapPanelEconomicConcepts();
 app.MapPanelAssetDeclarations();
+app.MapPanelRectifications();
 app.MapPolicies(publicRoutes);
 
 // Si una ruta que escribe ha quedado abierta sin sesión, la API no arranca.

@@ -33,6 +33,11 @@ const pages = [
   { path: "/instituciones/no-existe/retribuciones", name: "baremos de una institución que no existe" },
   { path: "/politicos/no-existe", name: "ficha que no existe o no carga" },
   { path: "/pagina-que-no-existe", name: "página 404" },
+  { path: "/rectificar", name: "rectificación sin dato" },
+  { path: "/rectificar?tipo=cita&ref=1", name: "formulario de rectificación de una cita (o que no carga)" },
+  { path: "/rectificar?tipo=cita&ref=1&error=motivo,evidencia", name: "formulario de rectificación con errores" },
+  { path: "/rectificar?tipo=persona&ref=persona-demo&enviada=1", name: "rectificación recibida" },
+  { path: "/rectificar?tipo=cita&ref=999999", name: "rectificación de un dato que no se ve" },
   { path: "/panel/entrar", name: "entrar al panel" },
   { path: "/panel/entrar?error=credenciales", name: "entrar al panel con un error" },
 ];

@@ -1,5 +1,7 @@
 import shell from "@/app/_components/public-page.module.css";
+import { RectifyLink } from "@/app/_components/rectify-link";
 import { DateText, FixedText, Origin } from "@/app/_components/source";
+import { formatDate } from "@/lib/format";
 import {
   categoryLabels,
   reasonLabels,
@@ -63,8 +65,17 @@ function ItemRow({ item }: { item: PublicAssetItem }) {
   );
 }
 
-/** Un documento: su fecha como título, el motivo, la fuente y sus partidas. */
-export function AssetDeclarationItem({ declaration }: { declaration: PublicAssetDeclaration }) {
+/**
+ * Un documento: su fecha como título, el motivo, la fuente y sus partidas. Con `rectify`, el enlace
+ * para solicitar su rectificación (T21); el panel, que la muestra antes de publicarla, no lo lleva.
+ */
+export function AssetDeclarationItem({
+  declaration,
+  rectify = true,
+}: {
+  declaration: PublicAssetDeclaration;
+  rectify?: boolean;
+}) {
   const headingId = `bienes-${declaration.id}`;
   return (
     <article className={styles.declaration} aria-labelledby={headingId}>
@@ -78,6 +89,13 @@ export function AssetDeclarationItem({ declaration }: { declaration: PublicAsset
       <p className={shell.small}>
         <Origin source={declaration.source} reference={declaration.reference} />
       </p>
+      {rectify && (
+        <RectifyLink
+          kind="asset-declaration"
+          refValue={declaration.id}
+          about={`de la declaración de bienes del ${formatDate(declaration.declaredOn)}`}
+        />
+      )}
       <ul className={shell.records}>
         {declaration.items.map((item) => (
           <ItemRow key={item.position} item={item} />

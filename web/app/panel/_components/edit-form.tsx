@@ -148,7 +148,11 @@ export function StatusLine({
   return status === "published" ? (
     <p className={shell.lead}>
       Estado: {record === "person" ? "publicada" : "publicado"}. Se ve en la web:{" "}
-      <Link href={publicUrl}>ver su ficha</Link>.
+      {/* Sin precarga, como en las citas y los bienes (D-42). */}
+      <Link href={publicUrl} prefetch={false}>
+        ver su ficha
+      </Link>
+      .
     </p>
   ) : (
     <p className={shell.lead}>Estado: borrador. No se ve en la web hasta que se publique.</p>

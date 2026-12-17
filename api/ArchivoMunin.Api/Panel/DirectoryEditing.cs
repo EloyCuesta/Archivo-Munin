@@ -375,7 +375,7 @@ internal static partial class DirectoryEditing
     /// Una dirección web completa: http o https, con servidor y sin usuario («https://boe.es@otro.example»
     /// llevaría a otro.example aunque parezca del BOE).
     /// </summary>
-    private static bool IsWebAddress(string url) =>
+    public static bool IsWebAddress(string url) =>
         !url.Any(char.IsWhiteSpace)
         && Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)

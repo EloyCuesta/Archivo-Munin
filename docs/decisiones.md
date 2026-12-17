@@ -575,7 +575,36 @@ La portada usa componentes React del frontend actual y comparte estado con una l
   - Bajar `HistorialDeBienes` borra el historial de las declaraciones antes de quitar la columna.
   - El enlace de una página del panel a la ficha de la persona va sin precarga: la precarga generaba la ficha antes de publicar y podía guardarla en caché después de invalidarla, y la ficha seguía sin la declaración unos minutos.
 
+## D-43 · Solicitudes de rectificación: vía pública sin sesión, contacto privado que se borra al resolver y aceptación enlazada al historial
+*17 dic 2026 · T21*
+- **Contexto.** T21 pide una vía visible para pedir la rectificación de un dato publicado y una gestión privada con el rastro de recepción, resolución y cambio aplicado. Es la primera escritura sin sesión desde D-23, y la primera que guarda datos de alguien de fuera del equipo.
+- **Decisión.**
+  - **Qué admite una solicitud.** Las citas, las posiciones, los conceptos económicos (importes), las declaraciones de bienes y las fichas de persona y de partido. Son los datos que el panel sabe corregir o retirar. Las fichas de institución, de cámara y de votación no llevan el enlace: hoy llegan por lotes y el panel no las corrige, así que una aceptación no podría pasar por el flujo existente. Sus importes sí lo llevan.
+  - **Ruta pública de escritura.** `POST /rectifications` se abre con `AllowAnonymousWrite`, como entrar (D-23), y es la única escritura sin sesión además de esa. Se protege sin dependencias nuevas:
+    - un cuerpo de hasta 8 KB (413);
+    - 20 envíos por dirección de origen cada hora, con el limitador de ASP.NET Core (429 con `Retry-After`);
+    - un campo trampa, `website`, oculto en el formulario: si llega relleno, la API responde 202 y no guarda nada.
+    Solo admite un dato que se vea en la web y responde 404 igual si no existe o está en borrador.
+  - **Qué vuelve.** Nada de lo enviado. La respuesta es `{"status":"received"}`. La web avisa con un código en la URL, nunca con el motivo ni el contacto. Ninguna ruta pública devuelve el texto, la evidencia ni el contacto, y el registro de la API solo anota el número de la solicitud y el dato.
+  - **Retención y privacidad del contacto.** El contacto es opcional y se guarda en una columna aparte (`Contact`) que solo devuelve la página de la solicitud en el panel. Se borra en el mismo guardado que acepta o rechaza la solicitud, y `ck_rectification_requests_resolution` impide en la base una solicitud resuelta con contacto. El motivo y la URL de la evidencia se conservan, porque explican la resolución, pero siguen siendo privados.
+  - **Estados.** La solicitud está recibida o en revisión mientras sigue abierta, y queda aceptada o rechazada al resolverse. Cada paso deja una entrada en `rectification_events`, con la cuenta (ninguna en la recepción) y la nota. Una solicitud resuelta no cambia. Aceptar o rechazar exige una nota editorial. `Version` controla la concurrencia: con otra versión, la API responde 409.
+  - **Aceptar pasa por el flujo de siempre.** Aceptar no cambia el dato. Antes se corrige o se retira desde su página del panel, con su motivo, su historial y la invalidación de la caché de la web. Al aceptar, se elige ese cambio de `revisions` (o de `policy_revisions`, en una posición): tiene que ser del mismo dato, una corrección o una retirada, posterior a la recepción, y no responder ya a otra solicitud (índice único). El historial del dato lo muestra enlazado («Responde a la solicitud de rectificación n.º 7»).
+  - **Demo.** Una solicitud sobre un dato de demostración se admite y lo avisa. `cargar-demo` la borra con su rastro, igual que borra el historial de esos registros.
+- **Alternativas.**
+  - Pasar el número de la solicitud a cada ruta de corrección y retirada para que acepte en el mismo guardado. Exige cambiar seis rutas y seis formularios y mezcla dos decisiones editoriales.
+  - Un CRM o avisos por correo: quedan fuera de T21.
+  - Un captcha de terceros: sería una dependencia nueva y enviaría datos fuera.
+  - Borrar el contacto pasado un plazo con una tarea programada: añade un proceso y deja el contacto más tiempo del necesario.
+- **Consecuencias.**
+  - Detrás de la web, todas las peticiones llegan a la API desde la misma dirección: el límite de 20 por hora es, en la práctica, para toda la web. Basta para la beta, pero una ráfaga de envíos lo agota para todos.
+  - Una persona que envía y quiere saber cómo acabó no tiene seguimiento público. El equipo solo puede escribirle mientras la solicitud está abierta.
+  - Bajar `SolicitudesDeRectificacion` borra las solicitudes y su rastro.
+  - Desde T21, los enlaces del panel a una ficha pública van sin precarga también en citas, personas y partidos. Con precarga, la ficha de una cita retirada seguía mostrándola, el mismo fallo que D-42 corrigió en bienes.
+
 ## Pendiente
+- Si el límite de envíos de `POST /rectifications` se aplica por la dirección real de quien envía, con una cabecera de confianza entre la web y la API, en lugar de por la de la web (D-43). Antes de abrir la beta (T23).
+- Si una persona que pide una rectificación puede consultar cómo se resolvió sin dar un contacto, por ejemplo con un número de solicitud (D-43).
+- Si las fichas de institución, cámara y votación admiten solicitudes de rectificación, y cómo se aceptan sin un flujo de corrección en el panel (D-43).
 - Si una declaración de bienes guarda también las rentas y la cuota del IRPF, que trae la página 1 del formulario del Congreso, y con qué naturaleza (D-41, D-42). T20 no las carga.
 - Si se registra el importe concedido de un préstamo junto al saldo pendiente, y cómo, para que no se lea como otra deuda (D-42).
 - Cómo se registra que una declaración dice «no tiene» en un apartado, o que remite a una declaración anterior (D-42). Hoy la ficha solo lo avisa en su entradilla.

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NameOrigin, Origin, Period } from "@/app/_components/source";
+import { RectifyLink } from "@/app/_components/rectify-link";
 import shell from "@/app/_components/public-page.module.css";
 import { getParty, type PublicPartyPerson } from "@/lib/parties";
 
@@ -49,6 +50,7 @@ export default async function PartyPage({ params }: PageProps<"/partidos/[slug]"
             reference={party.reference}
           />
         </p>
+        <RectifyLink kind="party" refValue={party.slug} about={`de la ficha de ${party.name}`} />
         {party.isDemo && (
           <p className={shell.notice} role="note">
             Ficha de demostración: el partido y todos sus datos (personas, periodos y fuentes) son ficticios.
