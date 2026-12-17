@@ -36,6 +36,8 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
     public DbSet<ImportRunItem> ImportRunItems => Set<ImportRunItem>();
     public DbSet<Municipality> Municipalities => Set<Municipality>();
     public DbSet<EconomicConcept> EconomicConcepts => Set<EconomicConcept>();
+    public DbSet<AssetDeclaration> AssetDeclarations => Set<AssetDeclaration>();
+    public DbSet<AssetDeclarationItem> AssetDeclarationItems => Set<AssetDeclarationItem>();
 
     /// <summary>Un periodo no puede acabar antes de empezar (si constan las dos fechas).</summary>
     private const string DatesInOrder = "`EndsOn` IS NULL OR `StartsOn` IS NULL OR `EndsOn` >= `StartsOn`";
@@ -557,6 +559,65 @@ public sealed class MuninDbContext(DbContextOptions<MuninDbContext> options) : D
             concept.HasOne(c => c.Source)
                 .WithMany()
                 .HasForeignKey(c => c.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Declaraciones de bienes (T19, D-41): un documento por persona y fecha, y sus partidas.
+        modelBuilder.Entity<AssetDeclaration>(declaration =>
+        {
+            declaration.ToTable("asset_declarations", table =>
+            {
+                table.HasCheckConstraint("ck_asset_declarations_reason",
+                    "`Reason` IS NULL OR `Reason` IN ('Start','Change','End')");
+                table.HasCheckConstraint("ck_asset_declarations_status", "`Status` IN ('Draft','Published','Retired')");
+            });
+            declaration.Property(d => d.Reason).HasConversion<string>().HasMaxLength(8);
+            declaration.Property(d => d.Reference).HasMaxLength(200);
+            declaration.Property(d => d.Status).HasConversion<string>().HasMaxLength(16);
+            declaration.Property(d => d.Version).IsConcurrencyToken();
+            declaration.HasIndex(d => new { d.PersonId, d.DeclaredOn }).IsUnique();
+
+            declaration.HasOne(d => d.Person)
+                .WithMany()
+                .HasForeignKey(d => d.PersonId)
+                .OnDelete(DeleteBehavior.Restrict);
+            declaration.HasOne(d => d.Source)
+                .WithMany()
+                .HasForeignKey(d => d.SourceId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<AssetDeclarationItem>(item =>
+        {
+            item.ToTable("asset_declaration_items", table =>
+            {
+                table.HasCheckConstraint("ck_asset_declaration_items_category",
+                    "`Category` IN ('RealEstate','Deposits','Securities','Vehicles','Debts','Other')");
+                table.HasCheckConstraint("ck_asset_declaration_items_right",
+                    "`OwnershipRight` IS NULL OR `OwnershipRight` IN ('FullOwnership','BareOwnership','Usufruct','Other')");
+                table.HasCheckConstraint("ck_asset_declaration_items_share",
+                    "`SharePercent` IS NULL OR (`SharePercent` > 0 AND `SharePercent` <= 100)");
+
+                // Un valor solo con «valor informado»; «no consta» no lleva cifra, y la ausencia no
+                // se rellena con 0. El estado no tiene valor por defecto: hay que decirlo.
+                table.HasCheckConstraint("ck_asset_declaration_items_value",
+                    "`ValueStatus` IN ('Reported','NotStated') AND (`ValueStatus` = 'Reported') = (`Value` IS NOT NULL) AND (`Value` IS NULL OR `Value` >= 0)");
+                // Como en los conceptos económicos: «c» exige el código en mayúsculas.
+                table.HasCheckConstraint("ck_asset_declaration_items_currency",
+                    "(`Value` IS NULL) = (`Currency` IS NULL) AND (`Currency` IS NULL OR REGEXP_LIKE(`Currency`, '^[A-Z]{3}$', 'c'))");
+            });
+            item.Property(i => i.Category).HasConversion<string>().HasMaxLength(16);
+            item.Property(i => i.OwnershipRight).HasConversion<string>().HasMaxLength(16);
+            item.Property(i => i.SharePercent).HasPrecision(5, 2);
+            item.Property(i => i.ValueStatus).HasConversion<string>().HasMaxLength(12);
+            item.Property(i => i.Value).HasPrecision(14, 2);
+            item.Property(i => i.Currency).HasMaxLength(3).IsFixedLength();
+            item.Property(i => i.Reference).HasMaxLength(200);
+            item.HasIndex(i => new { i.AssetDeclarationId, i.Position }).IsUnique();
+
+            item.HasOne(i => i.AssetDeclaration)
+                .WithMany(d => d.Items)
+                .HasForeignKey(i => i.AssetDeclarationId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

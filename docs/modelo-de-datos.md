@@ -321,6 +321,51 @@ Retribuciones, dietas e indemnizaciones tal como las da su fuente (T16, D-38). L
 
 Publicar exige una fuente que no sea de demostración; lo comprueba la API, porque MySQL no admite restricciones entre tablas. Lo mismo el periodo de lo declarado o pagado dentro del cargo (D-39).
 
+### `asset_declarations` — declaraciones de bienes
+Cada documento patrimonial que presenta una persona en una fecha (T19, D-41). Una fila por documento. Guarda lo que declara el documento, no el patrimonio actual. Las entidades están en `api/ArchivoMunin.Api/Model/Bienes.cs`.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `PersonId` | int | Quién declara. Foránea a `people`, `RESTRICT` |
+| `DeclaredOn` | date | Fecha del documento |
+| `Reason` | varchar(8), nulo | `Start` (inicio del mandato), `Change` (modificación) o `End` (cese). Nulo si el documento no lo dice |
+| `SourceId` | int | El documento oficial. Foránea a `sources`, `RESTRICT`. Obligatoria |
+| `Reference` | varchar(200), nulo | Boletín o página dentro de la fuente |
+| `IsDemo` | tinyint(1) | |
+| `Status` | varchar(16) | `Draft`, `Published` o `Retired`, como en `economic_concepts` |
+| `Version` | int | Control de concurrencia, como en `economic_concepts` |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índices: (`PersonId`, `DeclaredOn`), único (una declaración por persona y fecha), y `SourceId`. Restricciones:
+- `ck_asset_declarations_reason`: solo los tres motivos o nulo.
+- `ck_asset_declarations_status`: solo los tres estados.
+
+### `asset_declaration_items` — partidas de una declaración de bienes
+Cada línea declarada, con su apartado, su alcance y su valor si consta (T19, D-41).
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `Id` | int, autoincremental | Clave primaria |
+| `AssetDeclarationId` | int | Foránea a `asset_declarations`, `RESTRICT` |
+| `Position` | int | Orden en el documento |
+| `Category` | varchar(16) | `RealEstate` (inmuebles), `Deposits` (depósitos), `Securities` (valores, acciones, fondos y seguros), `Vehicles` (vehículos, embarcaciones y aeronaves), `Debts` (deudas) u `Other` |
+| `OwnershipRight` | varchar(16), nulo | Derecho declarado: `FullOwnership` (pleno dominio), `BareOwnership` (nuda propiedad), `Usufruct` (usufructo) u `Other`. Nulo si no consta |
+| `SharePercent` | decimal(5,2), nulo | Porcentaje de titularidad, mayor que 0 y hasta 100. Nulo si no consta |
+| `ValueStatus` | varchar(12) | `Reported` (valor informado) o `NotStated` (no consta). Obligatorio y sin valor por defecto |
+| `Value` | decimal(14,2), nulo | La cifra de la fuente. Solo con `Reported`; nunca 0 por defecto |
+| `Currency` | char(3), nulo | ISO 4217 en mayúsculas. Va si y solo si hay valor |
+| `Reference` | varchar(200), nulo | Apartado y fila dentro del documento |
+| `CreatedAt`, `UpdatedAt` | datetime(6), UTC | |
+
+Índice único (`AssetDeclarationId`, `Position`). Restricciones:
+- `ck_asset_declaration_items_category` y `ck_asset_declaration_items_right`: solo los valores de la tabla.
+- `ck_asset_declaration_items_share`: porcentaje mayor que 0 y hasta 100.
+- `ck_asset_declaration_items_value`: `ValueStatus` es uno de los dos; hay valor si y solo si es `Reported`, y no es negativo. Un 0 solo entra como valor informado.
+- `ck_asset_declaration_items_currency`: hay moneda si y solo si hay valor, con tres letras mayúsculas.
+
+**Columnas que serían públicas.** De la declaración: `DeclaredOn`, `Reason`, `Reference` y la fuente (URL, título y fechas), además de la persona publicada. De cada partida: `Position`, `Category`, `OwnershipRight`, `SharePercent`, `ValueStatus`, `Value`, `Currency` y `Reference`. Ninguna tabla tiene direcciones, situación, referencias catastrales, matrículas, marcas o modelos, números de cuenta, entidades ni identificadores personales, y no hay campo descriptivo libre donde escribirlos. Si la revisión interna los necesita, quedan fuera de este esquema (D-41). `Reference` solo localiza la línea en el documento. Aún no hay rutas públicas: las abre T20.
+
 ## Relaciones
 ```
 people, parties >── 0..1 sources              (la fuente del nombre)
@@ -341,6 +386,8 @@ municipalities >── 1 sources                        (la relación del INE)
 economic_concepts >── 0..1 institutions             (un baremo: institución y cargo de la norma)
 economic_concepts >── 0..1 positions                (lo declarado o pagado: el cargo de la persona)
 economic_concepts >── 1 sources
+people 1 ──< asset_declarations >── 1 sources   (una por persona y fecha)
+asset_declarations 1 ──< asset_declaration_items
 ```
 
 ## Reglas del esquema
@@ -359,7 +406,7 @@ economic_concepts >── 1 sources
 | T13 | Votaciones y votos |
 | T14 y T15 | Programas y posiciones por tema, sobre el catálogo de `topics` |
 | T18 | Retribuciones y dietas del Congreso sobre `economic_concepts` (T17 añadió estado, versión e historial) |
-| T19 y T20 | Declaraciones de bienes fechadas, por categorías |
+| T20 | Declaraciones de bienes oficiales del Congreso sobre `asset_declarations` (T19 creó el modelo), con su lectura pública |
 | T21 | Rectificaciones |
 
 ## Votaciones de la XV (T13)

@@ -48,7 +48,11 @@ Los términos del dominio, qué significan aquí y cómo se llaman en el código
 | Baremo | Cuantía que corresponde a un cargo según la norma, no a una persona concreta | `AmountNature.Scale` |
 | Cifra declarada | Importe que declara la propia persona | `AmountNature.Declared` |
 | Pago documentado | Importe que consta pagado en un documento | `AmountNature.Paid` |
-| Declaración de bienes | Documento fechado en que una persona declara su patrimonio, por categorías | Llega con T19 |
+| Declaración de bienes | Documento fechado en que una persona declara su patrimonio, por categorías. Cada documento es una fila; una persona tiene una por fecha (D-41) | `AssetDeclaration`, tabla `asset_declarations` |
+| Patrimonio declarado | Lo que una persona declara en una declaración de bienes concreta, con su fecha. No es su patrimonio actual ni se deduce de otras fuentes, como el catastro | `AssetDeclarationItem`, tabla `asset_declaration_items` |
+| Partida | Cada línea de una declaración de bienes: su apartado (inmuebles, depósitos, valores, vehículos, deudas u otros), el derecho y el porcentaje que se declaran y su valor | `AssetDeclarationItem` |
+| Valor informado | La cifra que da la fuente para una partida, con su moneda. Puede ser 0 si la fuente dice 0 | `AssetValueStatus.Reported` |
+| Valor no consta | La fuente no da cifra para una partida. Se guarda sin valor ni moneda, nunca como 0 | `AssetValueStatus.NotStated` |
 | Borrador | Dato en preparación, invisible en la web | `StatementStatus.Draft` en las declaraciones; `PublicationStatus.Draft` en personas y partidos |
 | Publicado | Dato revisado y con fuente, visible en la web | `StatementStatus.Published`; `PublicationStatus.Published` |
 | Retirado | Dato que deja de mostrarse en la web, con un motivo y sin vuelta atrás, y se queda en el panel con su historial. Por ahora, solo las declaraciones (D-25) | `StatementStatus.Retired` |

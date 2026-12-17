@@ -127,7 +127,7 @@ En todos los casos conserva URL, fecha de consulta y localizador. Si falta respa
 
 ## Datos personales
 - Solo lo pertinente para el cargo público. Nada de direcciones exactas, documentos de identidad ni datos de terceros, tampoco en los motivos del historial del panel, que no se editan.
-- Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica.
+- Las declaraciones de bienes muestran fecha y alcance de lo declarado, y los valores solo cuando la fuente los indica. El esquema no guarda direcciones, situación, referencias catastrales, matrículas, números de cuenta ni identificadores personales (D-41).
 - Antes de cargar documentos institucionales se revisan sus condiciones de reutilización. Lo que no se pueda redistribuir no entra en Git.
 - La biografía de los ficheros de diputados del Congreso no se importa ni entra en la muestra del repositorio (D-26).
 

@@ -96,6 +96,130 @@ namespace ArchivoMunin.Api.Migrations
                     b.ToTable("account_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AssetDeclaration", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("DeclaredOn")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(8)
+                        .HasColumnType("varchar(8)");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("SourceId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId");
+
+                    b.HasIndex("PersonId", "DeclaredOn")
+                        .IsUnique();
+
+                    b.ToTable("asset_declarations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_asset_declarations_reason", "`Reason` IS NULL OR `Reason` IN ('Start','Change','End')");
+
+                            t.HasCheckConstraint("ck_asset_declarations_status", "`Status` IN ('Draft','Published','Retired')");
+                        });
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AssetDeclarationItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssetDeclarationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<string>("OwnershipRight")
+                        .HasMaxLength(16)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<decimal?>("SharePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal?>("Value")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<string>("ValueStatus")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("varchar(12)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetDeclarationId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("asset_declaration_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_asset_declaration_items_category", "`Category` IN ('RealEstate','Deposits','Securities','Vehicles','Debts','Other')");
+
+                            t.HasCheckConstraint("ck_asset_declaration_items_currency", "(`Value` IS NULL) = (`Currency` IS NULL) AND (`Currency` IS NULL OR REGEXP_LIKE(`Currency`, '^[A-Z]{3}$', 'c'))");
+
+                            t.HasCheckConstraint("ck_asset_declaration_items_right", "`OwnershipRight` IS NULL OR `OwnershipRight` IN ('FullOwnership','BareOwnership','Usufruct','Other')");
+
+                            t.HasCheckConstraint("ck_asset_declaration_items_share", "`SharePercent` IS NULL OR (`SharePercent` > 0 AND `SharePercent` <= 100)");
+
+                            t.HasCheckConstraint("ck_asset_declaration_items_value", "`ValueStatus` IN ('Reported','NotStated') AND (`ValueStatus` = 'Reported') = (`Value` IS NOT NULL) AND (`Value` IS NULL OR `Value` >= 0)");
+                        });
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.EconomicConcept", b =>
                 {
                     b.Property<int>("Id")
@@ -1241,6 +1365,36 @@ namespace ArchivoMunin.Api.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AssetDeclaration", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.Person", "Person")
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ArchivoMunin.Api.Model.Source", "Source")
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Person");
+
+                    b.Navigation("Source");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AssetDeclarationItem", b =>
+                {
+                    b.HasOne("ArchivoMunin.Api.Model.AssetDeclaration", "AssetDeclaration")
+                        .WithMany("Items")
+                        .HasForeignKey("AssetDeclarationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssetDeclaration");
+                });
+
             modelBuilder.Entity("ArchivoMunin.Api.Model.EconomicConcept", b =>
                 {
                     b.HasOne("ArchivoMunin.Api.Model.Institution", "Institution")
@@ -1613,6 +1767,11 @@ namespace ArchivoMunin.Api.Migrations
             modelBuilder.Entity("ArchivoMunin.Api.Model.Account", b =>
                 {
                     b.Navigation("Sessions");
+                });
+
+            modelBuilder.Entity("ArchivoMunin.Api.Model.AssetDeclaration", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("ArchivoMunin.Api.Model.ImportRun", b =>

@@ -22,6 +22,8 @@ internal sealed record TableCounts(
     int Memberships,
     int Revisions,
     int EconomicConcepts,
+    int AssetDeclarations,
+    int AssetDeclarationItems,
     int DemoRows)
 {
     public override string ToString() =>
@@ -31,7 +33,8 @@ internal sealed record TableCounts(
         $"legislaturas {Legislatures}, grupos parlamentarios {ParliamentaryGroups}, " +
         $"vínculos de grupo y partido {GroupParties}, cargos {Positions}, " +
         $"pertenencias {Memberships}, cambios en el historial {Revisions}, " +
-        $"conceptos económicos {EconomicConcepts}; filas de demo: {DemoRows}";
+        $"conceptos económicos {EconomicConcepts}, declaraciones de bienes {AssetDeclarations} " +
+        $"(partidas: {AssetDeclarationItems}); filas de demo: {DemoRows}";
 }
 
 /// <summary>
@@ -61,6 +64,12 @@ internal static class DemoData
     private const string ScaleUrl = "https://example.org/demo/baremo-de-retribuciones-ficticio";
     private const string PaymentsUrl = "https://example.org/demo/relacion-de-pagos-ficticia";
     private const string DeclarationUrl = "https://example.org/demo/declaracion-de-actividades-ficticia";
+    private const string FirstAssetsUrl = "https://example.org/demo/declaracion-de-bienes-ficticia-2025";
+    private const string SecondAssetsUrl = "https://example.org/demo/declaracion-de-bienes-ficticia-2026";
+
+    /// <summary>Una partida de la demo: su apartado, derecho, porcentaje y valor, si consta.</summary>
+    private sealed record DemoAssetItem(
+        AssetCategory Category, AssetRight? Right, decimal? SharePercent, decimal? Value, string Reference);
 
     /// <summary>Una cita de demo, con la persona que la dijo y los temas del catálogo con que se etiqueta.</summary>
     private sealed record DemoStatement(
@@ -135,6 +144,12 @@ internal static class DemoData
             [DeclarationUrl] = await UpsertSourceAsync(db, DeclarationUrl,
                 "Declaración de actividades de ejemplo (demo, documento ficticio)", "Asamblea Demo (ficticia)",
                 new DateOnly(2026, 1, 20), new DateOnly(2026, 12, 13), cancellationToken),
+            [FirstAssetsUrl] = await UpsertSourceAsync(db, FirstAssetsUrl,
+                "Declaración de bienes de ejemplo, 2025 (demo, documento ficticio)", "Asamblea Demo (ficticia)",
+                new DateOnly(2025, 1, 27), new DateOnly(2026, 12, 17), cancellationToken),
+            [SecondAssetsUrl] = await UpsertSourceAsync(db, SecondAssetsUrl,
+                "Declaración de bienes de ejemplo, 2026 (demo, documento ficticio)", "Asamblea Demo (ficticia)",
+                new DateOnly(2026, 1, 26), new DateOnly(2026, 12, 17), cancellationToken),
         };
 
         // Publicados, con la fuente de su nombre (D-24): el registro de partidos para los
@@ -328,6 +343,25 @@ internal static class DemoData
             0.26m, AmountUnit.PerKilometre, new DateOnly(2026, 1, 10), null,
             sources[ScaleUrl], "Artículo 7 (referencia de ejemplo)", cancellationToken, StatementStatus.Draft);
 
+        // Declaraciones de bienes (T19, D-41): dos documentos de la Persona Demo, uno por cada cargo
+        // en la Asamblea Demo. El de 2025 da sus cifras; el de 2026 declara los mismos apartados sin
+        // cifra, y sus partidas quedan como «no consta», sin valor ni moneda, nunca en 0.
+        await UpsertAssetDeclarationAsync(db, person, new DateOnly(2025, 1, 20), AssetDeclarationReason.Start,
+            sources[FirstAssetsUrl], "Boletín de ejemplo n.º 1, página 3 (referencia de ejemplo)",
+            [
+                new(AssetCategory.RealEstate, AssetRight.FullOwnership, 50m, 85000.00m, "Apartado 1, fila 1 (referencia de ejemplo)"),
+                new(AssetCategory.Deposits, null, null, 12000.00m, "Apartado 2, fila 1 (referencia de ejemplo)"),
+            ],
+            cancellationToken);
+        await UpsertAssetDeclarationAsync(db, person, new DateOnly(2026, 1, 20), AssetDeclarationReason.Start,
+            sources[SecondAssetsUrl], "Boletín de ejemplo n.º 7, página 12 (referencia de ejemplo)",
+            [
+                new(AssetCategory.RealEstate, AssetRight.FullOwnership, 50m, null, "Apartado 1, fila 1 (referencia de ejemplo)"),
+                new(AssetCategory.Deposits, null, null, null, "Apartado 2, fila 1 (referencia de ejemplo)"),
+                new(AssetCategory.Debts, null, null, null, "Apartado 5, fila 1 (referencia de ejemplo)"),
+            ],
+            cancellationToken);
+
         // Lo que se cambió desde el panel en estos registros se acaba de deshacer: su historial ya
         // no describe lo que tienen, y una cita no debe decir en la web que se corrigió (D-25).
         var statementIds = matches.OfType<Statement>().Select(s => (int?)s.Id).ToList();
@@ -353,7 +387,9 @@ internal static class DemoData
             await db.ParliamentaryGroupParties.CountAsync(l => l.IsDemo, cancellationToken) +
             await db.Positions.CountAsync(p => p.IsDemo, cancellationToken) +
             await db.Memberships.CountAsync(m => m.IsDemo, cancellationToken) +
-            await db.EconomicConcepts.CountAsync(c => c.IsDemo, cancellationToken);
+            await db.EconomicConcepts.CountAsync(c => c.IsDemo, cancellationToken) +
+            await db.AssetDeclarations.CountAsync(d => d.IsDemo, cancellationToken) +
+            await db.AssetDeclarationItems.CountAsync(i => i.AssetDeclaration.IsDemo, cancellationToken);
 
         return new TableCounts(
             await db.Parties.CountAsync(cancellationToken),
@@ -373,6 +409,8 @@ internal static class DemoData
             await db.Memberships.CountAsync(cancellationToken),
             await db.Revisions.CountAsync(cancellationToken),
             await db.EconomicConcepts.CountAsync(cancellationToken),
+            await db.AssetDeclarations.CountAsync(cancellationToken),
+            await db.AssetDeclarationItems.CountAsync(cancellationToken),
             demoRows);
     }
 
@@ -492,6 +530,56 @@ internal static class DemoData
     /// pagado, el cargo de la persona; lo que no toca va nulo. Sin importe, tampoco hay moneda.
     /// Se publica salvo que se pida otro estado (T17).
     /// </summary>
+    /// <summary>
+    /// Una declaración de bienes de la demo, por persona y fecha, publicada. Sus partidas se
+    /// reconocen por su orden: las que sobran se borran y las demás vuelven a su valor.
+    /// </summary>
+    private static async Task UpsertAssetDeclarationAsync(MuninDbContext db, Person person, DateOnly declaredOn,
+        AssetDeclarationReason? reason, Source source, string reference, DemoAssetItem[] items,
+        CancellationToken cancellationToken)
+    {
+        var declaration = person.Id == 0
+            ? null
+            : await db.AssetDeclarations.Include(d => d.Items)
+                .SingleOrDefaultAsync(d => d.PersonId == person.Id && d.DeclaredOn == declaredOn, cancellationToken);
+        if (declaration is null)
+        {
+            declaration = new AssetDeclaration { Person = person, DeclaredOn = declaredOn };
+            db.AssetDeclarations.Add(declaration);
+        }
+        declaration.Reason = reason;
+        declaration.Source = source;
+        declaration.Reference = reference;
+        declaration.IsDemo = true;
+        declaration.Status = StatementStatus.Published;
+
+        db.AssetDeclarationItems.RemoveRange(declaration.Items.Where(i => i.Position > items.Length));
+        for (var index = 0; index < items.Length; index++)
+        {
+            var demo = items[index];
+            var item = declaration.Items.SingleOrDefault(i => i.Position == index + 1);
+            if (item is null)
+            {
+                item = new AssetDeclarationItem { Position = index + 1 };
+                declaration.Items.Add(item);
+            }
+            item.Category = demo.Category;
+            item.OwnershipRight = demo.Right;
+            item.SharePercent = demo.SharePercent;
+            item.ValueStatus = demo.Value is null ? AssetValueStatus.NotStated : AssetValueStatus.Reported;
+            item.Value = demo.Value;
+            item.Currency = demo.Value is null ? null : "EUR";
+            item.Reference = demo.Reference;
+        }
+
+        // La versión sube si algo cambia, como en los conceptos económicos.
+        var itemsChanged = declaration.Items.Any(i => db.Entry(i).State is EntityState.Modified or EntityState.Deleted);
+        if (db.Entry(declaration).State == EntityState.Modified || (db.Entry(declaration).State != EntityState.Added && itemsChanged))
+        {
+            declaration.Version++;
+        }
+    }
+
     private static async Task UpsertConceptAsync(MuninDbContext db, string name, AmountNature nature,
         Institution? institution, string? role, Position? position, decimal? amount, AmountUnit unit,
         DateOnly? startsOn, DateOnly? endsOn, Source source, string reference, CancellationToken cancellationToken,

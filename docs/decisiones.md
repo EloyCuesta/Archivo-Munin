@@ -532,7 +532,28 @@ La portada usa componentes React del frontend actual y comparte estado con una l
   - La copia del HTML no se conserva, porque congreso.es rechaza la descarga desde la terminal con un 403. La comprobación depende de volver a abrir la página, que puede cambiar.
   - Cuando el Congreso publique las retribuciones de 2027, se crearán conceptos nuevos con su vigencia. Los de 2026 no se corrigen, porque siguen siendo lo que regía ese año.
 
+## D-41 · Declaraciones de bienes: un documento por fecha y partidas sin identificadores
+*17 dic 2026 · T19*
+- **Contexto.** T19 pide modelar el documento patrimonial versionado por persona y fecha, con categoría y alcance de lo declarado, sin añadir números que no consten. El esquema público no puede necesitar direcciones ni identificadores personales. El precedente es D-38: importe opcional, nunca 0 por defecto, y naturaleza separada del alcance.
+- **Decisión.**
+  - **Dos tablas.** `asset_declarations` guarda cada documento: persona, fecha, motivo (inicio, modificación o cese, si consta), fuente obligatoria y referencia. Cada documento es una fila y no sustituye al anterior. Una persona tiene uno por fecha (índice único). `asset_declaration_items` guarda sus partidas, en el orden del documento.
+  - **Categoría y alcance por separado.** La categoría es el apartado del formulario: inmuebles, depósitos, valores (también acciones, fondos y seguros), vehículos, deudas u otros. El alcance es el derecho (pleno dominio, nuda propiedad, usufructo u otro) y el porcentaje de titularidad, mayor que 0 y hasta 100. Los dos son opcionales porque no siempre constan. Las listas son cerradas y la base las comprueba.
+  - **Valor informado o no consta.** `ValueStatus` es obligatorio y no tiene valor por defecto. Con `NotStated` no hay valor ni moneda. Con `Reported` hay valor, no negativo, con su moneda ISO 4217. Así un 0 solo entra si alguien dice que la fuente lo informa, y una fila sin estado no se guarda. Distinguirlo con una columna, y no solo con el nulo, deja la intención escrita y la base la exige.
+  - **Sin identificadores.** No hay columnas de dirección, situación, referencia catastral, matrícula, marca o modelo, número de cuenta, entidad ni identificador personal, ni un campo descriptivo libre donde escribirlos. La referencia solo localiza la línea en el documento. Si la revisión interna necesita alguno de esos datos, queda fuera de este esquema.
+  - **Estado y versión.** El documento tiene borrador, publicado o retirado y una versión entera, como los conceptos económicos (D-39). Las partidas no tienen estado propio: se publican y se retiran con su documento.
+  - **Sin rutas.** T19 no abre rutas públicas ni del panel, ni guarda historial de cambios. La demo carga dos declaraciones publicadas de la Persona Demo con fuentes `example.org` distintas: la de 2025 con valores informados y la de 2026 con sus partidas como «no consta».
+- **Alternativas.**
+  - Un valor nulo sin estado: no distingue un olvido de una ausencia en la fuente. Una carga podría escribir 0 sin que la base lo notara.
+  - Una sola tabla con una fila por partida y la fecha repetida: obliga a copiar la fuente y el motivo en cada línea, y retirar un documento exigiría tocar todas.
+  - Texto libre para describir el bien: es lo que suele llevar la dirección o la matrícula.
+- **Consecuencias.**
+  - La base no comprueba que la fecha de la declaración caiga en un cargo de la persona: MySQL no admite restricciones entre tablas. Lo comprobará quien cargue (T20).
+  - Bajar la migración `DeclaracionesDeBienes` borra las dos tablas y sus filas.
+  - Los apartados del formulario oficial del Congreso se contrastan en T20 con los documentos reales. Si alguno no cabe en las categorías, se añade con una migración nueva.
+
 ## Pendiente
+- Si las declaraciones de bienes se editan en el panel, con historial en `revisions`, o se cargan con un comando, y qué lectura pública tienen (D-41). Con T20.
+- Si una declaración de bienes guarda también las rentas, cuando el documento oficial las incluya, y con qué naturaleza (D-41). Con T20.
 - Cómo se registra un total económico de una institución sin desglose por persona (D-38): hoy un pago exige el cargo de una persona. T18 no registra ninguno; la subvención a los grupos del Congreso queda fuera de su muestra (D-40). Antes de registrarla.
 - Si un concepto económico admite importes negativos, como un reintegro (D-38). Hoy `ck_economic_concepts_amount` los rechaza.
 - Cómo se resuelven los 21 municipios pendientes de la agrupación comarcal y si Costa Occidental y Costa Oriental se mantienen sin municipios (D-30): una revisión en `reviews` con fuente que lo justifique, o un aviso en la web. Antes de publicar el mapa (MUN03).

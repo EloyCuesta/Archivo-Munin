@@ -157,8 +157,8 @@
         {
           "id": "T19",
           "title": "Registrar declaraciones de bienes",
-          "status": "pending",
-          "completedOn": null
+          "status": "completed",
+          "completedOn": "2026-12-17"
         },
         {
           "id": "T20",
